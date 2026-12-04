@@ -27,3 +27,10 @@ Erzeugt werden die Dateien mit `python3 tools/bibliothek.py` (Stücke dort eintr
 - Übungen: eigene Muster.
 - Notensatz der Bibliothek: CC0 (frei nutzbar). Quelle und Lizenz stehen je Stück in der App und in `lib/index.json`.
 - Eigene Stücke und importierte Dateien bleiben auf dem Gerät.
+
+## Windows-Programm
+Neben der installierbaren Web-App gibt es ein eigenständiges Windows-Programm (Tauri, nutzt den in Windows eingebauten Edge-WebView2).
+- **Herunterladen:** https://github.com/Schwan-Kle/bass-notes-tabs/releases/tag/windows-app → `Bass-Tab-Setup.exe` → installieren. Windows-Warnung („Der Computer wurde geschützt“): „Weitere Informationen“ → „Trotzdem ausführen“ (Programm ist nicht signiert).
+- **Entstehung:** GitHub Actions (`.github/workflows/windows-app.yml`) baut bei jeder Änderung an `index.html`/`lib/` automatisch neu; Version = 1.0.<Cache-Nummer aus sw.js>. Code des Programmrahmens in `src-tauri/`.
+- **Updates:** nicht automatisch – neue `Bass-Tab-Setup.exe` laden und drüberinstallieren, Stücke bleiben erhalten.
+- **Daten:** eigener Speicher, getrennt von Browser/Web-App. Stücke übertragen über ☰ → „Alle Stücke sichern“ und „Datei öffnen“.

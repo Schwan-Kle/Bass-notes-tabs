@@ -1,0 +1,61 @@
+# Baut aus der Web-App ein Windows-Programm (Installer .exe) und legt es unter
+# "Releases" → "Windows-App" ab. Läuft bei jeder Änderung auf main oder per Hand (Actions → Run workflow).
+name: Windows-App bauen
+
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "lib/**", "icon-512.png", "src-tauri/**", ".github/workflows/windows-app.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: App-Dateien sammeln, Version aus sw.js übernehmen
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp index.html manifest.json icon-192.png icon-512.png dist/
+          cp -r lib dist/
+          V=$(grep -o 'basstab-v[0-9]*' sw.js | head -1 | sed 's/basstab-v//')
+          echo "APPV=1.0.$V" >> "$GITHUB_ENV"
+          sed -i "s/\"version\": \"1.0.0\"/\"version\": \"1.0.$V\"/" src-tauri/tauri.conf.json
+
+      - name: Symbole erzeugen
+        run: npx -y @tauri-apps/cli@2 icon icon-512.png
+
+      - name: Bauen
+        run: npx -y @tauri-apps/cli@2 build
+
+      - name: Installer umbenennen
+        shell: bash
+        run: |
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe "Bass-Tab-Setup.exe"
+
+      - name: Als Release ablegen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-app
+          name: Windows-App
+          body: |
+            Windows-Installer des Bass-Tab Übungsplayers (Version ${{ env.APPV }}).
+            Herunterladen: Bass-Tab-Setup.exe → doppelklicken → installieren.
+            Windows warnt evtl. („Der Computer wurde geschützt“): „Weitere Informationen“ → „Trotzdem ausführen“.
+          files: Bass-Tab-Setup.exe
+          make_latest: true
