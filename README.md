@@ -34,3 +34,4 @@ Neben der installierbaren Web-App gibt es ein eigenständiges Windows-Programm (
 - **Entstehung:** GitHub Actions (`.github/workflows/windows-app.yml`) baut bei jeder Änderung an `index.html`/`lib/` automatisch neu; Version = 1.0.<Cache-Nummer aus sw.js>. Code des Programmrahmens in `src-tauri/`.
 - **Updates:** nicht automatisch – neue `Bass-Tab-Setup.exe` laden und drüberinstallieren, Stücke bleiben erhalten.
 - **Daten:** eigener Speicher, getrennt von Browser/Web-App. Stücke übertragen über ☰ → „Alle Stücke sichern“ und „Datei öffnen“.
+- **📄 Noten scannen** (nur Windows-Programm, Menü ⋯): startet das installierte Audiveris unsichtbar im Batch-Modus (`-batch -export`), liest die erzeugte .mxl ein. Audiveris wird gesucht unter `Programme\Audiveris\Audiveris.exe` (auch `bin\Audiveris.bat`); sonst fragt die App nach dem Pfad. Code: `scan_notes` in `src-tauri/src/main.rs`, JS-Block „Noten scannen“ in `index.html`.
