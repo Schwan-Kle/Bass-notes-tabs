@@ -889,6 +889,24 @@ button.sub{border-style:solid!important;border-left:3px solid #C98A12!important;
 .mxgo{min-height:44px;font-weight:600}
 .mxmsg{margin:0;padding-left:18px;font-size:14px;line-height:1.45}
 .mxmsg li{margin:4px 0}
+
+/* Lernen (Anki-Prinzip) */
+#trLearn{display:flex;flex-direction:column;gap:0;margin-bottom:10px;border:1px solid var(--fuge);border-left:3px solid var(--a-train)}
+.lrnhead{display:flex;align-items:center;gap:10px;padding:10px;background:color-mix(in srgb,var(--a-train) 7%,var(--surface))}
+.lrnhead>div{flex:1}.lrnhead b{display:flex;align-items:center;gap:6px;font-size:17px}.lrnhead small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.lrnhead svg.lic{color:var(--a-train)}
+#lrnGo{min-width:96px;min-height:46px;font-size:17px;background:var(--a-train)!important;border-color:var(--a-train)!important;color:#fff!important}
+#lrnGo:disabled{background:var(--surface)!important;color:var(--muted)!important;border-color:var(--fuge)!important}
+.lrndecks{display:flex;flex-direction:column;gap:1px;background:var(--fuge);border-top:1px solid var(--fuge)}
+.lrndeck{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:1px;align-items:stretch;background:var(--fuge)}
+.lrndeck>div{background:var(--surface);padding:7px 10px}.lrndeck b{font-size:15px}.lrndeck small{display:block;font-size:12px;color:var(--muted)}
+.lrndeck>button{border:0!important;border-radius:0!important;background:var(--surface);font-size:13px;padding:0 10px}
+.lrndeck.pz>div{opacity:.55}
+.lrnset{padding:6px 10px;border-top:1px solid var(--fuge);font-size:14px}.lrnset summary{cursor:pointer;font-weight:600;padding:4px 0}
+.lrnset label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}.lrnset>small{display:block;color:var(--muted);margin:4px 0}
+.lrnleech{display:flex;flex-direction:column;gap:4px;margin-top:8px}.lrnleech>small{color:var(--muted)}
+.lrnleech .lrow{display:flex;gap:6px;align-items:center;border-left:3px solid var(--a-del);padding:4px 6px;background:var(--surface)}
+.lrnleech .lrow span{flex:1}.lrnleech .lrow small{display:block;color:var(--muted);font-size:12px}.lrnnone{color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -1127,10 +1145,12 @@ button.sub{border-style:solid!important;border-left:3px solid #C98A12!important;
   <div class="hpanel trpanel">
     <div class="dhead"><h2 id="trT">Notenlese-Training</h2><button id="trClose" aria-label="Training schließen">✕</button></div>
     <div id="trHome">
+      <div id="trLearn"></div>
       <div id="trDueSum" class="trduesum" hidden></div>
-      <h3 class="trh">Übung wählen <small>– Gruppen wie im Wiki</small></h3>
+      <h3 class="trh">Freies Üben <small>– nach Stufen, ohne Lernplan</small></h3>
       <div id="trModes" class="trgroups"></div>
       <p id="trMicNote" class="scmsg" hidden>Hinweis: Diese Übung braucht das Mikrofon und geht nur in der installierten App.</p>
+      <div id="trFreeWrap">
       <h3 class="trh">Stufe</h3>
       <div id="trLevels" class="trlevels"></div>
       <div id="trFreeBox" class="chips" hidden>
@@ -1142,6 +1162,7 @@ button.sub{border-style:solid!important;border-left:3px solid #C98A12!important;
         <label>Tempo <input type="number" id="trBpm" class="narrow" min="40" max="160" value="70"> bpm</label>
         <button id="trStart" class="primary">Los geht's</button>
         <button id="trDue" class="primary trdue" hidden></button>
+      </div>
       </div>
     </div>
     <div id="trRun" hidden>
@@ -4423,7 +4444,7 @@ var HELP=[
 {t:"e",h:"Metronom, Schleife, Tempo-Trainer",b:"<p>Zu finden unter <b>⋯ → ⚙ Einstellungen</b> oder durch Antippen der Tempo-Zahl.</p><ul><li><b>Metronom</b>: aus, nur auf die 1, jeder Schlag, Achtel, Sechzehntel; 1 betonen; 1 Takt einzählen; Lautstärken; Bass eine Oktave höher (für Handy-Lautsprecher).</li><li><b>Schleife</b>: wiederholt Takt x bis y endlos.</li><li><b>Tempo-Trainer</b>: startet langsam und erhöht das Tempo nach jeder (oder jeder n-ten) Runde bis zum Ziel.</li><li><b>Dieses Stück</b>: Taktart, 4 oder 5 Saiten, Tonart, Schreibweise ohne Tonart (♭ oder ♯), Ansicht.</li></ul>",k:"metronom schleife trainer tonart taktart"},
 {t:"e",h:"Farben und Markierungen in der Tabulatur",b:"<ul><li><span class='sw y'></span> gelbes Feld = Cursor</li><li><span class='sw g'></span> grüner Balken = Note klingt weiter</li><li><b style='color:var(--warn)'>orange Zahl</b> = Akzent</li><li><b style='color:var(--muted)'>graues x</b> = Dead Note</li><li>Bogen über der Zahl = gebunden</li><li>grüner Rahmen um Takte = Schleifenbereich</li><li>grün getönte Felder = Triolen-Schlag, schraffiertes Feld = nicht belegbar</li><li><b>?</b> = Platzhalter aus dem Rhythmus-Modus</li><li>senkrechte Linien = Schläge</li></ul>",k:"farbe markierung"},
 {t:"e",h:"Tastatur am Rechner",b:"<table><tr><td>0–9</td><td>Bund (zweistellig: zwei Ziffern schnell hintereinander) – im Modus ♪ Namen/🎼 Zeile und beim Klavier dagegen: 1–7 = Notenlänge</td></tr><tr><td>Umschalt + 1–7</td><td>Notenlänge in jedem Modus: 1 = 1/16, 2 = 1/8, 3 = 1/8., 4 = 1/4, 5 = 1/4., 6 = 1/2, 7 = 1/1 (wie die Knöpfe von links)</td></tr><tr><td>Alt + 1–7</td><td>Pause dieser Länge</td></tr><tr><td>.</td><td>punktiert an/aus (1/8 ↔ 1/8., 1/4 ↔ 1/4.)</td></tr><tr><td>r</td><td>Pause in der gewählten Länge</td></tr><tr><td>Tab-Taste</td><td>⇥ Sprung (weiter ohne Note)</td></tr><tr><td>t / &gt; / k / l</td><td>Bogen / Akzent / Akkord an-aus / Lage wechseln</td></tr><tr><td>+</td><td>Takt einfügen</td></tr><tr><td>Bild ↑ / Bild ↓ · Pos1</td><td>voriger / nächster Takt · Taktanfang</td></tr><tr><td>Strg + Z</td><td>Zurück</td></tr><tr><td>?</td><td>Hilfe</td></tr><tr><td>x</td><td>Dead Note</td></tr><tr><td>c d e f g a h</td><td>Ton (b = B)</td></tr><tr><td>- / # / n</td><td>♭ / ♯ / ♮ für die nächste Note</td></tr><tr><td>, und ' oder Strg + ↑/↓</td><td>Oktave tiefer / höher</td></tr><tr><td>Umschalt + ↑/↓</td><td>Halbton höher / tiefer</td></tr><tr><td>Pfeile</td><td>Cursor bewegen</td></tr><tr><td>Rücktaste</td><td>löschen</td></tr><tr><td>Leertaste</td><td>Start / Stopp</td></tr><tr><td>Esc</td><td>Fenster schließen</td></tr></table>",k:"tastatur kurzbefehl shortcut"},
-{t:"e",h:"Notenlese-Training",b:"<p>Unter <b>⋯ → 🎓 Notenlese-Training</b>. Sechzehn Übungen in drei Gruppen wie im Wiki: <b>Töne und Griffbrett</b>, <b>Tonleitern und Harmonie</b>, <b>Rhythmus und Spiel</b>. Tippe eine Gruppe an, um ihre Übungen aufzuklappen; 🎤 = braucht das Mikrofon. Die zuletzt gewählte Übung und Stufe bleiben eingestellt.</p><ul><li><b>Note → Name</b>: Note lesen und den Tonnamen tippen. In den Stufen mit Vorzeichen stehen die ♯/♭ als Tonart am Zeilenanfang – du musst sie selbst auf die Note anwenden (vorher ♭/♮/♯ wählen). Nach der Antwort steht, welche Tonart es war.</li><li><b>Note → Griffbrett</b>: Note lesen und den Bund auf dem Griffbrett antippen. Die Oktave zählt. Danach sind alle Stellen markiert, an denen der Ton liegt.</li><li><b>Griffbrett → Note</b>: Ein Bund ist markiert – wie heißt der Ton? Danach siehst du die Note im Notenbild und einen Merksatz zum Griffbrett.</li><li><b>Alle Orte finden</b>: Ein Tonname (z. B. A) – tippe alle Stellen auf dem Griffbrett an, an denen er liegt. „Lösung zeigen“ deckt den Rest auf.</li><li><b>Gemischt</b>: die vier Übungen oben im zufälligen Wechsel – so bleibt es am besten hängen.</li><li><b>Akkord greifen</b>: Der Akkord steht abwechselnd als Symbol (z. B. Am) oder als Noten übereinander im Bassschlüssel. Tippe alle Töne auf dem Griffbrett an. Beim Symbol zählt jeder Ton einmal, egal wo; bei den Noten musst du genau die geschriebene Tonhöhe greifen (Oktave zählt). Danach siehst du Akkord, Töne und das Griffmuster und hörst den Akkord. Symbol- und Notenkarten werden getrennt wiederholt.</li><li><b>Intervalle</b>: Grundton (●) und zweiter Ton (?) sind auf dem Griffbrett markiert, du hörst beide. Benenne den Abstand (Quinte, kleine Terz …). Danach siehst du das Griffmuster. Stufen: Quinte/Oktave → + Quarte → + Terzen → + Septimen → + Sekunden/Sexten → alle.</li><li><b>Akkord → Töne</b>: Akkordsymbol (englische Schreibweise, B = H) lesen und alle Töne des Akkords antippen, Reihenfolge egal. Gefundene Töne zeigen die richtige Schreibweise und ihre Stufe (1, ♭3, 5 …). Stufen: Dur → Moll → Sept → m7/maj7 → dim/sus4 → m7♭5/aug.</li><li><b>Akkordtöne</b>: Finde im hellen Bereich alle Töne des Akkords auf dem Griffbrett. Bis Stufe 3 ist der Grundton (lila ●) vorgegeben, ab Stufe 4 tippst du ihn zuerst selbst an. Gefundene Töne zeigen ihre Stufe, danach kommt das Griffmuster vom Grundton aus.</li><li><b>Tonleiter finden</b>: Vom markierten Grundton aus alle Töne der Tonleiter bis zur Oktave antippen (drei Saiten, eine Lage). Stufen: Dur → natürliches Moll → Dur-Pentatonik → Moll-Pentatonik → Blues → gemischt. Am Ende hörst du die Tonleiter.</li><li><b>Gehör</b>: Ein Akkord erklingt ohne Symbol. Stufe 1–2: <b>Dur oder Moll?</b> (ab Stufe 2 auch Sept) – Dur klingt hell, Moll dunkler, Sept will weiter. Ab Stufe 3: <b>Grundton heraushören</b> – Bünde antippen (du hörst jeden Ton), dann „✓ Das ist der Grundton“. Die Stufen werden übers Hören schwerer: erst bis Bund 5, dann mehr Grundtöne, Septakkorde und zuletzt Umkehrungen, bei denen der Grundton nicht unten liegt.</li><li><b>Mitspielen nach Gehör</b> (Mikrofon): Vier Akkorde erscheinen als Kästchen, die Begleitung spielt, du spielst Bass dazu. Je nach Stufe: Grundton auf die 1 → Grundton auf jeden Schlag → Grundton + Quinte → Akkordtöne → Septakkorde (ii–V–I) → Walking. „▶ Vormachen“ spielt eine passende Basslinie vor. Danach siehst du, welche Takte gepasst haben, und den ersten Fehler. Mit Kopfhörern hört das Mikrofon nur deinen Bass.</li><li><b>Probelinien</b> (Mikrofon): Vier Takte Basslinie mit Akkordsymbolen in einem Stil: Halbe, Rock-Achtel, Country (Grundton–Quinte), Disco-Oktaven, Pop-Arpeggio, Jazz-Walking. Erst anhören, dann mit Begleitung spielen; jede Note wird auf Ton und Zeitpunkt geprüft, danach kommt ein Stil-Tipp.</li><li><b>Note → auf dem Bass</b>: Note lesen und auf dem echten Bass spielen; das Mikrofon prüft, auch die Oktave.</li><li><b>Vom Blatt spielen</b>: zweitaktige Linie lesen, „Spielen &amp; prüfen“, nach dem Einzähler im Tempo mitspielen; jede Note wird auf Ton und Zeitpunkt geprüft.</li><li><b>Rhythmus lesen</b>: Rhythmus ablesen und nach dem Einzähler auf jede Note auf die große Fläche tippen; zu früh/zu spät wird angezeigt.</li></ul><p><b>Stufen</b> 1–6 (leere Saiten → ganzes Griffbrett, bei Rhythmus Ganze → Synkopen) oder <b>Frei</b> mit eigenem Tonbereich. Bestwerte stehen an der Stufe, ✓ ab 90 %. Noten, bei denen du oft danebenliegst, kommen automatisch häufiger dran.</p><p><b>📅 Karten wie bei Anki:</b> Jeder Ton bzw. Akkord, den du in einer Übung beantwortest, wird zur Karte. Richtig → er kommt nach 1 Tag wieder, dann nach 6 Tagen, danach in immer größeren Abständen. Falsch → er kommt nach 10 Minuten wieder und fängt von vorn an. Oben im Training steht „Heute fällig“, an den Übungen ein gelbes Schild. Mit <b>📅 fällige üben</b> kommen nur die fälligen Karten dran; mit „Los geht's“ übst du die Stufe wie bisher, fällige Karten kommen dabei öfter. Gilt für die Übungen mit einzelnen Tönen oder Akkorden, nicht für Vom Blatt, Rhythmus, Mitspielen und Probelinien. Mikrofon-Übungen gehen nur in der installierten App.</p>",k:"training notenlesen üben vom blatt rhythmus stufe griffbrett bund tonart vorzeichen"},
+{t:"e",h:"Notenlese-Training",b:"<p><b>Heute lernen (wie Anki):</b> Oben im Training stehen drei Stapel: <b>Noten lesen</b>, <b>Griffbrett</b> und <b>Akkorde</b>. „Los“ startet die Abfrage für heute: erst alle fälligen Karten, dann ein paar neue (Standard 8 pro Tag, einstellbar). Neue Karten kommen in sinnvoller Reihenfolge: leere Saiten, erste Lage, Tonarten, dann höhere Bünde; bei Akkorden Dur vor Moll vor Septakkorden. Die App bewertet selbst: richtig = „Gut“, falsch = „Nochmal“. Neue und vergessene Karten kommen in der Sitzung nach kurzer Zeit wieder (Lernschritte 1 und 10 Minuten), danach in Tagesabständen. Geplant wird mit FSRS wie in Anki (Erinnerungsrate einstellbar, Standard 90 %) oder mit einer einfachen Regel (Abstand × 2,5). Stapel lassen sich pausieren. Karten mit 8 oder mehr Fehlern erscheinen als Problemkarten – dort aussetzen oder neu lernen. Kurz und täglich (10–15 Minuten) bringt am meisten.</p><p><b>Freies Üben</b> darunter: alle Übungen nach Stufen, ohne Lernplan.</p><p>Unter <b>⋯ → 🎓 Notenlese-Training</b>. Sechzehn Übungen in drei Gruppen wie im Wiki: <b>Töne und Griffbrett</b>, <b>Tonleitern und Harmonie</b>, <b>Rhythmus und Spiel</b>. Tippe eine Gruppe an, um ihre Übungen aufzuklappen; 🎤 = braucht das Mikrofon. Die zuletzt gewählte Übung und Stufe bleiben eingestellt.</p><ul><li><b>Note → Name</b>: Note lesen und den Tonnamen tippen. In den Stufen mit Vorzeichen stehen die ♯/♭ als Tonart am Zeilenanfang – du musst sie selbst auf die Note anwenden (vorher ♭/♮/♯ wählen). Nach der Antwort steht, welche Tonart es war.</li><li><b>Note → Griffbrett</b>: Note lesen und den Bund auf dem Griffbrett antippen. Die Oktave zählt. Danach sind alle Stellen markiert, an denen der Ton liegt.</li><li><b>Griffbrett → Note</b>: Ein Bund ist markiert – wie heißt der Ton? Danach siehst du die Note im Notenbild und einen Merksatz zum Griffbrett.</li><li><b>Alle Orte finden</b>: Ein Tonname (z. B. A) – tippe alle Stellen auf dem Griffbrett an, an denen er liegt. „Lösung zeigen“ deckt den Rest auf.</li><li><b>Gemischt</b>: die vier Übungen oben im zufälligen Wechsel – so bleibt es am besten hängen.</li><li><b>Akkord greifen</b>: Der Akkord steht abwechselnd als Symbol (z. B. Am) oder als Noten übereinander im Bassschlüssel. Tippe alle Töne auf dem Griffbrett an. Beim Symbol zählt jeder Ton einmal, egal wo; bei den Noten musst du genau die geschriebene Tonhöhe greifen (Oktave zählt). Danach siehst du Akkord, Töne und das Griffmuster und hörst den Akkord. Symbol- und Notenkarten werden getrennt wiederholt.</li><li><b>Intervalle</b>: Grundton (●) und zweiter Ton (?) sind auf dem Griffbrett markiert, du hörst beide. Benenne den Abstand (Quinte, kleine Terz …). Danach siehst du das Griffmuster. Stufen: Quinte/Oktave → + Quarte → + Terzen → + Septimen → + Sekunden/Sexten → alle.</li><li><b>Akkord → Töne</b>: Akkordsymbol (englische Schreibweise, B = H) lesen und alle Töne des Akkords antippen, Reihenfolge egal. Gefundene Töne zeigen die richtige Schreibweise und ihre Stufe (1, ♭3, 5 …). Stufen: Dur → Moll → Sept → m7/maj7 → dim/sus4 → m7♭5/aug.</li><li><b>Akkordtöne</b>: Finde im hellen Bereich alle Töne des Akkords auf dem Griffbrett. Bis Stufe 3 ist der Grundton (lila ●) vorgegeben, ab Stufe 4 tippst du ihn zuerst selbst an. Gefundene Töne zeigen ihre Stufe, danach kommt das Griffmuster vom Grundton aus.</li><li><b>Tonleiter finden</b>: Vom markierten Grundton aus alle Töne der Tonleiter bis zur Oktave antippen (drei Saiten, eine Lage). Stufen: Dur → natürliches Moll → Dur-Pentatonik → Moll-Pentatonik → Blues → gemischt. Am Ende hörst du die Tonleiter.</li><li><b>Gehör</b>: Ein Akkord erklingt ohne Symbol. Stufe 1–2: <b>Dur oder Moll?</b> (ab Stufe 2 auch Sept) – Dur klingt hell, Moll dunkler, Sept will weiter. Ab Stufe 3: <b>Grundton heraushören</b> – Bünde antippen (du hörst jeden Ton), dann „✓ Das ist der Grundton“. Die Stufen werden übers Hören schwerer: erst bis Bund 5, dann mehr Grundtöne, Septakkorde und zuletzt Umkehrungen, bei denen der Grundton nicht unten liegt.</li><li><b>Mitspielen nach Gehör</b> (Mikrofon): Vier Akkorde erscheinen als Kästchen, die Begleitung spielt, du spielst Bass dazu. Je nach Stufe: Grundton auf die 1 → Grundton auf jeden Schlag → Grundton + Quinte → Akkordtöne → Septakkorde (ii–V–I) → Walking. „▶ Vormachen“ spielt eine passende Basslinie vor. Danach siehst du, welche Takte gepasst haben, und den ersten Fehler. Mit Kopfhörern hört das Mikrofon nur deinen Bass.</li><li><b>Probelinien</b> (Mikrofon): Vier Takte Basslinie mit Akkordsymbolen in einem Stil: Halbe, Rock-Achtel, Country (Grundton–Quinte), Disco-Oktaven, Pop-Arpeggio, Jazz-Walking. Erst anhören, dann mit Begleitung spielen; jede Note wird auf Ton und Zeitpunkt geprüft, danach kommt ein Stil-Tipp.</li><li><b>Note → auf dem Bass</b>: Note lesen und auf dem echten Bass spielen; das Mikrofon prüft, auch die Oktave.</li><li><b>Vom Blatt spielen</b>: zweitaktige Linie lesen, „Spielen &amp; prüfen“, nach dem Einzähler im Tempo mitspielen; jede Note wird auf Ton und Zeitpunkt geprüft.</li><li><b>Rhythmus lesen</b>: Rhythmus ablesen und nach dem Einzähler auf jede Note auf die große Fläche tippen; zu früh/zu spät wird angezeigt.</li></ul><p><b>Stufen</b> 1–6 (leere Saiten → ganzes Griffbrett, bei Rhythmus Ganze → Synkopen) oder <b>Frei</b> mit eigenem Tonbereich. Bestwerte stehen an der Stufe, ✓ ab 90 %. Noten, bei denen du oft danebenliegst, kommen automatisch häufiger dran.</p><p><b>📅 Karten wie bei Anki:</b> Jeder Ton bzw. Akkord, den du in einer Übung beantwortest, wird zur Karte. Richtig → er kommt nach 1 Tag wieder, dann nach 6 Tagen, danach in immer größeren Abständen. Falsch → er kommt nach 10 Minuten wieder und fängt von vorn an. Oben im Training steht „Heute fällig“, an den Übungen ein gelbes Schild. Mit <b>📅 fällige üben</b> kommen nur die fälligen Karten dran; mit „Los geht's“ übst du die Stufe wie bisher, fällige Karten kommen dabei öfter. Gilt für die Übungen mit einzelnen Tönen oder Akkorden, nicht für Vom Blatt, Rhythmus, Mitspielen und Probelinien. Mikrofon-Übungen gehen nur in der installierten App.</p>",k:"training notenlesen üben vom blatt rhythmus stufe griffbrett bund tonart vorzeichen"},
 {t:"e",h:"Als PDF speichern oder drucken",b:"<p>Menü <b>⋯ → 📄 Als PDF speichern / drucken</b>. Titel, Untertitel (z. B. Komponist) und eine Bemerkung eintragen, Inhalt wählen (Noten + Tab, nur Noten, nur Tab), optional Zählzeiten und Saitenfarben. Dann <b>PDF erstellen</b> und im Druckfenster <b>„Als PDF speichern“</b> wählen.</p><p>Das PDF zeigt oben groß den Titel, darunter Untertitel, Tempo, Tonart, Taktart und Saitenzahl. Die Takte laufen durchgehend als Notenzeilen wie in einem Notenheft: Schlüssel und Vorzeichen nur am Zeilenanfang, Taktnummer klein über jedem Takt, unten Seitenzahl.</p>",k:"pdf drucken export ausdruck titel"},
 {t:"e",h:"Speichern, Sichern, Importieren",b:"<p><b>Bibliothek:</b> ☰ → „📚 Bibliothek“ enthält freie Lieder, Klassik und Übungen zum Öffnen sowie Links zu Seiten mit freien MusicXML-Noten.</p><p>Alles wird automatisch auf dem Gerät gespeichert. Sicherungen: im Menü <b>☰</b> unter ⋯ „Als Datei speichern“ (ein Stück) oder unten „Alle Stücke sichern“. <b>Datei öffnen</b> lädt diese Dateien wieder und außerdem <b>MusicXML</b> (.musicxml, .xml, .mxl) aus Notenprogrammen oder Scanner-Apps. Enthält die Datei mehrere Instrumente, wählst du: <b>alle übernehmen</b> oder einzelne per Häkchen – jedes wird eine eigene Spur (Instrument antippen = ändern). Was nicht übernommen werden kann, steht danach in einem Hinweisfenster. Fotos der Vorlage sind nicht in der Sicherung.</p><p><b>📄 Noten scannen</b> (nur im Windows-Programm, Menü ⋯): Foto oder PDF gedruckter Noten wählen – das kostenlose Programm <b>Audiveris</b> (muss installiert sein) erkennt die Noten im Hintergrund, das Ergebnis öffnet sich als neues Stück. Danach unbedingt prüfen und korrigieren. Handschrift, schiefe Fotos und Tabs werden kaum oder gar nicht erkannt.</p><p><b>Frühere Stände:</b> unter ⋯ „💾 Stand sichern“ legt eine Momentaufnahme an. Zusätzlich sichert die App einmal am Tag automatisch, bevor du ein Stück zum ersten Mal änderst. Unter „🕘 Frühere Stände“ holst du einen Stand zurück (der jetzige wird vorher gesichert) oder öffnest ihn als Kopie. Pro Stück bleiben bis zu 30 Stände.</p><p><b>Schutz 🔒:</b> Geschützte Stücke (z. B. das Beispiel) bleiben unverändert. Sobald du etwas änderst, entsteht automatisch eine Kopie. Schutz an/aus unter ⋯.</p><p><b>Papierkorb:</b> Gelöschte Stücke liegen 30 Tage im Papierkorb (☰ ganz unten) und lassen sich zurückholen. ↶ nimmt jetzt auch Name, Tempo, Tonart und Takt zurück.</p><p>Ist der Speicher voll, warnt die App. Dann gleich ein Backup machen und Platz schaffen.</p>",k:"backup speichern import musicxml papierkorb stand version wiederherstellen schutz vorlage kopie"},
 /* ===== Musikzeichen ===== */
@@ -5213,6 +5234,8 @@ function cardMode(){return TR.mode==="mix"?(TR.sub||"name"):TR.mode;}
 function cards(){if(!S.cards)S.cards={};return S.cards;}
 function eod(){var d=new Date();d.setHours(23,59,59,999);return d.getTime();}
 function cardRec(item,ok){
+  if(TR.sess){lrnGrade(ok);return;}
+  return; /* freies Üben verändert den Lernplan nicht */
   var md=cardMode();if(!CARD_MODES[md])return;
   var C=cards(),k=md+":"+item,c=C[k]||{e:2.5,iv:0,n:0,due:0},now=Date.now();
   if(ok){
@@ -5222,9 +5245,9 @@ function cardRec(item,ok){
   }else{c.n=0;c.iv=0;c.e=Math.max(1.3,c.e-0.2);c.due=now+10*6e4;}
   c.last=now;C[k]=c;
 }
-function cardState(md,item){var c=cards()[md+":"+item];if(!c)return "new";return c.due<=eod()?"due":"later";}
+function cardState(md,item){var c=cards()[md+":"+item];if(!c||c.st==="new")return "new";return c.due<=eod()&&!c.sus?"due":"later";}
 function cardW(item){var md=cardMode();if(!CARD_MODES[md])return 1;var st=cardState(md,item);return st==="due"?6:st==="new"?1.5:0.3;}
-function dueList(md){var C=cards(),p=md+":",e=eod(),l=[];for(var k in C)if(k.indexOf(p)===0&&C[k].due<=e)l.push(k.slice(p.length));return l;}
+function dueList(md){var C=cards(),p=md+":",e=eod(),l=[];for(var k in C)if(k.indexOf(p)===0&&C[k].st!=="new"&&!C[k].sus&&C[k].due<=e)l.push(k.slice(p.length));return l;}
 function dueCount(md){if(md==="mix")return ["name","fret","fname","all"].reduce(function(a,x){return a+dueList(x).length},0);return CARD_MODES[md]?dueList(md).length:0;}
 function isNat(m){return [0,2,4,5,7,9,11].indexOf(((m%12)+12)%12)>=0}
 function trLevel(){
@@ -5245,6 +5268,7 @@ function spellM(m,pref){
 function spName(sp){var n=LET[sp.L];if(sp.a<0)n=sp.L===6?"B":n+"♭";else if(sp.a>0)n+="♯";return n;}
 function spOct(sp){return Math.round((sp.m-sp.a-NAT[sp.L])/12)-1}
 function trPick(){
+  if(TR.force&&TR.force.m!==undefined)return TR.force.m;
   var pool=trPool(),st=trStats(),w=pool.map(function(m){var s=st[m]||{n:0,ok:0};var err=s.n?(s.n-s.ok)/s.n:0.5;return (1+4*err+(s.n<3?1:0))*cardW(m);});
   if(TR.run&&TR.run.prev!==undefined&&pool.length>1){var k=pool.indexOf(TR.run.prev);if(k>=0)w[k]*=0.15;}
   var tot=w.reduce(function(a,b){return a+b},0),r=Math.random()*tot;
@@ -5293,7 +5317,7 @@ function genLine(nBars){
   return {bars:bars,notes:notes};
 }
 /* Oberfläche */
-function trOpen(){TR.grp=-1;trHome();$("train").classList.add("open");}
+function trOpen(){TR.grp=-2;trHome();$("train").classList.add("open");}
 $("trainBtn").onclick=trOpen;
 $("trClose").onclick=function(){trStop();$("train").classList.remove("open")};
 function trHome(){
@@ -5302,9 +5326,9 @@ function trHome(){
   if(TR.grp===-1)TR.grp=trGrpOf(TR.mode);
   S.trLast={m:TR.mode,l:TR.level};
   var tdue=Object.keys(CARD_MODES).reduce(function(a,id){return a+dueCount(id)},0),md=dueCount(TR.mode);
-  $("trDueSum").hidden=false;
+  $("trDueSum").hidden=true;lrnUI();$("trFreeWrap").hidden=TR.grp<0;
   $("trDueSum").innerHTML=tdue?'<b>'+lic("calendar-due")+'Heute fällig: '+tdue+' Karten</b><small>Jeder Ton bzw. Akkord ist eine Karte. Richtig = kommt später wieder (1 Tag, 6 Tage, dann immer länger), falsch = kommt gleich wieder.</small>':'<b>'+lic("calendar-due")+'Heute nichts fällig</b><small>Übe neue Stufen – jeder geübte Ton bzw. Akkord wird zur Karte und kommt zur richtigen Zeit wieder.</small>';
-  $("trDue").hidden=!md;$("trDue").innerHTML=lic("calendar-due")+md+" fällige üben";
+  $("trDue").hidden=true;md=0;$("trDue").innerHTML=lic("calendar-due")+md+" fällige üben";
   $("trModes").innerHTML=TGROUPS.map(function(g,gi){
     var open=gi===TR.grp,cnt=g[2].length,gd=g[2].reduce(function(a,id){return a+(id==="mix"?0:dueCount(id))},0);
     var h='<button class="trgrp'+(open?' open':'')+'" data-tg="'+gi+'" aria-expanded="'+open+'" style="--ac:var(--a-'+g[1]+')"><b>'+g[0]+'</b><small>'+cnt+' Übungen'+(gd?' · <span class="trbadge">'+gd+' fällig</span>':'')+(open?'':' · '+g[2].map(function(id){return trModeName(id)}).join(', '))+'</small><span aria-hidden="true">'+(open?'▾':'▸')+'</span></button>';
@@ -5358,8 +5382,8 @@ function trBegin(){
   else{$("trRhy").hidden=false;trRhyNext();}
 };
 $("trQuit").onclick=function(){trFinish();};
-$("trAgain").onclick=function(){if(TR.due&&!dueCount(TR.mode)){TR.due=false;trHome();return;}trBegin();};
-$("trBack").onclick=trHome;
+$("trAgain").onclick=function(){if(TR.lrnDone){TR.lrnDone=false;lrnStart(TR.lrnDeck);return;}if(TR.due&&!dueCount(TR.mode)){TR.due=false;trHome();return;}trBegin();};
+$("trBack").onclick=function(){TR.lrnDone=false;$("trAgain").hidden=false;$("trAgain").textContent="Nochmal";$("trBack").textContent="Andere Übung";trHome();};
 function trProg(){var r=TR.run;$("trProg").textContent=(TR.due?"Fällige · ":"")+(TR.mode==="sight"||TR.mode==="rhythm"?"Übung ":"Note ")+Math.min(r.i+1,r.n)+"/"+r.n+" · ✓ "+r.ok+" · ✗ "+r.bad;}
 function trFb(t,cls){var f=$("trFb");
   if(cls==="ok"||cls==="bad"){var m=t.match(/^(✓|✗|≈)\s*/),ic=m?m[1]:(cls==="ok"?"✓":"✗");if(m)t=t.slice(m[0].length);
@@ -5368,6 +5392,7 @@ function trFb(t,cls){var f=$("trFb");
 function trStop(){if(TR.tm){clearInterval(TR.tm);TR.tm=null;}if(TR.to){clearTimeout(TR.to);TR.to=null;}if(MIC.an&&!REC.on)micStop();}
 function trFinish(){
   trStop();var r=TR.run;if(!r)return trHome();
+  if(TR.sess)return lrnFinish();
   var tot=r.ok+r.bad,pc=tot?Math.round(r.ok/tot*100):0;
   if(tot>=Math.min(5,r.n)&&TR.level>0&&!TR.due){S.trBest=S.trBest||{};var k=TR.mode+TR.level;if(S.trBest[k]===undefined||pc>S.trBest[k])S.trBest[k]=pc;save();}
   $("trRun").hidden=true;$("trEnd").hidden=false;
@@ -5381,7 +5406,7 @@ function trWait(ok,fn,auto){
   b.onclick=function(){clearTimeout(TR.to);b.disabled=true;go();};f.appendChild(b);
   if(auto)TR.to=setTimeout(go,auto);
 }
-function trNextOrEnd(fn,ok){TR.run.i++;trWait(ok,fn);}
+function trNextOrEnd(fn,ok){TR.run.i++;if(TR.sess)fn=lrnNext;trWait(ok,fn);}
 /* Modus: Note -> Name */
 /* Tonart für Vorzeichen-Stufen: Vorzeichen stehen am Anfang, nicht an der Note -> man muss sie anwenden statt abzuschreiben */
 function trKeyPick(L){var ks;if(L.accPref==="sharp")ks=[1,2,3,4];else if(L.accPref==="flat")ks=[-1,-2,-3,-4];else if(TR.level===4)ks=[-3,-2,-1,1,2,3];else ks=[-5,-4,-3,-2,-1,1,2,3,4,5];return ks[Math.floor(Math.random()*ks.length)];}
@@ -5390,6 +5415,10 @@ function trSpellK(m,k){return trInKey(function(){var x=spell(m),ka=keyAcc();retu
 function keyAccTxt(k){var o=[],i;if(k>0)for(i=0;i<k;i++)o.push(LET[SHARP_ORD[i]]+"♯");else for(i=0;i<-k;i++)o.push(FLAT_ORD[i]===6?"B":LET[FLAT_ORD[i]]+"♭");return o.join(", ");}
 function trKeysReset(){Array.prototype.forEach.call(document.querySelectorAll("#trNameAcc button,#trNameL button"),function(b){b.classList.remove("on","tright","twrong")});}
 function trNameNext(){
+  if(TR.force){var fk=TR.force.k||0,fm=TR.force.m,fsp=fk?trSpellK(fm,fk):spellM(fm,"b");
+    TR.run.prev=fm;TR.run.cur=fsp;TR.run.key=fk;TR.run.acc=null;TR.run.done=false;
+    $("trStaff").innerHTML=trStaff([noteBar(fsp)],"1/4",fsp.acc,fk);$("trNameAcc").hidden=!fk;trKeysReset();
+    trFb(fk?"Wie heißt diese Note? <small>Achte auf die Vorzeichen am Zeilenanfang.</small>":"Wie heißt diese Note?","");trProg();return;}
   var L=trLevel(),m=trPick(),k=0,sp;
   /* Vorzeichen nie direkt an der Note (wäre Abschreiben): nur Töne, die durch die Tonart am Zeilenanfang entstehen */
   if(L.chrom){k=trKeyPick(L);sp=trSpellK(m,k);for(var tries=0;!sp.ink&&tries<60;tries++){m=trPick();sp=trSpellK(m,k);}if(!sp.ink){k=0;m=TR.run.prev||40;do{m=trPick()}while(!isNat(m)&&tries++<120);sp=spellM(m,"b");}}
@@ -5439,7 +5468,7 @@ function fretTip(s,f){
 function trFretNext(){
   var m=trPick(),sp=spellM(m,trPref());TR.run.prev=m;TR.run.cur=sp;TR.run.done=false;
   $("trStaff").innerHTML=trStaff([noteBar(sp)],"1/4",sp.acc,0);
-  trBoardDraw(trFmax(3));trFb("Wo greifst du diese Note? <small>Tippe den Bund an.</small>","");trProg();
+  trBoardDraw(TR.force?Math.min(12,Math.max(5,posOf(m).f+2)):trFmax(3));trFb("Wo greifst du diese Note? <small>Tippe den Bund an.</small>","");trProg();
 }
 /* Griffbrett -> Note */
 function trFnameNext(){
@@ -5448,11 +5477,12 @@ function trFnameNext(){
   for(s0=0;s0<4;s0++)for(f0=1;f0<=F;f0++){var mm=OPEN[4][s0]+f0;if(!L.chrom&&!isNat(mm))continue;if(!L.open&&(mm<L.lo||mm>L.hi))continue;cand.push({s:s0,f:f0,m:mm});}
   var w=cand.map(function(c){var x=st[c.m]||{n:0,ok:0},err=x.n?(x.n-x.ok)/x.n:0.5;return (1+4*err+(x.n<3?1:0))*(TR.run.prev===c.m?0.15:1);}),tot=w.reduce(function(a,c){return a+c},0),rr=Math.random()*tot,p=cand[cand.length-1];
   for(var i=0;i<cand.length;i++){rr-=w[i];if(rr<=0){p=cand[i];break;}}
+  if(TR.force&&TR.force.p){p=TR.force.p;F=Math.min(12,Math.max(5,p.f+1));}
   var m=p.m;
   TR.run.prev=m;TR.run.cur=spellM(m,trPref());TR.run.pos=p;TR.run.acc=null;TR.run.done=false;
   trBoardDraw(F);tbMark(p.s,p.f,"dot","");
   $("trStaff").innerHTML='<div class="trbig2">?</div>';
-  $("trNameAcc").hidden=!trLevel().chrom;trKeysReset();
+  $("trNameAcc").hidden=TR.force?isNat(m):!trLevel().chrom;trKeysReset();
   trFb("Welcher Ton liegt am markierten Bund?","");trProg();
 }
 function trFnameAnswer(b){
@@ -5530,6 +5560,160 @@ function trCtEnd(shown){
   trFb((ok?"✓ Alle Akkordtöne gefunden":shown?"Hier liegen die Töne von "+c.sym:"✓ Gefunden – mit "+r.err+" Fehlgriff"+(r.err>1?"en":""))+"<br><small>"+chTip(c)+"</small>",ok?"ok":"bad");
   trProg();trNextOrEnd(trCtNext,ok);
 }
+
+/* =================== Lernen nach dem Anki-Prinzip ===================
+   Stapel: Noten lesen, Griffbrett, Akkorde. Karte = Aufgabe + Inhalt mit eigenem Verlauf.
+   Zustände: neu → lernen (1 Min., 10 Min.) → wiederholen (Tage) → bei Fehler wieder lernen.
+   Planung: FSRS-4.5 (Standard, Erinnerungsrate einstellbar) oder einfache Regel (× 2,5). Bewertung automatisch: richtig = Gut, falsch = Nochmal. */
+var LDECKS=[["notes","Noten lesen","Note im Bassschlüssel → Name",["name"]],["board","Griffbrett","Note ↔ Bund auf dem Griffbrett",["fret","fname"]],["chords","Akkorde","Akkord als Symbol oder Noten greifen",["chgrip"]]];
+function lrnCfg(){if(!S.lrn)S.lrn={newDay:8,alg:"fsrs",ret:0.9,pause:{},nd:{d:"",n:0}};return S.lrn;}
+var FW=[0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755],FDEC=-0.5,FFAC=19/81;
+function fD0(g){return Math.min(10,Math.max(1,FW[4]-(g-3)*FW[5]));}
+function fR(t,st){return Math.pow(1+FFAC*t/st,FDEC);}
+function fIv(st){var r=lrnCfg().ret||0.9;return Math.max(1,Math.min(365,Math.round(st/FFAC*(Math.pow(r,1/FDEC)-1))));}
+function day4(){var d=new Date();if(d.getHours()<4)d.setDate(d.getDate()-1);d.setHours(4,0,0,0);return d.getTime();}
+function lrnKey(c){return c.mode+":"+c.it;}
+/* Katalog neuer Karten in sinnvoller Reihenfolge (Grundlagen zuerst) */
+var LCAT=null;
+function lrnCat(){
+  if(LCAT)return LCAT;var nat=[],m,o={notes:[],board:[],chords:[]};
+  for(m=28;m<=55;m++)if(isNat(m))nat.push(m);
+  function grp(lo,hi){return nat.filter(function(x){var f=posOf(x).f;return f>=lo&&f<=hi;});}
+  var open=[28,33,38,43],g3=grp(1,3).filter(function(x){return open.indexOf(x)<0}),g5=grp(4,5),g12=nat.filter(function(x){return posOf(x).f>5;});
+  var keyIt=[];[1,-1,2,-2,3,-3].forEach(function(k){for(var mm=28;mm<=48;mm++){var sp=trSpellK(mm,k);if(sp.ink&&sp.a!==0)keyIt.push(mm+"@"+k);}});
+  open.concat(g3,g5).forEach(function(x){o.notes.push(String(x));});keyIt.slice(0,12).forEach(function(x){o.notes.push(x);});g12.forEach(function(x){o.notes.push(String(x));});keyIt.slice(12).forEach(function(x){o.notes.push(x);});
+  var fr=[];open.concat(g3,g5).forEach(function(x){fr.push(["fret",String(x)]);});
+  var pos=[];for(var f=1;f<=12;f++)for(var st=3;st>=0;st--){var mm2=OPEN[4][st]+f;pos.push({s:st,f:f,m:mm2});}
+  var fn=pos.filter(function(q){return q.f<=5&&isNat(q.m)}).map(function(q){return ["fname",q.s+"_"+q.f]});
+  var i=0;while(fr.length||fn.length){if(fr.length)o.board.push(fr.shift());if(fn.length)o.board.push(fn.shift());}
+  for(m=28;m<=48;m++)if(!isNat(m))o.board.push(["fret",String(m)]);
+  pos.filter(function(q){return q.f<=5&&!isNat(q.m)}).forEach(function(q){o.board.push(["fname",q.s+"_"+q.f]);});
+  g12.forEach(function(x){o.board.push(["fret",String(x)]);});
+  pos.filter(function(q){return q.f>5&&isNat(q.m)}).forEach(function(q){o.board.push(["fname",q.s+"_"+q.f]);});
+  o.notes=o.notes.map(function(x){return ["name",x]});
+  var ch=["C","G","F","D","A","E","Am","Em","Dm","G7","B♭","Bm","D7","C7","A7","E7","Gm","Am7","Dm7","Em7","Cmaj7","Fmaj7","E♭","A♭","Cm","Fm","B7","Gmaj7","Bm7♭5","Bdim","Dsus4","Asus4","F♯m","C♯m","Caug"];
+  var q=[];ch.forEach(function(c,k){q.push(["chgrip","S:"+c]);if(k>=2)q.push(["chgrip","N:"+ch[k-2]]);});ch.slice(-2).forEach(function(c){q.push(["chgrip","N:"+c]);});
+  o.chords=q;
+  LCAT=o;return o;
+}
+function lrnDeckOf(mode){for(var i=0;i<LDECKS.length;i++)if(LDECKS[i][3].indexOf(mode)>=0)return LDECKS[i][0];return "";}
+function lrnStats(dk){
+  var C=cards(),cat=lrnCat()[dk],e=eod(),due=0,learned=0,leech=0;
+  cat.forEach(function(x){var c=C[x[0]+":"+x[1]];if(!c||c.st==="new")return;learned++;if(c.sus)return;if(c.leech)leech++;if(c.due<=e)due++;});
+  return {due:due,learned:learned,total:cat.length,leech:leech};
+}
+function lrnNewLeft(){var L=lrnCfg(),d=new Date(day4()).toDateString();if(L.nd.d!==d)L.nd={d:d,n:0};return Math.max(0,L.newDay-L.nd.n);}
+function lrnQueue(only){
+  var C=cards(),L=lrnCfg(),e=eod(),due=[],nw=[],decks=LDECKS.filter(function(d){return (!only||d[0]===only)&&!L.pause[d[0]]});
+  decks.forEach(function(d){lrnCat()[d[0]].forEach(function(x){var c=C[x[0]+":"+x[1]];if(c&&c.st!=="new"&&!c.sus&&c.due<=e)due.push({mode:x[0],it:x[1],dk:d[0]});});});
+  for(var i=due.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=due[i];due[i]=due[j];due[j]=t;}
+  var left=lrnNewLeft(),lists=decks.map(function(d){return lrnCat()[d[0]].filter(function(x){var c=C[x[0]+":"+x[1]];return !c||c.st==="new";}).map(function(x){return {mode:x[0],it:x[1],dk:d[0],nw:1}});}),k=0;
+  while(left>0&&lists.some(function(l){return l.length})){var l=lists[k%lists.length];if(l.length){nw.push(l.shift());left--;}k++;}
+  return {due:due,nw:nw};
+}
+function lrnUI(){
+  var el=$("trLearn");if(!el)return;var L=lrnCfg(),q=lrnQueue(),tot=q.due.length+q.nw.length;
+  var h='<div class="lrnhead"><div><b>'+lic("calendar-due")+'Heute lernen</b><small>'+q.due.length+' fällig · '+q.nw.length+' neu'+(tot?' · ca. '+Math.max(1,Math.round(tot*12/60))+' Min.':'')+'</small></div>'+
+    '<button id="lrnGo" class="primary"'+(tot?'':' disabled')+'>'+(tot?'Los':'Heute fertig ✓')+'</button></div>';
+  h+='<div class="lrndecks">'+LDECKS.map(function(d){var st=lrnStats(d[0]),pz=!!L.pause[d[0]];
+    return '<div class="lrndeck'+(pz?' pz':'')+'"><div><b>'+d[1]+'</b><small>'+d[2]+'</small><small>'+(pz?'pausiert':st.due+' fällig · '+st.learned+'/'+st.total+' begonnen'+(st.leech?' · <span class="trbadge">'+st.leech+' Problemkarten</span>':''))+'</small></div>'+
+      '<button data-ld="'+d[0]+'"'+(pz?' disabled':'')+'>Nur diesen</button><button data-lp="'+d[0]+'" aria-pressed="'+pz+'">'+(pz?'Fortsetzen':'Pause')+'</button></div>';}).join("")+'</div>';
+  h+='<details class="lrnset"><summary>Einstellungen und Problemkarten</summary>'+
+    '<label>Neue Karten pro Tag <select id="lrnNew">'+[3,5,8,10,15,20].map(function(n){return '<option'+(n===L.newDay?' selected':'')+'>'+n+'</option>'}).join("")+'</select></label>'+
+    '<label>Planung <select id="lrnAlg"><option value="fsrs"'+(L.alg==="fsrs"?' selected':'')+'>FSRS (wie Anki)</option><option value="simple"'+(L.alg==="simple"?' selected':'')+'>Einfach (× 2,5)</option></select></label>'+
+    '<label>Erinnerungsrate (FSRS) <select id="lrnRet">'+[0.8,0.85,0.9,0.95].map(function(r){return '<option value="'+r+'"'+(r===L.ret?' selected':'')+'>'+Math.round(r*100)+' %</option>'}).join("")+'</select></label>'+
+    '<small>Fällige Karten kommen immer vor neuen. Richtig zählt als „Gut“, falsch als „Nochmal“. Wechsel der Planung behält den Verlauf.</small>'+lrnLeechHTML()+'</details>';
+  el.innerHTML=h;
+}
+function lrnLabel(mode,it){
+  if(mode==="name"){var p=it.split("@"),sp=p[1]?trSpellK(+p[0],+p[1]):spellM(+p[0],"b");return "Note "+spName(sp)+spOct(sp)+(p[1]?" ("+keyName(+p[1]).split(" / ")[0]+")":"");}
+  if(mode==="fret")return "Note → Bund "+spName(spellM(+it,"b"))+spOct(spellM(+it,"b"));
+  if(mode==="fname"){var q=it.split("_");return "Bund "+q[1]+" auf "+SNAME[4][+q[0]]+"-Saite";}
+  if(mode==="chgrip")return (it.charAt(0)==="N"?"Noten ":"Symbol ")+it.slice(2);
+  return it;
+}
+function lrnTip(mode,it){
+  if(mode==="fname"){var q=it.split("_");return fretTip(+q[0],+q[1]);}
+  if(mode==="fret"||mode==="name"){var m=+String(it).split("@")[0],p=posOf(m);return fretTip(p.s,p.f);}
+  if(mode==="chgrip"){var c=chFromSym(it.slice(2));return c?chTip(c):"";}
+  return "";
+}
+function lrnLeechHTML(){
+  var C=cards(),l=[];for(var k in C)if(C[k].leech){var i=k.indexOf(":");l.push([k,k.slice(0,i),k.slice(i+1)]);}
+  if(!l.length)return '<p class="lrnnone">Keine Problemkarten.</p>';
+  return '<div class="lrnleech"><b>Problemkarten</b><small>8 Fehler oder mehr – lieber anders angehen als endlos wiederholen.</small>'+l.map(function(x){var c=C[x[0]];
+    return '<div class="lrow"><span>'+esc(lrnLabel(x[1],x[2]))+'<small>'+esc(lrnTip(x[1],x[2]))+'</small></span><button data-lsus="'+esc(x[0])+'">'+(c.sus?'Fortsetzen':'Aussetzen')+'</button><button data-lfix="'+esc(x[0])+'">Neu lernen</button></div>';}).join("")+'</div>';
+}
+$("trLearn").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;var L=lrnCfg(),d=b.dataset;
+  if(b.id==="lrnGo")return lrnStart(null);
+  if(d.ld)return lrnStart(d.ld);
+  if(d.lp){if(L.pause[d.lp])delete L.pause[d.lp];else L.pause[d.lp]=1;save();lrnUI();return;}
+  if(d.lsus){var c=cards()[d.lsus];if(c){c.sus=c.sus?0:1;save();lrnUI();$("trLearn").querySelector("details").open=true;}return;}
+  if(d.lfix){var c2=cards()[d.lfix];if(c2){c2.leech=0;c2.lap=0;c2.sus=0;c2.st="learn";c2.step=0;c2.due=Date.now();save();lrnUI();$("trLearn").querySelector("details").open=true;}return;}
+});
+$("trLearn").addEventListener("change",function(e){var L=lrnCfg(),t=e.target;
+  if(t.id==="lrnNew")L.newDay=+t.value;else if(t.id==="lrnAlg")L.alg=t.value;else if(t.id==="lrnRet")L.ret=+t.value;else return;save();lrnUI();$("trLearn").querySelector("details").open=true;});
+function lrnStart(only){
+  var q=lrnQueue(only),list=q.due.concat(q.nw);if(!list.length){status("Heute ist hier nichts mehr fällig.");return;}
+  TR.sess={q:list,keep:{m:TR.mode,l:TR.level},only:only,newN:0};TR.lrnDeck=only;TR.due=false;
+  TR.run={i:0,n:list.length,ok:0,bad:0,miss:{},prev:undefined};
+  $("trHome").hidden=true;$("trRun").hidden=false;$("trEnd").hidden=true;
+  lrnShow();
+}
+function lrnNext(){lrnShow();}
+function lrnShow(){
+  var c=TR.sess.q[TR.run.i];if(!c)return trFinish();TR.sess.cur=c;
+  ["trName","trPlay","trSight","trRhy","trBoardBox","trAllAct","trEarAct","trJam","trChT","trIvK","trEarQ"].forEach(function(id){$(id).hidden=true;});
+  TR.mode=c.mode;TR.level=6;TR.run.done=false;
+  var f={};
+  if(c.mode==="name"){var p=c.it.split("@");f.m=+p[0];f.k=p[1]?+p[1]:0;$("trName").hidden=false;TR.force=f;trNameNext();}
+  else if(c.mode==="fret"){f.m=+c.it;$("trBoardBox").hidden=false;TR.force=f;trFretNext();}
+  else if(c.mode==="fname"){var q=c.it.split("_");f.p={s:+q[0],f:+q[1],m:OPEN[4][+q[0]]+(+q[1])};$("trBoardBox").hidden=false;$("trName").hidden=false;TR.force=f;trFnameNext();}
+  else if(c.mode==="chgrip"){f.sym=c.it.slice(2);f.note=c.it.charAt(0)==="N";$("trBoardBox").hidden=false;$("trAllAct").hidden=false;TR.force=f;trGpNext();}
+  var cc=cards()[lrnKey(c)];
+  $("trProg").textContent="Lernen · "+(c.nw&&!cc?"neu":cc&&cc.st==="learn"?"lernen":"Wiederholung")+" · "+(TR.run.i+1)+"/"+TR.run.n;
+}
+function lrnGrade(ok){
+  var c=TR.sess&&TR.sess.cur;if(!c||c.graded===TR.run.i)return;c.graded=TR.run.i;
+  var C=cards(),k=lrnKey(c),x=C[k],now=Date.now(),L=lrnCfg();
+  if(!x||x.st==="new"){x={st:"learn",step:0,e:2.5,iv:0,lap:0,log:[]};C[k]=x;if(!c.counted){c.counted=1;lrnNewLeft();L.nd.n++;}}
+  if(x.n!==undefined&&x.st===undefined){x.st=x.n>0?"rev":"learn";x.step=0;x.s=Math.max(1,x.iv||1);x.d=5;x.lap=0;x.log=[];}
+  x.log=x.log||[];x.log.push([now,ok?1:0]);if(x.log.length>60)x.log.shift();
+  var requeue=0;
+  if(x.st==="learn"){
+    if(!ok){x.step=0;x.due=now+60e3;requeue=3;}
+    else if(x.step===0){x.step=1;x.due=now+10*60e3;requeue=99;}
+    else{ /* Abschluss der Lernschritte */
+      var hadFail=x.log.some(function(e){return !e[1]});
+      if(!x.s){x.s=FW[hadFail?0:2];x.d=fD0(hadFail?1:3);}
+      x.st="rev";x.iv=1;x.step=0;x.due=day4()+(L.alg==="fsrs"?fIv(x.s):1)*864e5;x.last=now;}
+  }else{
+    var el=Math.max(0,(now-(x.last||now))/864e5),Rr=fR(el,x.s||1);
+    if(ok){
+      x.d=Math.min(10,Math.max(1,FW[7]*fD0(3)+(1-FW[7])*(x.d||5)));
+      x.s=(x.s||1)*(Math.exp(FW[8])*(11-x.d)*Math.pow(x.s||1,-FW[9])*(Math.exp(FW[10]*(1-Rr))-1)+1);
+      x.iv=Math.max((x.iv||1)+1,Math.round((x.iv||1)*x.e));
+      x.due=day4()+(L.alg==="fsrs"?fIv(x.s):x.iv)*864e5;x.last=now;
+    }else{
+      x.lap=(x.lap||0)+1;x.d=Math.min(10,Math.max(1,(x.d||5)+2*FW[6]));
+      x.s=Math.min(x.s||1,FW[11]*Math.pow(x.d,-FW[12])*(Math.pow((x.s||1)+1,FW[13])-1)*Math.exp(FW[14]*(1-Rr)));
+      x.e=Math.max(1.3,x.e-0.2);x.iv=1;x.st="learn";x.step=0;x.due=now+60e3;requeue=3;x.last=now;
+      if(x.lap>=8)x.leech=1;
+    }
+  }
+  if(requeue){var q=TR.sess.q,pos=Math.min(q.length,TR.run.i+1+requeue);
+    if(requeue<99||q.length-TR.run.i>3){q.splice(pos,0,{mode:c.mode,it:c.it,dk:c.dk});TR.run.n=q.length;}}
+  save();
+}
+function lrnFinish(){
+  var r=TR.run,tot=r.ok+r.bad,pc=tot?Math.round(r.ok/tot*100):0,keep=TR.sess.keep;TR.sess=null;TR.force=null;TR.mode=keep.m;TR.level=keep.l;TR.lrnDone=true;
+  $("trRun").hidden=true;$("trEnd").hidden=false;
+  var C=cards(),a=eod(),n=0;for(var k in C)if(C[k].st!=="new"&&!C[k].sus&&C[k].due>a&&C[k].due<=a+864e5)n++;
+  var q=lrnQueue(TR.lrnDeck),more=q.due.length+q.nw.length;
+  $("trSum").innerHTML='<div class="trbig">'+pc+' %</div><p>'+r.ok+' von '+tot+' Antworten richtig.</p><p>'+(more?'Noch '+more+(more===1?' Karte':' Karten')+' für heute.':'Für heute alles erledigt.')+' Morgen fällig: <b>'+n+'</b>.</p><p><small>Kurz und täglich bringt am meisten – 10 bis 15 Minuten reichen.</small></p>';
+  $("trAgain").textContent=more?"Weiterlernen":"Nochmal";$("trAgain").hidden=!more;$("trBack").textContent="Zur Übersicht";
+}
 /* ---------- Akkord greifen: Akkord als Symbol oder als Noten, alle Töne auf dem Griffbrett antippen ---------- */
 function chFromSym(sym){var best=null;CHR.forEach(function(n,r){Object.keys(CHQ).forEach(function(q){var sy=n+q.replace("b5","♭5");if(sy===sym)best={r:r,q:q,sym:sy,iv:CHQ[q]};});});return best;}
 /* enge Lage tief auf dem Bass: tiefster Ton auf E-/A-Saite, jeder Ton auf eigener Saite */
@@ -5541,6 +5725,7 @@ function chVoicing(c){
   return null;
 }
 function trGpPick(){
+  if(TR.force&&TR.force.sym){var fc=chFromSym(TR.force.sym);if(fc){fc.note=!!TR.force.note;return fc;}}
   var lv=TR.level||6;
   if(TR.due){var dl=dueList("chgrip");if(dl.length){var it=dl[Math.floor(Math.random()*dl.length)],c=chFromSym(it.slice(2));if(c){c.note=it.charAt(0)==="N";return c;}}}
   var c=trChordPick();c.note=Math.random()<0.5;return c;
