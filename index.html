@@ -6479,7 +6479,7 @@ function tcAutoNotes(async){
       if(el)el.textContent="Erkenne Noten … "+Math.round(qi/Math.max(1,cq.length)*100)+" %";
       if(qi<cq.length)return setTimeout(step,0);TC.nnPre={c:cq,o:outs};tcAutoNotes();})();return;}
   if(!TCP.noNN&&nnInit()){var pre=TC.nnPre;TC.nnPre=null;TC.items=pre?tcAutoNN(pre.c,pre.o):tcAutoNN();tcAccAuto();tcTimeSigAuto();TC.sel=-1;tcFixRhythm();var n1=TC.items.filter(function(i){return !i.bar}).length,n2=TC.items.length-n1;
-    TC.msg=n1+" Noten und "+n2+" Taktstriche erkannt (orange = unsicher). Antippen wählt aus, gewählte Note ziehen = verschieben, Werkzeuge unten korrigieren. Leere Stelle antippen = neue Note mit gewählter Länge.";return tcRender();}
+    TC.msg=n1+" Noten und "+n2+" Taktstriche erkannt (orange = unsicher). Antippen wählt aus (auch violette Taktangaben), gewählte Note ziehen = verschieben, Werkzeuge unten korrigieren. Leere Stelle antippen = neue Note mit gewählter Länge.";return tcRender();}
   tcNoLines();var I=TC.HI,items=[];
   TC.staves.forEach(function(st,si){
     var sp=tcSp(st),skip=(3.2+0.9*Math.abs(TC.k)+(si===0?2.2:0))*sp,cand=[];
@@ -6517,7 +6517,7 @@ function tcAutoNotes(async){
   });
   TC.items=items;TC.sel=-1;tcFixRhythm();
   var nn=items.filter(function(i){return !i.bar}).length,nb=items.filter(function(i){return i.bar}).length;
-  TC.msg=nn+" Noten und "+nb+" Taktstriche erkannt (orange = geraten). Antippen wählt aus, gewählte Note ziehen = verschieben, Werkzeuge unten korrigieren. Leere Stelle antippen = neue Note mit gewählter Länge.";
+  TC.msg=nn+" Noten und "+nb+" Taktstriche erkannt (orange = geraten). Antippen wählt aus (auch violette Taktangaben), gewählte Note ziehen = verschieben, Werkzeuge unten korrigieren. Leere Stelle antippen = neue Note mit gewählter Länge.";
   tcRender();
 }
 /* Ausschnitt für das neuronale Netz: 3 × 10 Linienabstände um (x,y), 16 × 48 Punkte, Tinte = 1, Papier = 0 (örtlich normiert) */
@@ -6713,7 +6713,7 @@ function tcDraw(){
       var lab=(m.k+1)+" "+(ok?"✓":d>0?"+"+tcFrac(d):"−"+tcFrac(-d))+(m.newSig?" · "+m.sig:""),col=off?"#888":ok?"#2E7D32":d>0?"#B91C1C":"#B45309";
       o.push('<g data-m="'+m.key+'"><rect x="'+((m.xs+m.xe)/2-(m.newSig?4.1:2.6)*sp)+'" y="'+(g.top-3.1*sp)+'" width="'+((m.newSig?8.2:5.2)*sp)+'" height="'+(1.6*sp)+'" fill="#fff" stroke="'+col+'" stroke-width="'+(sp*0.1)+'"'+(off?' stroke-dasharray="'+sp*0.3+'"':'')+'/><text x="'+((m.xs+m.xe)/2)+'" y="'+(g.top-1.9*sp)+'" font-size="'+(sp*1.1)+'" text-anchor="middle" fill="'+col+'" font-weight="700"'+(off?' text-decoration="line-through"':'')+'>'+lab+'</text></g>');});
     (TC.tsigs||[]).forEach(function(t){var st=TC.staves[t.st];if(!st)return;var sp=tcSp(st),g=tcG(st,t.x),q=t.sig.split("/");
-      o.push('<g opacity=".85"><rect x="'+(t.x-0.9*sp)+'" y="'+(g.top-0.2*sp)+'" width="'+1.8*sp+'" height="'+(g.bot-g.top+0.4*sp)+'" fill="#6B21A8" rx="'+0.2*sp+'"/><text x="'+t.x+'" y="'+(g.top+1.9*sp)+'" font-size="'+1.9*sp+'" text-anchor="middle" fill="#fff" font-weight="700">'+q[0]+'</text><text x="'+t.x+'" y="'+(g.bot-0.15*sp)+'" font-size="'+1.9*sp+'" text-anchor="middle" fill="#fff" font-weight="700">'+q[1]+'</text></g>');});
+      o.push('<g opacity=".85" data-ts="'+TC.tsigs.indexOf(t)+'"><rect x="'+(t.x-0.9*sp)+'" y="'+(g.top-0.2*sp)+'" width="'+1.8*sp+'" height="'+(g.bot-g.top+0.4*sp)+'" fill="#6B21A8" rx="'+0.2*sp+'"/><text x="'+t.x+'" y="'+(g.top+1.9*sp)+'" font-size="'+1.9*sp+'" text-anchor="middle" fill="#fff" font-weight="700">'+q[0]+'</text><text x="'+t.x+'" y="'+(g.bot-0.15*sp)+'" font-size="'+1.9*sp+'" text-anchor="middle" fill="#fff" font-weight="700">'+q[1]+'</text></g>');});
     TC.items.forEach(function(it,i){var st=TC.staves[it.st];if(!st)return;var sp=tcSp(st),g=tcG(st,it.x),y=tcY(st,it.x,it.p||0),c=i===sel?"#B91C1C":it.g?"#E07B00":"#2E7D32";
       if(it.bar){o.push('<line x1="'+it.x+'" y1="'+(g.top-0.5*sp)+'" x2="'+it.x+'" y2="'+(g.bot+0.5*sp)+'" stroke="'+c+'" stroke-width="'+sp*0.3+'" opacity=".8"/>');return;}
       if(it.rest){o.push('<rect x="'+(it.x-0.6*sp)+'" y="'+(g.top+1.2*sp)+'" width="'+1.2*sp+'" height="'+1.6*sp+'" fill="none" stroke="'+c+'" stroke-width="'+sp*0.2+'"/><text x="'+it.x+'" y="'+(g.bot+1.6*sp)+'" font-size="'+sp*0.9+'" text-anchor="middle" fill="'+c+'" font-weight="700">P '+tcFrac(it.len*(it.dot?1.5:1))+'</text>');return;}
@@ -6780,9 +6780,14 @@ function tcTap(e){
   if(TC.step==="send"){var gm=e.target.closest&&e.target.closest("[data-m]");if(gm){var key=gm.getAttribute("data-m");if(TC.skip[key])delete TC.skip[key];else TC.skip[key]=1;tcRender();}return;}
   if(TC.step!=="notes")return;
   var gm2=e.target.closest&&e.target.closest("[data-m]");if(gm2){if(TC.step==="notes")tcSigCycle(gm2.getAttribute("data-m"));return;}
+  /* gelesene Taktangabe antippen: nächste Taktart, nach der letzten entfernen */
+  var gt=e.target.closest&&e.target.closest("[data-ts]");if(gt){var ti=+gt.getAttribute("data-ts"),ts=TC.tsigs[ti];if(ts){var n=TSIGS.indexOf(ts.sig)+1;if(n>=TSIGS.length){TC.tsigs.splice(ti,1);TC.msg="Taktangabe entfernt.";}else{ts.sig=TSIGS[n];TC.msg="Taktangabe: "+ts.sig+" (erneut antippen zum Wechseln, nach 2/2 wird sie entfernt).";}tcRender();}return;}
+  /* Noten über alle Zeilen suchen (weit entfernte Hilfslinien-Noten liegen oft näher an der Nachbarzeile) */
+  var best=-1,bd=1e9,bsp=0;TC.items.forEach(function(it,i){var st=TC.staves[it.st];if(!st)return;var sp0=tcSp(st),y=tcY(st,it.x,it.bar||it.rest?4:it.p),d=it.bar?(Math.abs(it.x-pt.x)+(pt.y<tcG(st,it.x).top-sp0||pt.y>tcG(st,it.x).bot+sp0?1e6:0)):Math.hypot((it.x-pt.x),(it.rest?0:(y-pt.y)))/sp0;if(it.bar)d/=sp0;if(d<bd){bd=d;best=i;bsp=sp0;}});
+  /* Fangradius mindestens ca. 22 Bildschirmpunkte, damit kleine Noten auf dem Handy treffbar sind */
+  var kk=$("trcSvg").getBoundingClientRect().width/TC.W||1;
+  if(best>=0&&bd<Math.max(1.0,22/kk/bsp)){TC.sel=TC.sel===best?-1:best;tcRender();return;}
   var hit2=tcHit(pt);if(!hit2){TC.sel=-1;tcRender();return;}
-  var best=-1,bd=1e9;TC.items.forEach(function(it,i){if(it.st!==hit2.si)return;var y=tcY(TC.staves[it.st],it.x,it.bar||it.rest?4:it.p),d=Math.hypot((it.x-pt.x),(it.bar||it.rest?0:(y-pt.y)));if(d<bd){bd=d;best=i;}});
-  if(best>=0&&bd<0.9*hit2.sp){TC.sel=TC.sel===best?-1:best;tcRender();return;}
   var t=TC.tool;
   if(t.mode==="bar")TC.items.push({st:hit2.si,x:pt.x,bar:1});
   else if(t.mode==="rest")TC.items.push({st:hit2.si,x:pt.x,p:4,rest:1,len:t.len,dot:t.dot});
