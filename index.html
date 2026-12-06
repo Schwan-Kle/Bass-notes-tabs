@@ -6336,7 +6336,10 @@ function tcInteg(b,W,H){var I=new Int32Array((W+1)*(H+1));for(var y=0;y<H;y++){v
 function tcFill(I,cx,cy,w,h){var W=TC.W,H=TC.H,x0=Math.max(0,Math.round(cx-w/2)),x1=Math.min(W,Math.round(cx+w/2)),y0=Math.max(0,Math.round(cy-h/2)),y1=Math.min(H,Math.round(cy+h/2));
   if(x1<=x0||y1<=y0)return 0;var W1=W+1;return (I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0])/((x1-x0)*(y1-y0));}
 function tcDark(b,x,y){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=TC.W||y>=TC.H)return 0;return b[y*TC.W+x];}
-function tcG(st,x){var t=Math.max(0,Math.min(1,(x-st.x0)/((st.x1-st.x0)||1))),top=st.yT0+(st.yT1-st.yT0)*t,bot=st.yB0+(st.yB1-st.yB0)*t;return {top:top,bot:bot,sp:(bot-top)/4};}
+function tcG(st,x){var t=Math.max(0,Math.min(1,(x-st.x0)/((st.x1-st.x0)||1))),top=st.yT0+(st.yT1-st.yT0)*t,bot=st.yB0+(st.yB1-st.yB0)*t;
+  var cv=st.cv;if(cv&&cv.length>1){var i=0;while(i<cv.length-2&&x>cv[i+1].x)i++;var a=cv[i],b=cv[i+1],f=(x-a.x)/((b.x-a.x)||1);if(x<a.x&&i===0)f=Math.max(f,-1);if(x>b.x)f=Math.min(f,2);
+    top+=a.dt+(b.dt-a.dt)*f;bot+=a.db+(b.db-a.db)*f;}
+  return {top:top,bot:bot,sp:(bot-top)/4};}
 function tcY(st,x,p){var g=tcG(st,x);return g.bot-p*g.sp/2;}
 function tcSp(st){return ((st.yB0-st.yT0)+(st.yB1-st.yT1))/8;}
 /* Notenzeilen suchen: Schräglage schätzen, in senkrechten Streifen 5er-Liniengruppen finden, über Streifen verbinden (hält Perspektive und kurze Zeilen aus) */
@@ -6349,36 +6352,94 @@ function tcAutoLines(){
     for(q=0;q<hh.length;q++)sc+=hh[q]*hh[q];if(sc>bestS){bestS=sc;TA=ta;}}
   TC.skew=TA;
   var NS=Math.max(4,Math.round(W/220)),sw=W/NS,cands=[];
-  for(var si=0;si<2*NS-1;si++){var xa=Math.round(si*sw/2),xb=Math.round(si*sw/2+sw),xm=(xa+xb)/2,pr=new Float64Array(H);
-    for(y=0;y<H;y++){var c=0;for(x=xa;x<xb;x+=1){var yy2=Math.round(y+TA*(x-xm));if(yy2>=0&&yy2<H)c+=b[yy2*W+x];}pr[y]=c;}
+  for(var si=0;si<2*NS-1;si++){var xa=Math.round(si*sw/2),xb=Math.round(si*sw/2+sw),xm=(xa+xb)/2,pr=new Float64Array(H),la=TA,lb=-1;
+    /* örtliche Neigung (gewölbte Buchseite): bestes Winkelchen um die Gesamtneigung */
+    for(var dd=-2.5;dd<=2.501;dd+=0.5){var tl=Math.tan(Math.atan(TA)+dd*Math.PI/180),h2=new Float64Array(H),s2=0;
+      for(x=xa;x<xb;x+=2){var off=tl*(x-xm);for(y=0;y<H;y+=1){if(!b[y*W+x])continue;var yy4=Math.round(y-off);if(yy4>=0&&yy4<H)h2[yy4]++;}}
+      for(y=0;y<H;y++)s2+=h2[y]*h2[y];if(s2>lb){lb=s2;la=tl;}}
+    for(y=0;y<H;y++){var c=0;for(x=xa;x<xb;x+=1){var yy2=Math.round(y+la*(x-xm));if(yy2>=0&&yy2<H)c+=b[yy2*W+x];}pr[y]=c;}
     var sm=new Float64Array(H);for(y=1;y<H-1;y++)sm[y]=(pr[y-1]+2*pr[y]+pr[y+1])/4;
     var pk=[];for(y=2;y<H-2;y++)if(sm[y]>(xb-xa)*TCP.rowLim&&sm[y]>=sm[y-1]&&sm[y]>sm[y+1]&&sm[y]>=sm[y-2]&&sm[y]>=sm[y+2])pk.push(y);
-    for(var a=0;a+4<pk.length;){var gs=[],ok=true;for(var k=0;k<4;k++)gs.push(pk[a+k+1]-pk[a+k]);var m=(gs[0]+gs[1]+gs[2]+gs[3])/4;
-      gs.forEach(function(gg){if(Math.abs(gg-m)>0.22*m)ok=false;});
-      if(ok&&m>=4&&m<H/8){cands.push({x:xm,top:pk[a],bot:pk[a+4],sp:m,si:si});a+=5;}else a++;}
+    function grp(a){if(a+4>=pk.length)return 0;var gs=[],k;for(k=0;k<4;k++)gs.push(pk[a+k+1]-pk[a+k]);var m=(gs[0]+gs[1]+gs[2]+gs[3])/4;
+      for(k=0;k<4;k++)if(Math.abs(gs[k]-m)>0.22*m)return 0;if(m<4||m>=H/8)return 0;var e=0;for(k=0;k<5;k++)e+=sm[pk[a+k]];return {m:m,e:e};}
+    for(var a=0;a+4<pk.length;){var g0=grp(a);if(!g0){a++;continue;}
+      /* mehr als 5 gleich weite Linien (Hilfslinien, Balken): die 5 kräftigsten nehmen */
+      var g1=grp(a+1);while(g1&&Math.abs(g1.m-g0.m)<0.15*g0.m&&g1.e>g0.e){a++;g0=g1;g1=grp(a+1);}
+      cands.push({x:xm,top:pk[a],bot:pk[a+4],sp:g0.m,si:si,ta:la});a+=5;}
   }
+
   /* Kandidaten zu Zeilen verbinden */
-  cands.sort(function(p,q){return p.top-q.top});var chains=[];
-  cands.forEach(function(c){var best=null,bd=1e9;chains.forEach(function(ch){var l=ch[ch.length-1];if(l.si===c.si)return;var pred=l.top+TA*(c.x-l.x),d=Math.abs(pred-c.top);if(d<1.2*c.sp&&Math.abs(l.sp-c.sp)<0.25*c.sp&&d<bd){bd=d;best=ch;}});
+  cands.sort(function(p,q){return p.si-q.si||p.top-q.top});var chains=[];
+  cands.forEach(function(c){var best=null,bd=1e9;chains.forEach(function(ch){var l=ch[ch.length-1];if(l.si>=c.si)return;var dx=c.x-l.x,pred=l.top+(l.ta+c.ta)/2*dx,d=Math.abs(pred-c.top);if(d<Math.min(3,1+dx/(25*c.sp))*c.sp&&Math.abs(l.sp-c.sp)<0.25*c.sp&&d<bd){bd=d;best=ch;}});
     if(best)best.push(c);else chains.push([c]);});
   var st=[];
   chains.forEach(function(ch){var one=ch.length<2;ch.sort(function(p,q){return p.x-q.x});
     function fit(key){var n=ch.length,sx=0,sy=0,sxx=0,sxy=0;ch.forEach(function(c){sx+=c.x;sy+=c[key];sxx+=c.x*c.x;sxy+=c.x*c[key];});var d=n*sxx-sx*sx;if(n<2||Math.abs(d)<1e-6)return {a:TA,b:sy/n-TA*sx/n};var a=(n*sxy-sx*sy)/d;return {a:a,b:(sy-a*sx)/n};}
-    var ft=fit("top"),fb=fit("bot"),spm=ch.reduce(function(a,c){return a+c.sp},0)/ch.length;
+    var ft=fit("top"),fb=fit("bot"),spm=ch.reduce(function(a,c){return a+c.sp},0)/ch.length,cv=null;
+    if(ch.length>=3){cv=ch.map(function(c){return {x:c.x,dt:c.top-(ft.a*c.x+ft.b),db:c.bot-(fb.a*c.x+fb.b)}});if(!cv.some(function(q){return Math.abs(q.dt)>0.15*spm||Math.abs(q.db)>0.15*spm}))cv=null;}
+    var geo={x0:0,x1:W,yT0:ft.b,yT1:ft.a*W+ft.b,yB0:fb.b,yB1:fb.a*W+fb.b,cv:cv};
     /* Ausdehnung: Spalten, in denen mind. 4 der 5 Linien dunkel sind */
     var bestA=-1,bestL=0,a2=-1,lastOk=-1;
-    for(x=0;x<=W;x++){var n=0;if(x<W){var t=ft.a*x+ft.b,bo=fb.a*x+fb.b;for(var k2=0;k2<5;k2++){var yy3=t+(bo-t)*k2/4;if(tcDark(b,x,yy3)||tcDark(b,x,yy3-1)||tcDark(b,x,yy3+1))n++;}
+    for(x=0;x<=W;x++){var n=0;if(x<W){var gg2=tcG(geo,x),t=gg2.top,bo=gg2.bot;for(var k2=0;k2<5;k2++){var yy3=t+(bo-t)*k2/4;if(tcDark(b,x,yy3)||tcDark(b,x,yy3-1)||tcDark(b,x,yy3+1))n++;}
         var lt=0;for(k2=0;k2<4;k2++)if(!tcDark(b,x,t+(bo-t)*(k2+0.5)/4))lt++;if(lt<2)n=0;}
       if(n>=4){if(a2<0)a2=x;lastOk=x;}else if(a2>=0&&(x>=W||x-lastOk>1.5*spm)){if(lastOk+1-a2>bestL){bestL=lastOk+1-a2;bestA=a2;}a2=-1;}}
     if(bestL<(one?10:6)*spm)return;
     var x0=bestA,x1=bestA+bestL-1;
-    st.push({x0:x0,x1:x1,yT0:ft.a*x0+ft.b,yB0:fb.a*x0+fb.b,yT1:ft.a*x1+ft.b,yB1:fb.a*x1+fb.b});
+    var ns={x0:x0,x1:x1,yT0:ft.a*x0+ft.b,yB0:fb.a*x0+fb.b,yT1:ft.a*x1+ft.b,yB1:fb.a*x1+fb.b};
+    if(cv)ns.cv=cv.map(function(q){return {x:q.x,dt:q.dt,db:q.db}});
+    st.push(TCP.noTrace?ns:(tcTraceStaff(ns,spm,ch)||ns));
   });
   st.sort(function(p,q){return p.yT0-q.yT0});
-  TC.staves=st.filter(function(s,k){return !st.some(function(o,j){return j<k&&Math.abs(o.yT0-s.yT0)<2*tcSp(s)&&o.x1>s.x0&&s.x1>o.x0;});});
+  /* Doppelte: die längere Zeile behalten */
+  TC.staves=st.filter(function(s,k){return !st.some(function(o,j){if(j===k||!(o.x1>s.x0&&s.x1>o.x0))return false;var xm2=(Math.max(o.x0,s.x0)+Math.min(o.x1,s.x1))/2;
+    return Math.abs(tcG(o,xm2).top-tcG(s,xm2).top)<2*tcSp(s)&&((o.x1-o.x0)>(s.x1-s.x0)||((o.x1-o.x0)===(s.x1-s.x0)&&j<k));});});
+  /* Violinschlüssel weglassen: er ragt deutlich über und unter das System, der Bassschlüssel nicht */
+  var nTr=0;TC.staves=TC.staves.filter(function(st){var sp=tcSp(st),up=0,dn=0,n=0;
+    for(var xx=Math.round(st.x0+0.3*sp);xx<st.x0+3*sp;xx++){var g=tcG(st,xx);n++;var u=0,d=0;
+      for(var yy=g.top-2.2*sp;yy<g.top-0.9*sp;yy++)if(tcDark(TC.bin,xx,yy))u=1;for(yy=g.bot+0.9*sp;yy<g.bot+2.2*sp;yy++)if(tcDark(TC.bin,xx,yy))d=1;up+=u;dn+=d;}
+    var tr=n&&up>=0.2*n&&dn>=0.5*n&&up<0.9*n&&dn<0.9*n;if(tr&&!TCP.keepTr)nTr++;return !tr||TCP.keepTr;});
+  TC.trSkip=nTr;
   if(TC.staves.length){var sp0=tcSp(TC.staves[0]);tcZoom(Math.max(1,15/(sp0*TC.base)));setTimeout(function(){if(!TC.staves||!TC.staves[0])return;var v=$("trcView");v.scrollTop=Math.max(0,(TC.staves[0].yT0-4*sp0)*TC.base*TC.zoom);v.scrollLeft=0;},30);}
-  TC.msg=TC.staves.length?TC.staves.length+" Notenzeile"+(TC.staves.length>1?"n":"")+" gefunden. Prüfe die blauen Linien – Ecken (●) kannst du ziehen. Fehlt eine Zeile: „Zeile von Hand“.":"Keine Notenzeile erkannt. Tippe „Zeile von Hand“ und setze oberste und unterste Linie.";
+  TC.msg=TC.staves.length?TC.staves.length+" Notenzeile"+(TC.staves.length>1?"n":"")+" gefunden. Prüfe die blauen Linien – Ecken (●) kannst du ziehen. Fehlt eine Zeile: „Zeile von Hand“."+(nTr?" "+nTr+" Zeile"+(nTr>1?"n":"")+" im Violinschlüssel ausgelassen.":""):"Keine Notenzeile erkannt. Tippe „Zeile von Hand“ und setze oberste und unterste Linie.";
   tcRender();
+}
+/* Linien nachfahren: folgt jeder der 5 Linien Spalte für Spalte (hält gewölbte Seiten aus), Mehrheit von mind. 3 Linien entscheidet */
+function tcTraceStaff(st0,sp,ch){
+  var W=TC.W,H=TC.H,b=TC.bin,K=5,Y=[],k,x;
+  /* Startspalte: Kandidat, der am besten zur groben Zeile passt */
+  var xs=Math.round((st0.x0+st0.x1)/2),bd=1e9;
+  ch.forEach(function(c){if(c.x<st0.x0||c.x>st0.x1)return;var d=Math.abs(c.top-tcG(st0,c.x).top);if(d<bd){bd=d;xs=Math.round(c.x);}});
+  var g0=tcG(st0,xs);
+  for(k=0;k<K;k++){var yv=new Float32Array(W).fill(NaN),y0=g0.top+k*g0.sp,best=null;
+    for(var dy=0;dy<=Math.max(2,Math.round(0.25*sp))&&best===null;dy++){if(tcDark(b,xs,y0-dy))best=y0-dy;else if(tcDark(b,xs,y0+dy))best=y0+dy;}
+    var ys=best===null?y0:best;yv[xs]=ys;
+    [-1,1].forEach(function(dir){var y=ys,sl=(tcG(st0,xs+dir*4).top-g0.top)/4*dir,gap=0,run=[];
+      for(var xx=xs+dir;xx>=0&&xx<W;xx+=dir){var pr=y+sl,yr=Math.round(pr),hit=null,hd=9;
+        for(var d2=-1;d2<=1;d2++){var yy=yr+d2;if(yy>=0&&yy<H&&b[yy*W+xx]&&Math.abs(yy-pr)<hd){hd=Math.abs(yy-pr);hit=yy;}}
+        if(hit!==null){var ny=0.5*hit+0.5*pr;sl=0.97*sl+0.03*(ny-y)*dir*dir;y=ny;gap=0;yv[xx]=y;}
+        else{y=pr;if(++gap>1.5*sp)break;yv[xx]=NaN;}}});
+    Y.push(yv);}
+  /* Mehrheit je Spalte */
+  var top=new Float32Array(W).fill(NaN),spx=new Float32Array(W).fill(NaN);
+  for(x=0;x<W;x++){var al=[];for(k=0;k<K;k++)if(!isNaN(Y[k][x]))al.push(k);if(al.length<3)continue;
+    var ds=[];for(var i=0;i<al.length;i++)for(var j=i+1;j<al.length;j++)ds.push((Y[al[j]][x]-Y[al[i]][x])/(al[j]-al[i]));ds.sort(function(a,c){return a-c});var s2=ds[ds.length>>1];
+    if(!(s2>0.7*sp&&s2<1.3*sp))continue;var ts=al.map(function(kk){return Y[kk][x]-kk*s2}).sort(function(a,c){return a-c}),tm=ts[ts.length>>1];
+    var agree=al.filter(function(kk){return Math.abs(Y[kk][x]-kk*s2-tm)<0.3*sp}).length;if(agree<3)continue;top[x]=tm;spx[x]=s2;}
+  /* zusammenhängender Bereich um die Startspalte */
+  var x0=xs,x1=xs,miss=0;if(isNaN(top[xs])){for(x=xs-Math.round(sp);x<=xs+sp;x++)if(x>=0&&x<W&&!isNaN(top[x])){x0=x1=x;break;}}
+  if(isNaN(top[x0]))return null;
+  for(x=x0,miss=0;x>=0;x--){if(!isNaN(top[x])){x0=x;miss=0;}else if(++miss>1.5*sp)break;}
+  for(x=x1,miss=0;x<W;x++){if(!isNaN(top[x])){x1=x;miss=0;}else if(++miss>1.5*sp)break;}
+  if(x1-x0<6*sp)return null;
+  /* glätten und als Gerade + Abweichungen ablegen */
+  function sm(arr,xx){var s3=0,n=0;for(var q=xx-8;q<=xx+8;q++)if(q>=x0&&q<=x1&&!isNaN(arr[q])){s3+=arr[q];n++;}return n?s3/n:NaN;}
+  var tA=sm(top,x0),tB=sm(top,x1),sA=sm(spx,x0),sB=sm(spx,x1);
+  var st={x0:x0,x1:x1,yT0:tA,yT1:tB,yB0:tA+4*sA,yB1:tB+4*sB},cv=[],big=false;
+  for(x=x0;x<=x1;x+=12){var tt=sm(top,x),ss=sm(spx,x);if(isNaN(tt))continue;var f=(x-x0)/((x1-x0)||1),lt=tA+(tB-tA)*f,lb=tA+4*sA+(tB+4*sB-tA-4*sA)*f;
+    var q={x:x,dt:tt-lt,db:tt+4*ss-lb};if(Math.abs(q.dt)>0.1*sp||Math.abs(q.db)>0.1*sp)big=true;cv.push(q);}
+  if(cv.length&&cv[cv.length-1].x<x1)cv.push({x:x1,dt:0,db:0});
+  if(big&&cv.length>1)st.cv=cv;
+  return st;
 }
 /* Notenlinien entfernen, damit Köpfe und Striche frei stehen */
 function tcNoLines(){
@@ -6555,7 +6616,9 @@ function tcRender(){
 function tcDraw(){
   var o=[],sel=TC.sel;
   TC.staves.forEach(function(st,si){var sp=tcSp(st),c=si===TC.selSt&&TC.step==="lines"?"#B91C1C":"#1E6FD9";
-    for(var k=0;k<5;k++){var y0=st.yT0+(st.yB0-st.yT0)*k/4,y1=st.yT1+(st.yB1-st.yT1)*k/4;o.push('<line x1="'+st.x0+'" y1="'+y0+'" x2="'+st.x1+'" y2="'+y1+'" stroke="'+c+'" stroke-width="'+Math.max(1,sp*0.12)+'" opacity=".75"/>');}
+    for(var k=0;k<5;k++){if(st.cv){var pl=[];for(var xx=st.x0;xx<st.x1+8;xx+=8){var x3=Math.min(xx,st.x1),g3=tcG(st,x3);pl.push(x3.toFixed(1)+","+(g3.top+g3.sp*k).toFixed(1));}
+        o.push('<polyline points="'+pl.join(" ")+'" fill="none" stroke="'+c+'" stroke-width="'+Math.max(1,sp*0.12)+'" opacity=".75"/>');continue;}
+      var y0=st.yT0+(st.yB0-st.yT0)*k/4,y1=st.yT1+(st.yB1-st.yT1)*k/4;o.push('<line x1="'+st.x0+'" y1="'+y0+'" x2="'+st.x1+'" y2="'+y1+'" stroke="'+c+'" stroke-width="'+Math.max(1,sp*0.12)+'" opacity=".75"/>');}
     if(TC.step==="lines")[["x0","yT0"],["x0","yB0"],["x1","yT1"],["x1","yB1"]].forEach(function(h,hi){o.push('<circle cx="'+st[h[0]]+'" cy="'+st[h[1]]+'" r="'+Math.max(6,sp*0.7)+'" fill="'+c+'" opacity=".8" data-h="'+si+':'+hi+'"/>');});
   });
   if(TC.step!=="lines"){
