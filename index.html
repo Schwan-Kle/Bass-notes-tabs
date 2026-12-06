@@ -6304,6 +6304,7 @@ document.addEventListener("click",function(){setTimeout(syncSegs,0);},true);
       Jeder Takt rechnet für sich: Ändern einer Länge verschiebt nur Noten im selben Takt; „✓ / +1/8 / −1/4“ zeigt, ob der Takt aufgeht.
    3. Übernehmen: alle oder einzelne Takte – ans Ende, nach dem Cursor-Takt oder als neues Stück. Saite/Bund wählt die App. */
 var TC={on:false};
+var TCP={rowLim:0.3,k:0.05,nnT:0.4};
 var TCLEN=[[1,"1/16"],[2,"1/8"],[4,"1/4"],[8,"1/2"],[16,"1/1"]];
 function tcOpen(){
   closeMore();TC={on:true,step:"start",staves:[],items:[],skip:{},tool:{len:4,dot:0},sel:-1,selSt:-1,zoom:1,k:keyAt(cursor.bar)||0,sig:validSig(song().sig||"4/4"),drag:null,pend:null};
@@ -6319,7 +6320,12 @@ function tcLoad(blob){
     for(i=0;i<W*H;i++){var v=(d[4*i]*299+d[4*i+1]*587+d[4*i+2]*114)/1000|0;g[i]=v;hist[v]++;}
     var tot=W*H,sum=0,sB=0,wB=0,best=0,thr=128;for(i=0;i<256;i++)sum+=i*hist[i];
     for(i=0;i<256;i++){wB+=hist[i];if(!wB)continue;var wF=tot-wB;if(!wF)break;sB+=i*hist[i];var mB=sB/wB,mF=(sum-sB)/wF,bv=wB*wF*(mB-mF)*(mB-mF);if(bv>best){best=bv;thr=i;}}
-    var bin=new Uint8Array(W*H);for(i=0;i<W*H;i++)bin[i]=g[i]<thr?1:0;
+    /* örtliche Schwelle: hält ungleichmäßiges Licht und Schatten aus */
+    var bin=new Uint8Array(W*H),GI=new Float64Array((W+1)*(H+1)),rad=Math.max(8,Math.round(Math.min(W,H)/(TCP.win||30)));
+    for(var yy=0;yy<H;yy++){var row=0;for(var xx=0;xx<W;xx++){row+=g[yy*W+xx];GI[(yy+1)*(W+1)+xx+1]=GI[yy*(W+1)+xx+1]+row;}}
+    for(yy=0;yy<H;yy++){var y0=Math.max(0,yy-rad),y1=Math.min(H,yy+rad+1);for(xx=0;xx<W;xx++){var x0=Math.max(0,xx-rad),x1=Math.min(W,xx+rad+1),mn=(GI[y1*(W+1)+x1]-GI[y0*(W+1)+x1]-GI[y1*(W+1)+x0]+GI[y0*(W+1)+x0])/((x1-x0)*(y1-y0));
+      bin[yy*W+xx]=g[yy*W+xx]<mn*(1-(TCP.k||0.18))&&g[yy*W+xx]<Math.max(thr+30,140)?1:0;}}
+    TC.G=g;TC.GI=GI;TC.rad=rad;
     TC.W=W;TC.H=H;TC.bin=bin;TC.BI=tcInteg(bin,W,H);TC.staves=[];TC.items=[];TC.skip={};TC.sel=-1;TC.selSt=-1;
     TC.step="lines";$("trcStart").hidden=true;$("trcView").hidden=false;tcFit();tcAutoLines();
   };
@@ -6333,35 +6339,44 @@ function tcDark(b,x,y){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=TC.W||y>=
 function tcG(st,x){var t=Math.max(0,Math.min(1,(x-st.x0)/((st.x1-st.x0)||1))),top=st.yT0+(st.yT1-st.yT0)*t,bot=st.yB0+(st.yB1-st.yB0)*t;return {top:top,bot:bot,sp:(bot-top)/4};}
 function tcY(st,x,p){var g=tcG(st,x);return g.bot-p*g.sp/2;}
 function tcSp(st){return ((st.yB0-st.yT0)+(st.yB1-st.yT1))/8;}
-/* Notenzeilen suchen */
+/* Notenzeilen suchen: Schräglage schätzen, in senkrechten Streifen 5er-Liniengruppen finden, über Streifen verbinden (hält Perspektive und kurze Zeilen aus) */
 function tcAutoLines(){
-  var W=TC.W,H=TC.H,b=TC.bin,rows=[],y,x,xa=Math.round(W*0.1),xb=Math.round(W*0.9),cxm=W/2;
-  /* Schräglage suchen: Winkel mit der schärfsten Zeilenprojektion */
-  var pts=[];for(y=0;y<H;y+=1)for(x=xa;x<xb;x+=2)if(b[y*W+x])pts.push(x,y);
-  var bestA=0,bestS=-1,TA=0;
-  for(var ad=-3;ad<=3.001;ad+=0.15){var ta=Math.tan(ad*Math.PI/180),hh=new Float64Array(H+200),sc=0;
-    for(var q=0;q<pts.length;q+=2){var yy=Math.round(pts[q+1]-ta*(pts[q]-cxm))+100;if(yy>=0&&yy<H+200)hh[yy]++;}
-    for(q=0;q<hh.length;q++)sc+=hh[q]*hh[q];if(sc>bestS){bestS=sc;bestA=ad;TA=ta;}}
-  var hb2=new Float64Array(H+200);for(var q2=0;q2<pts.length;q2+=2){var y2=Math.round(pts[q2+1]-TA*(pts[q2]-cxm))+100;if(y2>=0&&y2<H+200)hb2[y2]++;}
-  for(y=0;y<H;y++)rows.push(hb2[y+100]*2);
+  var W=TC.W,H=TC.H,b=TC.bin,y,x,cxm=W/2;
+  var pts=[];for(y=0;y<H;y++)for(x=0;x<W;x+=3)if(b[y*W+x])pts.push(x,y);
+  var bestS=-1,TA=0;
+  for(var ad=-4;ad<=4.001;ad+=0.2){var ta=Math.tan(ad*Math.PI/180),hh=new Float64Array(H+400),sc=0;
+    for(var q=0;q<pts.length;q+=2){var yy=Math.round(pts[q+1]-ta*(pts[q]-cxm))+200;if(yy>=0&&yy<H+400)hh[yy]++;}
+    for(q=0;q<hh.length;q++)sc+=hh[q]*hh[q];if(sc>bestS){bestS=sc;TA=ta;}}
   TC.skew=TA;
-  var lim=(xb-xa)*0.3,lines=[],run=null;
-  for(y=0;y<H;y++){if(rows[y]>lim){if(!run)run={a:y,b:y};else run.b=y;}else if(run){lines.push((run.a+run.b)/2);run=null;}}
+  var NS=Math.max(4,Math.round(W/220)),sw=W/NS,cands=[];
+  for(var si=0;si<2*NS-1;si++){var xa=Math.round(si*sw/2),xb=Math.round(si*sw/2+sw),xm=(xa+xb)/2,pr=new Float64Array(H);
+    for(y=0;y<H;y++){var c=0;for(x=xa;x<xb;x+=1){var yy2=Math.round(y+TA*(x-xm));if(yy2>=0&&yy2<H)c+=b[yy2*W+x];}pr[y]=c;}
+    var sm=new Float64Array(H);for(y=1;y<H-1;y++)sm[y]=(pr[y-1]+2*pr[y]+pr[y+1])/4;
+    var pk=[];for(y=2;y<H-2;y++)if(sm[y]>(xb-xa)*TCP.rowLim&&sm[y]>=sm[y-1]&&sm[y]>sm[y+1]&&sm[y]>=sm[y-2]&&sm[y]>=sm[y+2])pk.push(y);
+    for(var a=0;a+4<pk.length;){var gs=[],ok=true;for(var k=0;k<4;k++)gs.push(pk[a+k+1]-pk[a+k]);var m=(gs[0]+gs[1]+gs[2]+gs[3])/4;
+      gs.forEach(function(gg){if(Math.abs(gg-m)>0.22*m)ok=false;});
+      if(ok&&m>=4&&m<H/8){cands.push({x:xm,top:pk[a],bot:pk[a+4],sp:m,si:si});a+=5;}else a++;}
+  }
+  /* Kandidaten zu Zeilen verbinden */
+  cands.sort(function(p,q){return p.top-q.top});var chains=[];
+  cands.forEach(function(c){var best=null,bd=1e9;chains.forEach(function(ch){var l=ch[ch.length-1];if(l.si===c.si)return;var pred=l.top+TA*(c.x-l.x),d=Math.abs(pred-c.top);if(d<1.2*c.sp&&Math.abs(l.sp-c.sp)<0.25*c.sp&&d<bd){bd=d;best=ch;}});
+    if(best)best.push(c);else chains.push([c]);});
   var st=[];
-  for(var i=0;i+4<lines.length;){var gs=[],ok=true;for(var k=0;k<4;k++)gs.push(lines[i+k+1]-lines[i+k]);var m=(gs[0]+gs[1]+gs[2]+gs[3])/4;
-    gs.forEach(function(gg){if(Math.abs(gg-m)>0.25*m)ok=false;});
-    if(ok&&m>=5&&m<H/8){st.push({top:lines[i],bot:lines[i+4],sp:m});i+=5;}else i++;}
-  TC.staves=st.map(function(s){
-    var ys=[0,1,2,3,4].map(function(k){return s.top+k*s.sp}),bestA=-1,bestL=0,a=-1;
-    for(x=0;x<=W;x++){var n=0,dyx=TA*(x-cxm);if(x<W)ys.forEach(function(y0){var yy=y0+dyx;if(tcDark(b,x,yy)||tcDark(b,x,yy-1)||tcDark(b,x,yy+1))n++;});
-      if(n>=4){if(a<0)a=x;}else if(a>=0){if(x-a>bestL){bestL=x-a;bestA=a;}a=-1;}}
-    var x0=bestA<0?0:bestA,x1=bestA<0?W-1:bestA+bestL-1,len=x1-x0;
-    function peak(yc,xs,xe){var by=yc,bc=-1;for(var dy=-Math.round(s.sp/2);dy<=s.sp/2;dy++){var c=0;for(var xx=xs;xx<xe;xx++)c+=tcDark(b,xx,yc+dy+TA*(xx-(xs+xe)/2));if(c>bc){bc=c;by=yc+dy;}}return by;}
-    var la=x0,lb=x0+Math.round(len*0.2),ra=x1-Math.round(len*0.2),rb=x1;
-    var dl=TA*((la+lb)/2-cxm),dr=TA*((ra+rb)/2-cxm),sl=TA*(x0-(la+lb)/2),sr=TA*(x1-(ra+rb)/2);
-    return {x0:x0,x1:x1,yT0:peak(s.top+dl,la,lb)+sl,yB0:peak(s.bot+dl,la,lb)+sl,yT1:peak(s.top+dr,ra,rb)+sr,yB1:peak(s.bot+dr,ra,rb)+sr};
+  chains.forEach(function(ch){var one=ch.length<2;ch.sort(function(p,q){return p.x-q.x});
+    function fit(key){var n=ch.length,sx=0,sy=0,sxx=0,sxy=0;ch.forEach(function(c){sx+=c.x;sy+=c[key];sxx+=c.x*c.x;sxy+=c.x*c[key];});var d=n*sxx-sx*sx;if(n<2||Math.abs(d)<1e-6)return {a:TA,b:sy/n-TA*sx/n};var a=(n*sxy-sx*sy)/d;return {a:a,b:(sy-a*sx)/n};}
+    var ft=fit("top"),fb=fit("bot"),spm=ch.reduce(function(a,c){return a+c.sp},0)/ch.length;
+    /* Ausdehnung: Spalten, in denen mind. 4 der 5 Linien dunkel sind */
+    var bestA=-1,bestL=0,a2=-1,lastOk=-1;
+    for(x=0;x<=W;x++){var n=0;if(x<W){var t=ft.a*x+ft.b,bo=fb.a*x+fb.b;for(var k2=0;k2<5;k2++){var yy3=t+(bo-t)*k2/4;if(tcDark(b,x,yy3)||tcDark(b,x,yy3-1)||tcDark(b,x,yy3+1))n++;}
+        var lt=0;for(k2=0;k2<4;k2++)if(!tcDark(b,x,t+(bo-t)*(k2+0.5)/4))lt++;if(lt<2)n=0;}
+      if(n>=4){if(a2<0)a2=x;lastOk=x;}else if(a2>=0&&(x>=W||x-lastOk>1.5*spm)){if(lastOk+1-a2>bestL){bestL=lastOk+1-a2;bestA=a2;}a2=-1;}}
+    if(bestL<(one?10:6)*spm)return;
+    var x0=bestA,x1=bestA+bestL-1;
+    st.push({x0:x0,x1:x1,yT0:ft.a*x0+ft.b,yB0:fb.a*x0+fb.b,yT1:ft.a*x1+ft.b,yB1:fb.a*x1+fb.b});
   });
-  if(TC.staves.length){var sp0=tcSp(TC.staves[0]);tcZoom(Math.max(1,15/(sp0*TC.base)));setTimeout(function(){var v=$("trcView"),k=v.clientWidth/TC.W/TC.base/TC.zoom;v.scrollTop=Math.max(0,(TC.staves[0].yT0-4*sp0)*TC.base*TC.zoom);v.scrollLeft=0;},30);}
+  st.sort(function(p,q){return p.yT0-q.yT0});
+  TC.staves=st.filter(function(s,k){return !st.some(function(o,j){return j<k&&Math.abs(o.yT0-s.yT0)<2*tcSp(s)&&o.x1>s.x0&&s.x1>o.x0;});});
+  if(TC.staves.length){var sp0=tcSp(TC.staves[0]);tcZoom(Math.max(1,15/(sp0*TC.base)));setTimeout(function(){if(!TC.staves||!TC.staves[0])return;var v=$("trcView");v.scrollTop=Math.max(0,(TC.staves[0].yT0-4*sp0)*TC.base*TC.zoom);v.scrollLeft=0;},30);}
   TC.msg=TC.staves.length?TC.staves.length+" Notenzeile"+(TC.staves.length>1?"n":"")+" gefunden. Prüfe die blauen Linien – Ecken (●) kannst du ziehen. Fehlt eine Zeile: „Zeile von Hand“.":"Keine Notenzeile erkannt. Tippe „Zeile von Hand“ und setze oberste und unterste Linie.";
   tcRender();
 }
@@ -6378,8 +6393,12 @@ function tcNoLines(){
 }
 function tcVrun(x,y,dir,max){var n=0,gap=0;for(var i=0;i<max;i++){var yy=y+dir*i,d=tcDark(TC.hb,x,yy)||tcDark(TC.hb,x-1,yy)||tcDark(TC.hb,x+1,yy);if(d){n=i+1;gap=0;}else if(++gap>2)break;}return n;}
 function tcRuns(x,y0,y1,minLen){var dir=y1>y0?1:-1,n=0,run=0,cnt=0;for(var y=y0;dir>0?y<=y1:y>=y1;y+=dir){if(tcDark(TC.hb,x,y)){run++;}else{if(run>=minLen)cnt++;run=0;}}if(run>=minLen)cnt++;return cnt;}
+/* erst Hinweis zeigen, dann rechnen (das Netz braucht auf dem Handy etwa 1–2 Sekunden) */
+function tcAutoLater(){TC.msg="Erkenne Noten …";tcRender();setTimeout(tcAutoNotes,40);}
 function tcAutoNotes(){
   if(!TC.staves.length){TC.msg="Zuerst Notenzeilen festlegen.";return tcRender();}
+  if(!TCP.noNN&&nnInit()){TC.items=tcAutoNN();TC.sel=-1;tcFixRhythm();var n1=TC.items.filter(function(i){return !i.bar}).length,n2=TC.items.length-n1;
+    TC.msg=n1+" Noten und "+n2+" Taktstriche erkannt (orange = unsicher). Antippen wählt aus, Werkzeuge unten korrigieren. Leere Stelle antippen = neue Note mit gewählter Länge.";return tcRender();}
   tcNoLines();var I=TC.HI,items=[];
   TC.staves.forEach(function(st,si){
     var sp=tcSp(st),skip=(3.2+0.9*Math.abs(TC.k)+(si===0?2.2:0))*sp,cand=[];
@@ -6419,6 +6438,62 @@ function tcAutoNotes(){
   var nn=items.filter(function(i){return !i.bar}).length,nb=items.filter(function(i){return i.bar}).length;
   TC.msg=nn+" Noten und "+nb+" Taktstriche erkannt (orange = geraten). Antippen wählt aus, Werkzeuge unten korrigieren. Leere Stelle antippen = neue Note mit gewählter Länge.";
   tcRender();
+}
+/* Ausschnitt für das neuronale Netz: 3 × 10 Linienabstände um (x,y), 16 × 48 Punkte, Tinte = 1, Papier = 0 (örtlich normiert) */
+var NNW=16,NNH=48;
+function tcInk(x,y){var W=TC.W,H=TC.H;if(x<0||y<0||x>=W||y>=H)return 0;var r=TC.rad,x0=Math.max(0,x-r),x1=Math.min(W,x+r+1),y0=Math.max(0,y-r),y1=Math.min(H,y+r+1),GI=TC.GI,W1=W+1;
+  var m=(GI[y1*W1+x1]-GI[y0*W1+x1]-GI[y1*W1+x0]+GI[y0*W1+x0])/((x1-x0)*(y1-y0));return Math.max(0,Math.min(1,1-TC.G[y*W+x]/Math.max(20,m)));}
+function tcPatch(cx,cy,sp){var out=new Float32Array(NNW*NNH),k=0;
+  for(var r=0;r<NNH;r++)for(var c=0;c<NNW;c++){var x=cx+(c-(NNW-1)/2)/NNW*3*sp,y=cy+(r-(NNH-1)/2)/NNH*10*sp,x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;
+    out[k++]=tcInk(x0,y0)*(1-fx)*(1-fy)+tcInk(x0+1,y0)*fx*(1-fy)+tcInk(x0,y0+1)*(1-fx)*fy+tcInk(x0+1,y0+1)*fx*fy;}
+  return out;}
+/* großzügige Kandidaten: Köpfe (gefüllt/hohl) und Taktstriche */
+function tcCands(){
+  tcNoLines();var I=TC.HI,out=[];
+  TC.staves.forEach(function(st,si){var sp=tcSp(st),raw=[];
+    for(var p=-5;p<=13;p++)for(var x=Math.round(st.x0+1.5*sp);x<st.x1;x++){var y=tcY(st,x,p),f=tcFill(I,x,y,0.9*sp,0.6*sp);
+      if(f>0.45){raw.push({x:x,p:p,y:y,s:f});continue;}
+      var inn=tcFill(I,x,y,0.45*sp,0.25*sp);if(inn<0.3){var oa=1.1*sp*0.85*sp,ia=0.45*sp*0.25*sp,ring=(tcFill(I,x,y,1.1*sp,0.85*sp)*oa-inn*ia)/(oa-ia);if(ring>0.3)raw.push({x:x,p:p,y:y,s:ring*0.8});}}
+    raw.sort(function(a,b){return b.s-a.s});var acc=[];
+    raw.forEach(function(c){if(acc.some(function(a){return a.p===c.p&&Math.abs(a.x-c.x)<0.5*sp}))return;acc.push(c);});
+    acc.forEach(function(c){out.push({st:si,x:c.x,y:c.y,p:c.p,sp:sp,kind:"h"});});
+    var run=null;
+    for(var x2=Math.round(st.x0+0.5*sp);x2<=st.x1+sp;x2++){var g=tcG(st,x2),col=x2<st.x1+sp&&x2<TC.W?tcFill(I,x2,(g.top+g.bot)/2,1,g.bot-g.top-0.2*sp):0;
+      if(col>=0.8){if(!run)run={a:x2,b:x2};else run.b=x2;}
+      else if(run){var cx=(run.a+run.b)/2;if(run.b-run.a<0.8*sp)out.push({st:si,x:cx,y:tcY(st,cx,4),p:4,sp:sp,kind:"b"});run=null;}}
+  });
+  return out;
+}
+/*NNP*/var NNP={sh:[[4,1,9],[8,4,9],[16,8,9],[32,192,1],[10,32,1]],s:[0.0153516, 0.0105523, 0.0106833, 0.0212025, 0.0169198],b:[[-0.030398,0.15035,0.071803,0.22386],[0.22643,0.042993,-0.29651,-0.083297,-0.032246,0.19156,-0.04167,0.14458],[0.073573,0.079812,0.037598,-0.20318,-0.20867,-0.32771,-0.057603,-0.11241,-0.26999,-0.46654,0.555,-0.14519,0.065065,-0.35217,0.14874,-0.31764],[0.72401,0.42544,0.31946,-0.062657,0.53693,-0.038564,-0.025803,0.030322,-0.31867,0.67603,-0.0091147,0.0068681,0.041703,0.28949,-0.019102,0.23363,-0.013325,0.57936,-0.088935,-0.10156,-0.17198,-0.52642,0.0094224,-0.22428,0.24458,0.035083,0.41896,0.14131,-0.043021,0.23667,-0.01015,-0.0028417],[0.38581,0.24398,-1.2972,-0.21623,0.062663,-0.39768,0.76546,-0.23701,0.15531,0.028117]],w:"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"};/*NNP-ENDE*/
+/* Kleines neuronales Netz (3 Faltungsschichten, ca. 5 000 Gewichte, 8-Bit) – im Browser ohne Bibliothek */
+var NN=null;
+function nnInit(){if(NN||typeof NNP==="undefined")return NN;var raw=atob(NNP.w),q=new Int8Array(raw.length);for(var i=0;i<raw.length;i++){var v=raw.charCodeAt(i);q[i]=v>127?v-256:v;}
+  var shapes=NNP.sh,o=0,L=[];
+  shapes.forEach(function(sh,k){var n=sh[0]*sh[1]*sh[2],w=new Float32Array(n);for(var j=0;j<n;j++)w[j]=q[o+j]*NNP.s[k];o+=n;L.push({w:w,b:new Float32Array(NNP.b[k]),co:sh[0],ci:sh[1]});});
+  NN=L;return NN;}
+function nnConv(x,H,W,l){var W2p=W+2,HW2=(H+2)*W2p,ci=l.ci,xp=new Float32Array(ci*HW2),r,c,k;
+  for(k=0;k<ci;k++)for(r=0;r<H;r++)xp.set(x.subarray(k*H*W+r*W,k*H*W+r*W+W),k*HW2+(r+1)*W2p+1);
+  var acc=new Float32Array(H*W),H2=H>>1,Wh=W>>1,z=new Float32Array(l.co*H2*Wh),w=l.w;
+  for(var co=0;co<l.co;co++){acc.fill(l.b[co]);
+    for(k=0;k<ci;k++)for(var t=0;t<9;t++){var wv=w[(co*ci+k)*9+t];if(wv===0)continue;var off=k*HW2+((t/3|0))*W2p+t%3;
+      for(r=0;r<H;r++){var a=r*W,b=off+r*W2p;for(c=0;c<W;c++)acc[a+c]+=wv*xp[b+c];}}
+    var zb=co*H2*Wh;for(r=0;r<H2;r++)for(c=0;c<Wh;c++){var q=2*r*W+2*c,m=Math.max(acc[q],acc[q+1],acc[q+W],acc[q+W+1]);z[zb+r*Wh+c]=m>0?m:0;}}
+  return z;}
+function nnFc(x,l,relu){var y=new Float32Array(l.co);for(var i=0;i<l.co;i++){var s=l.b[i],wb=i*l.ci;for(var j=0;j<l.ci;j++)s+=x[j]*l.w[wb+j];y[i]=relu&&s<0?0:s;}return y;}
+function nnRun(p){var L=nnInit(),x=nnConv(p,48,16,L[0]);x=nnConv(x,24,8,L[1]);x=nnConv(x,12,4,L[2]);x=nnFc(x,L[3],true);return nnFc(x,L[4],false);}
+function nnSoft(o,a,n){var m=-1e9,s=0,r=[];for(var i=0;i<n;i++)m=Math.max(m,o[a+i]);for(i=0;i<n;i++){r.push(Math.exp(o[a+i]-m));s+=r[i];}return r.map(function(v){return v/s});}
+/* Erkennung mit dem Netz: Kandidaten bewerten, Doppelte entfernen */
+function tcAutoNN(){
+  var c=tcCands(),heads=[],bars=[],LEN=[1,2,4,8,16];
+  c.forEach(function(q){var o=nnRun(tcPatch(q.x,q.y,q.sp)),pc=nnSoft(o,0,3);
+    if(q.kind==="b"){if(pc[2]>(TCP.nbT||0.5))bars.push({st:q.st,x:q.x,s:pc[2],sp:q.sp});return;}
+    if(pc[1]<(TCP.nnT||0.5))return;var pl=nnSoft(o,3,5),li=pl.indexOf(Math.max.apply(null,pl)),pd=nnSoft(o,8,2);
+    heads.push({st:q.st,x:q.x,p:q.p,s:pc[1],sp:q.sp,len:LEN[li],dot:pd[1]>0.5?1:0,g:(pl[li]<0.85||pc[1]<0.8)?1:0});});
+  heads.sort(function(a,b){return b.s-a.s});var items=[];
+  heads.forEach(function(h){if(items.some(function(a){return a.st===h.st&&Math.abs(a.x-h.x)<0.5*h.sp&&Math.abs(a.p-h.p)<=1}))return;items.push({st:h.st,x:h.x,p:h.p,len:h.len,dot:h.dot,acc:null,g:h.g});});
+  bars.sort(function(a,b){return b.s-a.s});
+  bars.forEach(function(b){if(items.some(function(a){return a.st===b.st&&(a.bar?Math.abs(a.x-b.x)<0.9*b.sp:Math.abs(a.x-b.x)<0.6*b.sp)}))return;items.push({st:b.st,x:b.x,bar:1});});
+  return items;
 }
 /* Takte bilden: Taktstriche teilen, Noten mit gleichem x = Akkord */
 function tcMeasures(){
@@ -6546,8 +6621,8 @@ $("trcBar").addEventListener("click",function(e){
   if(c==="autol")return tcAutoLines();
   if(c==="manl"){TC.pend=TC.pend?null:{};TC.msg=TC.pend?"Tippe auf die oberste Linie der Zeile, dann auf die unterste.":"";return tcRender();}
   if(c==="dell"){if(TC.selSt>=0){TC.staves.splice(TC.selSt,1);TC.items=TC.items.filter(function(x){return x.st!==TC.selSt}).map(function(x){if(x.st>TC.selSt)x.st--;return x;});TC.selSt=-1;}return tcRender();}
-  if(c==="tonotes"){TC.step="notes";TC.pend=null;if(!TC.items.length)return tcAutoNotes();TC.msg="";return tcRender();}
-  if(c==="auton"){if(TC.items.length&&!confirm("Alle Noten neu suchen? Deine Korrekturen gehen dabei verloren."))return;return tcAutoNotes();}
+  if(c==="tonotes"){TC.step="notes";TC.pend=null;if(!TC.items.length)return tcAutoLater();TC.msg="";return tcRender();}
+  if(c==="auton"){if(TC.items.length&&!confirm("Alle Noten neu suchen? Deine Korrekturen gehen dabei verloren."))return;return tcAutoLater();}
   if(c==="tolines"){TC.step="lines";TC.msg="Zeilen anpassen. Achtung: Noten bleiben an ihrer Stelle.";return tcRender();}
   if(c==="tosend"){TC.step="send";TC.sel=-1;TC.msg="";return tcRender();}
   if(c==="allon"){TC.skip={};return tcRender();}
