@@ -380,12 +380,53 @@ PIECES = [
          bars=["C2:4 C2:2 C2:2 C2:2 C2:2 B1:4", "B1:4 B1:2 B1:2 B1:2 B1:2 B1:2 A1:2",
                "A1:4 A1:2 A1:2 A1:2 A1:2 G1:4", "F1:4 F1:2 F1:2 G1:4 G1:2 G1:2"] * 2 + ["C2:16"],
          chords=["C", "G", "Am", "F,G@8"] * 2 + ["C"]),
+    # ---------- Jazz & Latin (eigene Übungen) ----------
+    dict(id="bossa-grundton-quinte", title="Bossa Nova – Grundton und Quinte", composer="Übung", cat="Jazz & Latin", level=1,
+         source="eigene Übung: punktierte Viertel + Achtel, Grundton dann Quinte", license=OWN, sig="4/4", key=1, bpm=120,
+         bars=["A1:6 A1:2 E2:6 E2:2", "D2:6 D2:2 A1:6 A1:2", "G1:6 G1:2 D2:6 D2:2", "C2:6 C2:2 G1:6 G1:2"] * 2,
+         chords=["Am7", "D7", "Gmaj7", "Cmaj7"] * 2),
+    dict(id="jazz-2-feel-blues-f", title="Jazz-Blues in F – Halbe (2-Feel)", composer="Übung", cat="Jazz & Latin", level=1,
+         source="eigene Übung: je Takt Grundton und Quinte als Halbe", license=OWN, sig="4/4", key=-1, bpm=100,
+         bars=[{"F7": "F1:8 C2:8", "Bb7": "Bb1:8 F1:8", "D7": "D2:8 A1:8", "Gm7": "G1:8 D2:8", "C7": "C2:8 G1:8"}[c] for c in ['F7', 'Bb7', 'F7', 'F7', 'Bb7', 'Bb7', 'F7', 'D7', 'Gm7', 'C7', 'F7', 'C7']],
+         chords=['F7', 'Bb7', 'F7', 'F7', 'Bb7', 'Bb7', 'F7', 'D7', 'Gm7', 'C7', 'F7', 'C7']),
+    dict(id="tumbao", title="Tumbao – Töne auf 2+ und 4", composer="Übung", cat="Jazz & Latin", level=2,
+         source="eigene Übung im Latin-Stil: Schlag 1 bleibt frei, laut mitzählen", license=OWN, sig="4/4", key=0, bpm=90,
+         bars=["r:6 C2:6 G1:4", "r:6 G1:6 D2:4"] * 4,
+         chords=["C", "G7"] * 4),
+    dict(id="ii-v-i-f-walking", title="II–V–I in F – Walking Bass", composer="Übung", cat="Jazz & Latin", level=2,
+         source="eigene Übung: Viertel, Akkordtöne und Annäherung an den nächsten Grundton", license=OWN, sig="4/4", key=-1, bpm=100,
+         bars=["G1:4 A1:4 Bb1:4 B1:4", "C2:4 E2:4 G2:4 Gb2:4", "F2:4 E2:4 C2:4 A1:4", "F1:4 A1:4 C2:4 F#1:4",
+               "G1:4 D2:4 Bb1:4 Db2:4", "C2:4 Bb1:4 G1:4 E1:4", "F1:4 A1:4 C2:4 E2:4", "F2:16"],
+         chords=["Gm7", "C7", "Fmaj7", "Fmaj7", "Gm7", "C7", "Fmaj7", "Fmaj7"]),
+    dict(id="jazz-blues-f-walking", title="Jazz-Blues in F – Walking Bass", composer="Übung", cat="Jazz & Latin", level=3,
+         source="eigene Übung: 12 Takte, Viertel, chromatische Annäherung", license=OWN, sig="4/4", key=-1, bpm=110,
+         bars=["F1:4 A1:4 C2:4 B1:4", "Bb1:4 D2:4 F2:4 E2:4", "F2:4 Eb2:4 C2:4 A1:4", "F1:4 G1:4 Ab1:4 A1:4",
+               "Bb1:4 C2:4 D2:4 F2:4", "Ab2:4 F2:4 D2:4 E2:4", "F2:4 C2:4 A1:4 C2:4", "D2:4 F#2:4 A2:4 Ab2:4",
+               "G2:4 F2:4 D2:4 Bb1:4", "C2:4 Bb1:4 G1:4 E1:4", "F1:4 A1:4 C2:4 D2:4", "C2:4 E2:4 G2:4 Gb2:4"],
+         chords=['F7', 'Bb7', 'F7', 'F7', 'Bb7', 'Bb7', 'F7', 'D7', 'Gm7', 'C7', 'F7', 'C7']),
+    # ---------- Ungerade Takte (eigene Übungen) ----------
+    dict(id="walzer-3-4", title="Walzer – Grundton auf 1", composer="Übung", cat="Ungerade Takte", level=1,
+         source="eigene Übung: 3/4, Grundton auf 1, Quinte auf 3", license=OWN, sig="3/4", key=0, bpm=100,
+         bars=["C2:4 r:4 G1:4", "G1:4 r:4 D2:4", "G1:4 r:4 D2:4", "C2:4 r:4 G1:4", "F1:4 r:4 C2:4", "C2:4 r:4 G1:4", "G1:4 r:4 D2:4", "C2:12"],
+         chords=["C", "G7", "G7", "C", "F", "C", "G7", "C"]),
+    dict(id="ballade-6-8", title="6/8-Ballade", composer="Übung", cat="Ungerade Takte", level=1,
+         source="eigene Übung: zwei Schläge je Takt (je drei Achtel)", license=OWN, sig="6/8", key=0, bpm=80,
+         bars=["C2:6 G1:6", "A1:6 E2:6", "F1:6 C2:6", "G1:6 D2:6"] * 2 + ["C2:12"],
+         chords=["C", "Am", "F", "G"] * 2 + ["C"]),
+    dict(id="groove-5-4", title="5/4-Groove in d-Moll", composer="Übung", cat="Ungerade Takte", level=2,
+         source="eigene Übung: 3 + 2 Schläge, laut „1 2 3 1 2“ zählen", license=OWN, sig="5/4", key=-1, bpm=100,
+         bars=["D2:4 D2:2 A1:2 C2:4 D2:4 r:4", "Bb1:4 Bb1:2 F1:2 A1:4 Bb1:4 r:4"] * 4,
+         chords=["Dm", "Bb"] * 4),
+    dict(id="groove-7-8", title="7/8-Groove (2 + 2 + 3)", composer="Übung", cat="Ungerade Takte", level=3,
+         source="eigene Übung: Achtel in Gruppen 2 + 2 + 3, „1 2 1 2 1 2 3“", license=OWN, sig="7/8", key=1, bpm=120,
+         bars=["E1:4 E2:4 E1:2 G1:2 A1:2", "A1:4 A2:4 A1:2 G1:2 E1:2"] * 4,
+         chords=["Em", "A"] * 4),
 ]
 
 
 CELLO = ("Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, "
          "für diese App neu gesetzt: CC0 (frei nutzbar)")
-KATS = ["Lieder", "Klassik", "Funk", "Rock", "Übungen", "Gesang & Klavier", "Gitarre"]
+KATS = ["Lieder", "Klassik", "Funk", "Rock", "Jazz & Latin", "Ungerade Takte", "Übungen", "Gesang & Klavier", "Gitarre"]
 
 
 def shift_oct(bars, n):

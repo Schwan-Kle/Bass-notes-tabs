@@ -151,7 +151,7 @@ summary{cursor:pointer;color:var(--main);font-weight:700}
 .libbox .dhead{display:flex;justify-content:space-between;align-items:center}
 .libbox .dhead button{min-width:44px;min-height:44px}
 .libg{margin:10px 0 4px;font-size:14px;color:var(--text);border-left:4px solid var(--a-in);padding-left:8px}
-.libg.k{border-color:var(--a-play)}.libg.fk{border-color:var(--a-edit)}.libg.rk{border-color:var(--a-nav)}.libg.u{border-color:var(--a-train)}.libg.gk{border-color:#B07400}.libg.gi{border-color:#C2185B}.libg.w{border-color:var(--a-help)}
+.libg.k{border-color:var(--a-play)}.libg.fk{border-color:var(--a-edit)}.libg.rk{border-color:var(--a-nav)}.libg.u{border-color:var(--a-train)}.libg.gk{border-color:#B07400}.libg.gi{border-color:#C2185B}.libg.jl{border-color:#00838F}.libg.ut{border-color:#6D4C41}.libg.w{border-color:var(--a-help)}
 .libi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:8px 10px;text-align:left;margin-top:1px}
 .libi b{font-size:15px}
 .libi small{font-size:12px;color:var(--muted);line-height:1.35}
@@ -1159,7 +1159,7 @@ body.trcopen{overflow:hidden}
       <button id="dBackup">Alle Stücke sichern (Backup-Datei)</button>
       <button id="dPaste">Text einfügen</button>
       <p>Fotos als Vorlage (📷), Aufnahmen und frühere Stände (🕘) bleiben nur auf diesem Gerät und sind nicht im Backup enthalten. 🔒 = geschützt: Beim Bearbeiten entsteht automatisch eine Kopie.</p>
-      <p>„Datei öffnen“ lädt eigene Stücke und Backups (.json) sowie Noten als MusicXML (.musicxml, .xml, .mxl), z. B. aus MuseScore oder einer Notenscanner-App. Alles wird automatisch auf diesem Gerät gespeichert.</p>
+      <p>„Datei öffnen“ lädt eigene Stücke und Backups (.json) sowie Noten als MusicXML (.musicxml, .xml, .mxl), z. B. aus MuseScore oder einer Notenscanner-App. Aus MusicXML kommen auch Tempowechsel, Abschnittsnamen (Probenzeichen) und die erste Liedtextzeile mit. Alles wird automatisch auf diesem Gerät gespeichert.</p>
     </details>
   </div>
 </div>
@@ -3412,7 +3412,7 @@ var LIBWEB=[
  ["Hausmusik.ch","http://www.hausmusik.ch/","Volkslieder und Hausmusik (deutschsprachig)."],
  ["Übersicht: Music in MusicXML","https://www.musicxml.com/music-in-musicxml","Liste weiterer Seiten mit MusicXML-Noten."]
 ];
-var LIBCAT={"Lieder":"","Klassik":"k","Funk":"fk","Rock":"rk","Übungen":"u","Gesang & Klavier":"gk","Gitarre":"gi"};
+var LIBCAT={"Lieder":"","Klassik":"k","Funk":"fk","Rock":"rk","Jazz & Latin":"jl","Ungerade Takte":"ut","Übungen":"u","Gesang & Klavier":"gk","Gitarre":"gi"};
 var LIBINST={guitar:"Gitarre",voice:"Gesang",piano:"Klavier"};
 function libLevel(n){return '<span class="lv">'+["","●○○ leicht","●●○ mittel","●●● schwer"][n||1]+'</span>';}
 function libDraw(){
@@ -3999,7 +3999,7 @@ function parsePart(part,inst,o){
   o=o||{unp:{}};
   var isK=inst==="piano"||inst==="voice",isD=inst==="drums",multi=inst==="piano"||inst==="guitar"||isD;
   var div=1,beats=4,btype=4,fifths=null,curKey=null,tempo=0,trans=null,sigStr=null,curSig=null,warn={},maxString=0,alt={s:0,f:0};
-  var evs=[],restEvs=[],measures=kids(part,"measure"),mInfo={},openEnding=0,unmapped=0,lyr=0;
+  var evs=[],restEvs=[],measures=kids(part,"measure"),mInfo={},openEnding=0,unmapped=0,lyr=0,lastTempo=0;
   var oneUnp=null,uk=Object.keys(o.unp);if(uk.length===1)oneUnp=o.unp[uk[0]];
   measures.forEach(function(m,mi){
     var t=0,lastStart=0,voice1=null;
@@ -4013,9 +4013,13 @@ function parsePart(part,inst,o){
         var ky=kid(c,"key");if(ky&&txtOf(ky,"fifths")!==""){var fv=Math.max(-7,Math.min(7,parseInt(txtOf(ky,"fifths"),10)||0));if(fifths===null)fifths=fv;else if(fv!==curKey){mInfo[mi]=mInfo[mi]||{};mInfo[mi].key=fv;}curKey=fv;}
         var tr=kid(c,"transpose");if(tr&&!trans)trans={ch:parseInt(txtOf(tr,"chromatic"),10)||0,oc:parseInt(txtOf(tr,"octave-change"),10)||0};
       }else if(nn==="direction"||nn==="sound"){
-        var snd=nn==="sound"?c:c.getElementsByTagName("sound")[0];
-        if(snd&&snd.getAttribute("tempo")&&!tempo)tempo=Math.round(+snd.getAttribute("tempo"));
-        var pm=c.getElementsByTagName("per-minute")[0];if(pm&&!tempo)tempo=Math.round(parseFloat(pm.textContent));
+        var snd=nn==="sound"?c:c.getElementsByTagName("sound")[0],tv=0;
+        if(snd&&snd.getAttribute("tempo"))tv=Math.round(+snd.getAttribute("tempo"));
+        var pm=c.getElementsByTagName("per-minute")[0];if(pm&&!tv){var bu=c.getElementsByTagName("beat-unit")[0],bf={whole:4,half:2,quarter:1,eighth:0.5,"16th":0.25}[bu?bu.textContent.trim():"quarter"]||1;if(c.getElementsByTagName("beat-unit-dot").length)bf*=1.5;tv=Math.round(parseFloat(pm.textContent)*bf);}
+        /* erstes Tempo = Stücktempo, spätere Änderungen je Takt */
+        if(tv>0){tv=Math.max(30,Math.min(300,tv));if(!tempo)tempo=tv;else if(tv!==(lastTempo||tempo)){mInfo[mi]=mInfo[mi]||{};mInfo[mi].bpm=tv;}lastTempo=tv;}
+        /* Abschnittsnamen (Studierzeichen) */
+        var rh=c.getElementsByTagName("rehearsal")[0];if(rh&&rh.textContent.trim()){mInfo[mi]=mInfo[mi]||{};mInfo[mi].sec=rh.textContent.trim().slice(0,30);}
       }else if(nn==="harmony"){
         var rt=kid(c,"root"),kd=kid(c,"kind"),bs=kid(c,"bass");
         if(rt){
@@ -4044,7 +4048,9 @@ function parsePart(part,inst,o){
         if(voice1===null)voice1=voice;
         var other=voice!==voice1;
         if(other&&!multi){warn.voices=1;return;}
-        if(kid(c,"lyric"))lyr=1;
+        /* Liedtext (erste Strophe, erste Stimme): Silbe an die Notenposition, Trennstrich bei begin/middle */
+        var lyE=kids(c,"lyric").filter(function(l){var nm=l.getAttribute("number");return !nm||nm==="1";})[0];
+        if(lyE&&!chord&&!other&&!kid(c,"rest")){var ltx=txtOf(lyE,"text").trim(),syl=txtOf(lyE,"syllabic");if(ltx){lyr=1;var lpos=Math.round(start*4/div);mInfo[mi]=mInfo[mi]||{};mInfo[mi].ly=mInfo[mi].ly||{};mInfo[mi].ly[lpos]=(ltx+(syl==="begin"||syl==="middle"?"-":"")).slice(0,24);}}
         var tmod=kid(c,"time-modification"),isTr=false;
         if(tmod){if(txtOf(tmod,"actual-notes")==="3"&&txtOf(tmod,"normal-notes")==="2"&&btype===4&&dur>0&&dur<=div*2/3+0.01)isTr=true;else warn.tuplet=1;}
         if(kid(c,"rest")){if(!other&&!isTr&&dur>0)restEvs.push({bar:mi,pos:Math.round(start*4/div),len:Math.max(1,Math.round(dur*4/div))});return;}
@@ -4162,7 +4168,8 @@ function buildMXL(sel,title,total){
   for(var b=0;b<nb;b++){
     var eb=emptyBar();
     ok.forEach(function(r){var mi=r.mInfo[b];if(!mi)return;
-      ["rs","re","rt","v","sig","key"].forEach(function(k){if(mi[k]!==undefined&&eb[k]===undefined){eb[k]=mi[k];if(k==="rs"||k==="re"||k==="v")hasRep=true;}});
+      ["rs","re","rt","v","sig","key","bpm","sec"].forEach(function(k){if(mi[k]!==undefined&&eb[k]===undefined){eb[k]=mi[k];if(k==="rs"||k==="re"||k==="v")hasRep=true;}});
+      if(mi.ly&&!eb.ly){eb.ly={};for(var lp in mi.ly)eb.ly[lp]=mi.ly[lp];}
       if(mi.ch){eb.ch=eb.ch||{};for(var p in mi.ch)if(eb.ch[p]===undefined)eb.ch[p]=mi.ch[p];}
       if(mi.tb){eb.tb=eb.tb||{};for(var q in mi.tb)eb.tb[q]=1;}
     });
@@ -4193,7 +4200,6 @@ function buildMXL(sel,title,total){
     if(r.unmapped)n.push(r.unmapped+(r.unmapped===1?" Ton":" Töne")+" ohne passendes Ziel weggelassen"+(r.inst==="drums"?" (Trommel gibt es in der App nicht)":""));
     if(w.shift)n.push("ganze Spur um "+Math.abs(w.shift/12)+(Math.abs(w.shift)===12?" Oktave ":" Oktaven ")+(w.shift>0?"höher":"tiefer")+" gesetzt");
     if(w.oct)n.push(w.oct+(w.oct===1?" Ton":" Töne")+" außerhalb des Tonumfangs um eine oder mehr Oktaven versetzt");
-    if(r.lyr)n.push("Liedtext nicht übernommen");
     if(n.length)info.push("<b>"+esc(r.name)+"</b> ("+INAME[r.inst]+"): "+n.join("; "));
   });
   var lost=msg.concat(info);
@@ -6660,7 +6666,15 @@ function tcLoad(blob,sc2){
     for(i=0;i<W*H;i++){var v=(d[4*i]*299+d[4*i+1]*587+d[4*i+2]*114)/1000|0;g[i]=v;hist[v]++;}
     /* dunkler Hintergrund (Dunkelmodus, Bildschirmfoto): umkehren, damit Noten dunkel auf hell stehen */
     var half=0,med=0;for(i=0;i<256;i++){half+=hist[i];if(half>=W*H/2){med=i;break;}}
-    TC.inv=med<100;if(TC.inv){hist.fill(0);for(i=0;i<W*H;i++){g[i]=255-g[i];hist[g[i]]++;}}
+    /* Umkehren nur, wenn in der Bildmitte die Schrift heller ist als der Grund (Dunkelmodus) – nicht bei dunklem Rand/Tisch oder schwachem Licht */
+    var ch=new Array(256).fill(0),cn=0,x0c=Math.round(W*0.2),x1c=Math.round(W*0.8),y0c=Math.round(H*0.2),y1c=Math.round(H*0.8);
+    for(var yy2=y0c;yy2<y1c;yy2+=2)for(var xx2=x0c;xx2<x1c;xx2+=2){ch[g[yy2*W+xx2]]++;cn++;}
+    var cm=0,ca=0;for(i=0;i<256;i++){ca+=ch[i];if(ca>=cn/2){cm=i;break;}}
+    /* Otsu-Schwelle in der Mitte: Dunkelmodus, wenn der helle Anteil klein ist (helle Schrift auf dunklem Grund) */
+    var cs=0,cb=0,cw=0,cbest=-1,ct=128;for(i=0;i<256;i++)cs+=i*ch[i];
+    for(i=0;i<256;i++){cw+=ch[i];if(!cw)continue;var cf=cn-cw;if(!cf)break;cb+=i*ch[i];var m1=cb/cw,m2=(cs-cb)/cf,v=cw*cf*(m1-m2)*(m1-m2);if(v>cbest){cbest=v;ct=i;}}
+    var brf=0;for(i=ct+1;i<256;i++)brf+=ch[i];brf/=Math.max(1,cn);
+    TC.inv=TCP.invOld?med<100:(brf<0.3&&cm<128);if(!TCP.invOld)med=cm;if(TC.inv){hist.fill(0);for(i=0;i<W*H;i++){g[i]=255-g[i];hist[g[i]]++;}}
     var paper=TC.inv?255-med:med;
     var tot=W*H,sum=0,sB=0,wB=0,best=0,thr=128;for(i=0;i<256;i++)sum+=i*hist[i];
     for(i=0;i<256;i++){wB+=hist[i];if(!wB)continue;var wF=tot-wB;if(!wF)break;sB+=i*hist[i];var mB=sB/wB,mF=(sum-sB)/wF,bv=wB*wF*(mB-mF)*(mB-mF);if(bv>best){best=bv;thr=i;}}
@@ -6779,7 +6793,10 @@ function tcTraceStaff(st0,sp,ch){
   for(x=0;x<W;x++){var al=[];for(k=0;k<K;k++)if(!isNaN(Y[k][x]))al.push(k);if(al.length<3)continue;
     var ds=[];for(var i=0;i<al.length;i++)for(var j=i+1;j<al.length;j++)ds.push((Y[al[j]][x]-Y[al[i]][x])/(al[j]-al[i]));ds.sort(function(a,c){return a-c});var s2=ds[ds.length>>1];
     if(!(s2>0.7*sp&&s2<1.3*sp))continue;var ts=al.map(function(kk){return Y[kk][x]-kk*s2}).sort(function(a,c){return a-c}),tm=ts[ts.length>>1];
-    var agree=al.filter(function(kk){return Math.abs(Y[kk][x]-kk*s2-tm)<0.3*sp}).length;if(agree<3)continue;top[x]=tm;spx[x]=s2;}
+    var agree=al.filter(function(kk){return Math.abs(Y[kk][x]-kk*s2-tm)<0.3*sp}).length;if(agree<3)continue;
+    /* zwischen den Linien muss Papier sein (sonst läuft die Spur in dunklen Rand/Tisch) */
+    var lg=0;for(var gk=0;gk<4;gk++)if(!tcDark(b,x,tm+(gk+0.5)*s2))lg++;if(lg<2)continue;
+    top[x]=tm;spx[x]=s2;}
   /* zusammenhängender Bereich um die Startspalte */
   var x0=xs,x1=xs,miss=0;if(isNaN(top[xs])){for(x=xs-Math.round(sp);x<=xs+sp;x++)if(x>=0&&x<W&&!isNaN(top[x])){x0=x1=x;break;}}
   if(isNaN(top[x0]))return null;

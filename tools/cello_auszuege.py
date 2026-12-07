@@ -34,6 +34,18 @@ AUSZUEGE = [
 ]
 
 
+# Bach-Choräle: Bassstimme des vierstimmigen Satzes (ganzer Satz)
+CH = "Johann Sebastian Bach (1685–1750)"
+CHORAELE = [
+    ("bach-choral-bwv269", "bach/bwv269", 0, 99, 72, 2, "Choral BWV 269 – Bassstimme", CH, "vierstimmiger Choral, Bassstimme, ganzer Satz"),
+    ("bach-choral-bwv153-1", "bach/bwv153.1", 0, 99, 72, 2, "Choral BWV 153.1 – Bassstimme", CH, "vierstimmiger Choral, Bassstimme, ganzer Satz"),
+    ("bach-choral-bwv253", "bach/bwv253", 0, 99, 72, 2, "Choral BWV 253 – Bassstimme", CH, "vierstimmiger Choral, Bassstimme, ganzer Satz"),
+    ("bach-choral-bwv255", "bach/bwv255", 0, 99, 72, 2, "Choral BWV 255 – Bassstimme", CH, "vierstimmiger Choral, Bassstimme, ganzer Satz"),
+    ("bach-choral-bwv260", "bach/bwv260", 0, 99, 72, 2, "Choral BWV 260 – Bassstimme", CH, "vierstimmiger Choral, Bassstimme, ganzer Satz"),
+    ("bach-choral-bwv1-6", "bach/bwv1.6", 0, 99, 72, 3, "Choral BWV 1.6 – Bassstimme", CH, "vierstimmiger Choral, Bassstimme, ganzer Satz"),
+]
+
+
 def name(m, flats):
     return (NF if flats else N)[m % 12] + str(m // 12 - 1)
 
@@ -50,11 +62,20 @@ def auszug(a):
         if m.number < m0 or m.number > m1:
             continue
         toks, t = [], 0
+        if m.number == 0:  # Auftakt: rechtsbündig in einen vollen Takt
+            pick = round(sum(n.duration.quarterLength for n in m.recurse().notesAndRests if not n.duration.isGrace and n.getOffsetInHierarchy(m) >= 0) * 4)
+            pick = min(pick, bar16)
+            if pick < bar16:
+                toks.append("r:%d" % (bar16 - pick))
+            t0 = bar16 - pick
+        else:
+            t0 = 0
         for n in m.recurse().notesAndRests:
             if n.duration.isGrace:
                 continue
-            o = round(n.getOffsetInHierarchy(m) * 4)
+            o = round(n.getOffsetInHierarchy(m) * 4) + t0
             d = round(n.duration.quarterLength * 4)
+            if m.number == 0 and t == 0 and t0: t = t0
             if o < t:  # zweite Stimme im selben Takt: weglassen
                 continue
             if o > t:
@@ -62,12 +83,20 @@ def auszug(a):
             if n.isRest:
                 toks.append("r:%d" % d)
             else:
-                mid = min(x.midi for x in n.pitches) - 12
+                lp = min(n.pitches, key=lambda x: x.midi)
+                mid = lp.midi - 12
+                okt = 0
                 if mid < 28:
                     mid += 12
+                    okt = 12
                     hoch += 1
                 tie = "~" if n.tie is not None and n.tie.type in ("start", "continue") else ""
-                toks.append("%s:%d%s" % (name(mid, ks.sharps < 0), d, tie))
+                nm = lp.name.replace("-", "b")
+                if len(nm) > 2 or lp.octave is None:  # Doppelvorzeichen o. Ä.: Tabelle nehmen
+                    nm = name(mid, ks.sharps < 0)
+                else:
+                    nm += str(lp.octave - 1 + okt // 12)
+                toks.append("%s:%d%s" % (nm, d, tie))
             t = o + d
         if t < bar16:
             toks.append("r:%d" % (bar16 - t))
@@ -79,7 +108,7 @@ def auszug(a):
 
 
 if __name__ == "__main__":
-    out = [auszug(a) for a in AUSZUEGE]
+    out = [auszug(a) for a in AUSZUEGE + CHORAELE]
     with open("tools/cello_auszuege.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     print(len(out), "Auszüge geschrieben")

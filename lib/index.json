@@ -145,6 +145,61 @@
    "inst": "bass"
   },
   {
+   "id": "bach-choral-bwv269",
+   "title": "Choral BWV 269 – Bassstimme",
+   "composer": "Johann Sebastian Bach (1685–1750)",
+   "cat": "Klassik",
+   "level": 2,
+   "source": "vierstimmiger Choral, Bassstimme, ganzer Satz",
+   "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
+   "file": "bach-choral-bwv269.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "bach-choral-bwv153-1",
+   "title": "Choral BWV 153.1 – Bassstimme",
+   "composer": "Johann Sebastian Bach (1685–1750)",
+   "cat": "Klassik",
+   "level": 2,
+   "source": "vierstimmiger Choral, Bassstimme, ganzer Satz",
+   "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
+   "file": "bach-choral-bwv153-1.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "bach-choral-bwv253",
+   "title": "Choral BWV 253 – Bassstimme",
+   "composer": "Johann Sebastian Bach (1685–1750)",
+   "cat": "Klassik",
+   "level": 2,
+   "source": "vierstimmiger Choral, Bassstimme, ganzer Satz",
+   "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
+   "file": "bach-choral-bwv253.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "bach-choral-bwv255",
+   "title": "Choral BWV 255 – Bassstimme",
+   "composer": "Johann Sebastian Bach (1685–1750)",
+   "cat": "Klassik",
+   "level": 2,
+   "source": "vierstimmiger Choral, Bassstimme, ganzer Satz",
+   "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
+   "file": "bach-choral-bwv255.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "bach-choral-bwv260",
+   "title": "Choral BWV 260 – Bassstimme",
+   "composer": "Johann Sebastian Bach (1685–1750)",
+   "cat": "Klassik",
+   "level": 2,
+   "source": "vierstimmiger Choral, Bassstimme, ganzer Satz",
+   "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
+   "file": "bach-choral-bwv260.musicxml",
+   "inst": "bass"
+  },
+  {
    "id": "cello-suite-1-praeludium",
    "title": "Cello-Suite Nr. 1 – Präludium (Anfang)",
    "composer": "Johann Sebastian Bach (1685–1750)",
@@ -164,6 +219,17 @@
    "source": "1. Satz, Takte 1–20, Cellostimme",
    "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
    "file": "beethoven-op18-1-allegro.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "bach-choral-bwv1-6",
+   "title": "Choral BWV 1.6 – Bassstimme",
+   "composer": "Johann Sebastian Bach (1685–1750)",
+   "cat": "Klassik",
+   "level": 3,
+   "source": "vierstimmiger Choral, Bassstimme, ganzer Satz",
+   "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
+   "file": "bach-choral-bwv1-6.musicxml",
    "inst": "bass"
   },
   {
@@ -318,6 +384,105 @@
    "source": "eigene Übung: Achtel + zwei Sechzehntel, gleichmäßig wechselschlagen",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
    "file": "rock-galopp.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "bossa-grundton-quinte",
+   "title": "Bossa Nova – Grundton und Quinte",
+   "composer": "Übung",
+   "cat": "Jazz & Latin",
+   "level": 1,
+   "source": "eigene Übung: punktierte Viertel + Achtel, Grundton dann Quinte",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "bossa-grundton-quinte.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "jazz-2-feel-blues-f",
+   "title": "Jazz-Blues in F – Halbe (2-Feel)",
+   "composer": "Übung",
+   "cat": "Jazz & Latin",
+   "level": 1,
+   "source": "eigene Übung: je Takt Grundton und Quinte als Halbe",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "jazz-2-feel-blues-f.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tumbao",
+   "title": "Tumbao – Töne auf 2+ und 4",
+   "composer": "Übung",
+   "cat": "Jazz & Latin",
+   "level": 2,
+   "source": "eigene Übung im Latin-Stil: Schlag 1 bleibt frei, laut mitzählen",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tumbao.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "ii-v-i-f-walking",
+   "title": "II–V–I in F – Walking Bass",
+   "composer": "Übung",
+   "cat": "Jazz & Latin",
+   "level": 2,
+   "source": "eigene Übung: Viertel, Akkordtöne und Annäherung an den nächsten Grundton",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "ii-v-i-f-walking.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "jazz-blues-f-walking",
+   "title": "Jazz-Blues in F – Walking Bass",
+   "composer": "Übung",
+   "cat": "Jazz & Latin",
+   "level": 3,
+   "source": "eigene Übung: 12 Takte, Viertel, chromatische Annäherung",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "jazz-blues-f-walking.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "walzer-3-4",
+   "title": "Walzer – Grundton auf 1",
+   "composer": "Übung",
+   "cat": "Ungerade Takte",
+   "level": 1,
+   "source": "eigene Übung: 3/4, Grundton auf 1, Quinte auf 3",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "walzer-3-4.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "ballade-6-8",
+   "title": "6/8-Ballade",
+   "composer": "Übung",
+   "cat": "Ungerade Takte",
+   "level": 1,
+   "source": "eigene Übung: zwei Schläge je Takt (je drei Achtel)",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "ballade-6-8.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "groove-5-4",
+   "title": "5/4-Groove in d-Moll",
+   "composer": "Übung",
+   "cat": "Ungerade Takte",
+   "level": 2,
+   "source": "eigene Übung: 3 + 2 Schläge, laut „1 2 3 1 2“ zählen",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "groove-5-4.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "groove-7-8",
+   "title": "7/8-Groove (2 + 2 + 3)",
+   "composer": "Übung",
+   "cat": "Ungerade Takte",
+   "level": 3,
+   "source": "eigene Übung: Achtel in Gruppen 2 + 2 + 3, „1 2 1 2 1 2 3“",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "groove-7-8.musicxml",
    "inst": "bass"
   },
   {
