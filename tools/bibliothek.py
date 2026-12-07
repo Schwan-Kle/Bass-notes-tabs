@@ -7,7 +7,9 @@ Cello-Auszüge: gemeinfreie Werke, Tonhöhen/Rhythmus aus dem music21-Korpus (to
 Funk, Rock, Übungen: eigene Muster im Stil, keine Basslinien bekannter Songs.
 
 Schreibweise je Takt: "Ton:Länge" mit Länge in Sechzehnteln, getrennt durch Leerzeichen.
-Ton = klingende Tonhöhe am Bass (E1 = leere E-Saite), z. B. C2, F#1, Bb1; r = Pause.
+Ton = klingende Tonhöhe (Bass: E1 = leere E-Saite; Gitarre: E2; Gesang/Klavier: C4 = eingestrichenes c),
+z. B. C2, F#1, Bb1; r = Pause; mehrere Töne gleichzeitig mit + (z. B. E2+B2+E3:2).
+Instrument je Stück: inst = bass (Standard), guitar, voice oder piano.
 Akkordsymbole je Takt: "Sym" oder "Sym@Position" (Position in Sechzehnteln), mehrere mit Komma.
 Aufruf:  python3 tools/bibliothek.py   (im Repo-Hauptordner)
 """
@@ -17,7 +19,7 @@ from xml.sax.saxutils import escape
 STEP = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11, "H": 11}
 TYPES = {16: ("whole", 0), 12: ("half", 1), 8: ("half", 0), 6: ("quarter", 1), 4: ("quarter", 0),
          3: ("eighth", 1), 2: ("eighth", 0), 1: ("16th", 0)}
-KINDS = [("maj7", "major-seventh"), ("m7", "minor-seventh"), ("7", "dominant"), ("m", "minor"), ("", "major")]
+KINDS = [("maj7", "major-seventh"), ("5", "power"), ("m7", "minor-seventh"), ("7", "dominant"), ("m", "minor"), ("", "major")]
 
 
 def split_len(d):
@@ -30,7 +32,52 @@ def split_len(d):
     return out
 
 
-def note_xml(p, d, tie_in, tie_out, mark, slur_start):
+OCT = {"bass": 1, "guitar": 1, "voice": 0, "piano": 0}  # Bass und Gitarre werden eine Oktave höher notiert, als sie klingen
+CUR = {"inst": "bass"}
+
+
+GOPEN = [64, 59, 55, 50, 45, 40]  # Gitarre: Saite 1 = hohe e … 6 = tiefe E
+
+
+def midi_of(p):
+    step, rest = p[0], p[1:]
+    alter = 0
+    while rest and rest[0] in "#b":
+        alter += 1 if rest[0] == "#" else -1
+        rest = rest[1:]
+    return (int(rest) + 1) * 12 + STEP[step] + alter
+
+
+def guitar_pos(ms):
+    """Saite/Bund für einen Ton oder Akkord: tiefster Ton auf E- oder A-Saite (Bund ≤ 7), die übrigen auf den nächsthöheren Saiten;
+    Einzeltöne in der tiefsten Lage (kleinster Bund)."""
+    ms = sorted(ms)
+    if len(ms) == 1:
+        c = [(m - GOPEN[s], s) for s in range(6) for m in ms if 0 <= m - GOPEN[s] <= 12]
+        f, s = min(c, key=lambda x: (x[0], x[1]))
+        return [(s + 1, f)]
+    for s0 in (5, 4, 3):
+        f0 = ms[0] - GOPEN[s0]
+        if 0 <= f0 <= 7:
+            out = []
+            for k, m in enumerate(ms):
+                s = s0 - k
+                if s < 0 or not 0 <= m - GOPEN[s] <= 12:
+                    break
+                out.append((s + 1, m - GOPEN[s]))
+            else:
+                return out
+    return [None] * len(ms)
+
+
+def note_xml(p, d, tie_in, tie_out, mark, slur_start, tab=None):
+    if "+" in p or (CUR["inst"] == "guitar" and p != "r" and tab is None):
+        ps = p.split("+")
+        pos = guitar_pos([midi_of(q) for q in ps]) if CUR["inst"] == "guitar" else [None] * len(ps)
+        order = sorted(range(len(ps)), key=lambda k: midi_of(ps[k]))
+        tabs = {order[i]: pos[i] for i in range(len(ps))}
+        return "".join(note_xml(q, d, tie_in, tie_out, mark if k == 0 else mark.replace("h", ""), slur_start and k == 0, tabs[k] or False)
+                       .replace("<note>", "<note><chord/>" if k else "<note>", 1) for k, q in enumerate(ps))
     """p = Ton oder r; mark: x = Dead Note, a = Akzent, s = staccato, h = gebunden (Hammer-on/Legato) vom Vorton."""
     typ, dot = TYPES[d]
     x = "<note>"
@@ -42,7 +89,7 @@ def note_xml(p, d, tie_in, tie_out, mark, slur_start):
         while rest and rest[0] in "#b":
             alter += 1 if rest[0] == "#" else -1
             rest = rest[1:]
-        octave = int(rest) + 1  # Bass wird eine Oktave höher notiert, als er klingt
+        octave = int(rest) + OCT[CUR["inst"]]
         x += "<pitch><step>%s</step>%s<octave>%d</octave></pitch>" % (
             step, "<alter>%d</alter>" % alter if alter else "", octave)
     x += "<duration>%d</duration>" % d
@@ -54,6 +101,8 @@ def note_xml(p, d, tie_in, tie_out, mark, slur_start):
     if "x" in mark:
         x += "<notehead>x</notehead>"
     nots = ""
+    if tab:
+        nots += "<technical><string>%d</string><fret>%d</fret></technical>" % tab
     if tie_in:
         nots += '<tied type="stop"/>'
     if tie_out:
@@ -113,7 +162,15 @@ def harmony_xml(sym, pos):
         root, "<root-alter>%d</root-alter>" % alter if alter else "", kind, off)
 
 
+INSTX = {"bass": ("Bass", 34, "<clef><sign>F</sign><line>4</line></clef>"),
+         "guitar": ("Guitar", 25, "<clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>"),
+         "voice": ("Voice", 54, "<clef><sign>G</sign><line>2</line></clef>"),
+         "piano": ("Piano", 1, "<clef><sign>G</sign><line>2</line></clef>")}
+
+
 def score(p):
+    inst = p.get("inst", "bass")
+    CUR["inst"] = inst
     beats, btype = map(int, p["sig"].split("/"))
     steps = beats * 16 // btype
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -121,8 +178,8 @@ def score(p):
            "<work><work-title>%s</work-title></work>" % escape(p["title"]),
            '<identification><creator type="composer">%s</creator><rights>%s</rights></identification>' % (
                escape(p["composer"]), escape(p["license"])),
-           '<part-list><score-part id="P1"><part-name>Bass</part-name>'
-           '<midi-instrument id="P1-I1"><midi-program>34</midi-program></midi-instrument></score-part></part-list>',
+           '<part-list><score-part id="P1"><part-name>%s</part-name>'
+           '<midi-instrument id="P1-I1"><midi-program>%d</midi-program></midi-instrument></score-part></part-list>' % INSTX[inst][:2],
            '<part id="P1">']
     chords = p.get("chords", [])
     tie = False
@@ -131,7 +188,7 @@ def score(p):
         if i == 0:
             m += ("<attributes><divisions>4</divisions><key><fifths>%d</fifths></key>"
                   "<time><beats>%d</beats><beat-type>%d</beat-type></time>"
-                  "<clef><sign>F</sign><line>4</line></clef></attributes>") % (p["key"], beats, btype)
+                  "%s</attributes>") % (p["key"], beats, btype, INSTX[inst][2])
             m += '<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit>' \
                  '<per-minute>%d</per-minute></metronome></direction-type><sound tempo="%d"/></direction>' % (p["bpm"], p["bpm"])
         if i < len(chords) and chords[i]:
@@ -328,12 +385,80 @@ PIECES = [
 
 CELLO = ("Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, "
          "für diese App neu gesetzt: CC0 (frei nutzbar)")
-KATS = ["Lieder", "Klassik", "Funk", "Rock", "Übungen"]
+KATS = ["Lieder", "Klassik", "Funk", "Rock", "Übungen", "Gesang & Klavier", "Gitarre"]
+
+
+def shift_oct(bars, n):
+    """Kurzschrift um n Oktaven verschieben (für Melodie-/Gitarrenfassungen der Lieder)."""
+    out = []
+    for bar in bars:
+        toks = []
+        for tok in bar.split():
+            p, rest = tok.split(":")
+            if p != "r":
+                p = "+".join(q.rstrip("0123456789") + str(int(q[len(q.rstrip("0123456789")):]) + n) for q in p.split("+"))
+            toks.append(p + ":" + rest)
+        out.append(" ".join(toks))
+    return out
+
+
+def fassung(src_id, new_id, title, cat, inst, octs, level=None, source=None):
+    q = next(x for x in PIECES if x["id"] == src_id)
+    return dict(q, id=new_id, title=title, cat=cat, inst=inst, bars=shift_oct(q["bars"], octs),
+                level=level or q["level"], source=source or q["source"])
+
+
+MEL = "Gesang & Klavier"
+GIT = "Gitarre"
+EXTRA = [
+    fassung("alle-meine-entchen", "mel-alle-meine-entchen", "Alle meine Entchen – Melodie", MEL, "voice", 2),
+    fassung("haenschen-klein", "mel-haenschen-klein", "Hänschen klein – Melodie", MEL, "voice", 2),
+    fassung("bruder-jakob", "mel-bruder-jakob", "Bruder Jakob – Melodie", MEL, "voice", 2),
+    fassung("amazing-grace", "mel-amazing-grace", "Amazing Grace – Melodie", MEL, "voice", 2),
+    fassung("ode-an-die-freude", "mel-ode-an-die-freude", "Ode an die Freude – Melodie", MEL, "voice", 2),
+    dict(id="mel-ah-vous-dirai-je", title="Ah, vous dirai-je, Maman – Melodie", composer="Volksweise (18. Jh.), bekannt durch Mozarts Variationen KV 265",
+         cat=MEL, level=1, inst="voice", source="französisches Volkslied; deutsch u. a. „Morgen kommt der Weihnachtsmann“", license=PD,
+         sig="4/4", key=0, bpm=96,
+         bars=["C4:4 C4:4 G4:4 G4:4", "A4:4 A4:4 G4:8", "F4:4 F4:4 E4:4 E4:4", "D4:4 D4:4 C4:8",
+               "G4:4 G4:4 F4:4 F4:4", "E4:4 E4:4 D4:8", "G4:4 G4:4 F4:4 F4:4", "E4:4 E4:4 D4:8",
+               "C4:4 C4:4 G4:4 G4:4", "A4:4 A4:4 G4:8", "F4:4 F4:4 E4:4 E4:4", "D4:4 D4:4 C4:8"],
+         chords=["C", "F,C@8", "F,C@8", "G,C@8", "C,F@8", "C,G@8", "C,F@8", "C,G@8", "C", "F,C@8", "F,C@8", "G,C@8"]),
+    dict(id="klav-menuett-g", title="Menuett in G (Anfang)", composer="Christian Petzold (1677–1733), überliefert im Notenbüchlein für Anna Magdalena Bach",
+         cat=MEL, level=2, inst="piano", source="BWV Anh. 114, Takte 1–8, Melodie der rechten Hand", license=PD,
+         sig="3/4", key=1, bpm=100,
+         bars=["D5:4 G4:2 A4:2 B4:2 C5:2", "D5:4 G4:4 G4:4", "E5:4 C5:2 D5:2 E5:2 F#5:2", "G5:4 G4:4 G4:4",
+               "C5:4 D5:2 C5:2 B4:2 A4:2", "B4:4 C5:2 B4:2 A4:2 G4:2", "F#4:4 G4:2 A4:2 B4:2 G4:2", "A4:12"],
+         chords=["G", "G", "C", "G", "C", "G", "D", "D"]),
+    dict(id="klav-fuer-elise", title="Für Elise (Anfang)", composer="Ludwig van Beethoven (1770–1827)",
+         cat=MEL, level=3, inst="piano", source="WoO 59, Thema (Takte 1–8 mit Auftakt), rechte und linke Hand in einer Stimme", license=PD,
+         sig="3/8", key=0, bpm=60,
+         bars=["r:4 E5:1 D#5:1", "E5:1 D#5:1 E5:1 B4:1 D5:1 C5:1", "A4:2 r:1 C4:1 E4:1 A4:1", "B4:2 r:1 E4:1 G#4:1 B4:1",
+               "C5:2 r:1 E4:1 E5:1 D#5:1", "E5:1 D#5:1 E5:1 B4:1 D5:1 C5:1", "A4:2 r:1 C4:1 E4:1 A4:1", "B4:2 r:1 E4:1 C5:1 B4:1", "A4:2 r:4"],
+         chords=["", "Am", "Am", "E", "Am", "Am", "Am", "E", "Am"]),
+    fassung("ode-an-die-freude", "git-ode-an-die-freude", "Ode an die Freude – Gitarre", GIT, "guitar", 1,
+            source="Thema aus der 9. Sinfonie, als Gitarrenmelodie (klingt eine Oktave tiefer als notiert)"),
+    fassung("alle-meine-entchen", "git-alle-meine-entchen", "Alle meine Entchen – Gitarre", GIT, "guitar", 1),
+    dict(id="git-zupfen-c-am-f-g", title="Zupfmuster C – Am – F – G", composer="Übung", cat=GIT, level=1, inst="guitar",
+         source="eigene Übung: Bass auf dem Schlag, dann G-, H-, e-Saite", license=OWN, sig="4/4", key=0, bpm=80,
+         bars=["C3:2 G3:2 C4:2 E4:2 G2:2 G3:2 C4:2 E4:2", "A2:2 A3:2 C4:2 E4:2 E2:2 A3:2 C4:2 E4:2",
+               "F2:2 A3:2 C4:2 F4:2 C3:2 A3:2 C4:2 F4:2", "G2:2 G3:2 B3:2 G4:2 D3:2 G3:2 B3:2 G4:2"] * 2,
+         chords=["C", "Am", "F", "G"] * 2),
+    dict(id="git-arpeggio-am-dm-e", title="Arpeggio Am – Dm – E", composer="Übung", cat=GIT, level=2, inst="guitar",
+         source="eigene Übung: Dreiklänge aufwärts und abwärts in Achteln", license=OWN, sig="4/4", key=0, bpm=80,
+         bars=["A2:2 E3:2 A3:2 C4:2 E4:2 C4:2 A3:2 E3:2", "D3:2 A3:2 D4:2 F4:2 A4:2 F4:2 D4:2 A3:2",
+               "E2:2 B2:2 E3:2 G#3:2 B3:2 G#3:2 E3:2 B2:2", "A2:2 E3:2 A3:2 C4:2 A3:8"],
+         chords=["Am", "Dm", "E", "Am"]),
+    dict(id="git-powerchord-riff-e", title="Powerchord-Riff in E", composer="Übung", cat=GIT, level=2, inst="guitar",
+         source="eigene Übung: Quint-Griffe auf der E- und A-Saite", license=OWN, sig="4/4", key=1, bpm=110,
+         bars=["E2+B2+E3:2 E2+B2+E3:2 E2+B2+E3:2 E2+B2+E3:2 G2+D3+G3:2 G2+D3+G3:2 A2+E3+A3:2 A2+E3+A3:2",
+               "E2+B2+E3:2 E2+B2+E3:2 E2+B2+E3:2 E2+B2+E3:2 C3+G3+C4:2 C3+G3+C4:2 B2+F#3+B3:4"] * 2,
+         chords=["E5,G5@8,A5@12", "E5,C5@8,B5@12"] * 2),
+]
 
 
 def alle_stuecke():
     """Eigene Stücke plus Cello-Auszüge (tools/cello_auszuege.json, erzeugt mit tools/cello_auszuege.py)."""
-    ps = list(PIECES)
+    ps = list(PIECES) + EXTRA
     fn = os.path.join(os.path.dirname(__file__), "cello_auszuege.json")
     if os.path.exists(fn):
         for c in json.load(open(fn, encoding="utf-8")):
@@ -348,9 +473,9 @@ def main():
         fn = p["id"] + ".musicxml"
         with open(os.path.join("lib", fn), "w", encoding="utf-8") as f:
             f.write(score(p))
-        idx.append({k: p[k] for k in ("id", "title", "composer", "cat", "level", "source", "license")} | {"file": fn})
+        idx.append({k: p[k] for k in ("id", "title", "composer", "cat", "level", "source", "license")} | {"file": fn, "inst": p.get("inst", "bass")})
     with open("lib/index.json", "w", encoding="utf-8") as f:
-        json.dump({"version": 2, "pieces": idx}, f, ensure_ascii=False, indent=1)
+        json.dump({"version": 3, "pieces": idx}, f, ensure_ascii=False, indent=1)
     print(len(idx), "Stücke geschrieben")
 
 

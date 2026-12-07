@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "pieces": [
   {
    "id": "alle-meine-entchen",
@@ -9,7 +9,8 @@
    "level": 1,
    "source": "traditionelles Kinderlied",
    "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
-   "file": "alle-meine-entchen.musicxml"
+   "file": "alle-meine-entchen.musicxml",
+   "inst": "bass"
   },
   {
    "id": "haenschen-klein",
@@ -19,7 +20,8 @@
    "level": 1,
    "source": "traditionelles Kinderlied (Melodie)",
    "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
-   "file": "haenschen-klein.musicxml"
+   "file": "haenschen-klein.musicxml",
+   "inst": "bass"
   },
   {
    "id": "bruder-jakob",
@@ -29,7 +31,8 @@
    "level": 2,
    "source": "traditionelles Lied, auch als Kanon",
    "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
-   "file": "bruder-jakob.musicxml"
+   "file": "bruder-jakob.musicxml",
+   "inst": "bass"
   },
   {
    "id": "amazing-grace",
@@ -39,7 +42,8 @@
    "level": 2,
    "source": "traditionelle Melodie, Erstdruck 1829",
    "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
-   "file": "amazing-grace.musicxml"
+   "file": "amazing-grace.musicxml",
+   "inst": "bass"
   },
   {
    "id": "ode-an-die-freude",
@@ -49,7 +53,8 @@
    "level": 1,
    "source": "Thema aus der 9. Sinfonie, 4. Satz",
    "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
-   "file": "ode-an-die-freude.musicxml"
+   "file": "ode-an-die-freude.musicxml",
+   "inst": "bass"
   },
   {
    "id": "kanon-pachelbel-bass",
@@ -59,7 +64,8 @@
    "level": 1,
    "source": "Bassmodell des Kanons; zweiter Ton D eine Oktave höher (4-Saiter)",
    "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
-   "file": "kanon-pachelbel-bass.musicxml"
+   "file": "kanon-pachelbel-bass.musicxml",
+   "inst": "bass"
   },
   {
    "id": "mozart-k80-adagio",
@@ -69,7 +75,8 @@
    "level": 1,
    "source": "1. Satz, Takte 1–12, Cellostimme",
    "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
-   "file": "mozart-k80-adagio.musicxml"
+   "file": "mozart-k80-adagio.musicxml",
+   "inst": "bass"
   },
   {
    "id": "mozart-k156-presto",
@@ -79,7 +86,8 @@
    "level": 1,
    "source": "1. Satz, Takte 1–24, Cellostimme, tiefe Töne unter E eine Oktave höher (1×)",
    "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
-   "file": "mozart-k156-presto.musicxml"
+   "file": "mozart-k156-presto.musicxml",
+   "inst": "bass"
   },
   {
    "id": "mozart-k155-allegro",
@@ -89,7 +97,8 @@
    "level": 1,
    "source": "1. Satz, Takte 1–12, Cellostimme, tiefe Töne unter E eine Oktave höher (2×)",
    "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
-   "file": "mozart-k155-allegro.musicxml"
+   "file": "mozart-k155-allegro.musicxml",
+   "inst": "bass"
   },
   {
    "id": "haydn-op1-1",
@@ -99,7 +108,8 @@
    "level": 2,
    "source": "1. Satz, Takte 1–14, Cellostimme",
    "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
-   "file": "haydn-op1-1.musicxml"
+   "file": "haydn-op1-1.musicxml",
+   "inst": "bass"
   },
   {
    "id": "mozart-k458-jagd",
@@ -109,7 +119,8 @@
    "level": 2,
    "source": "1. Satz, Takte 1–16, Cellostimme",
    "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
-   "file": "mozart-k458-jagd.musicxml"
+   "file": "mozart-k458-jagd.musicxml",
+   "inst": "bass"
   },
   {
    "id": "beethoven-op59-1-thema",
@@ -119,7 +130,8 @@
    "level": 2,
    "source": "1. Satz, Takte 1–8: das Thema beginnt im Cello",
    "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
-   "file": "beethoven-op59-1-thema.musicxml"
+   "file": "beethoven-op59-1-thema.musicxml",
+   "inst": "bass"
   },
   {
    "id": "beethoven-op18-1-scherzo",
@@ -129,7 +141,8 @@
    "level": 2,
    "source": "3. Satz, Takte 1–16, Cellostimme",
    "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
-   "file": "beethoven-op18-1-scherzo.musicxml"
+   "file": "beethoven-op18-1-scherzo.musicxml",
+   "inst": "bass"
   },
   {
    "id": "cello-suite-1-praeludium",
@@ -139,7 +152,8 @@
    "level": 3,
    "source": "BWV 1007, Takte 1–4, eine Oktave tiefer für Bass",
    "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
-   "file": "cello-suite-1-praeludium.musicxml"
+   "file": "cello-suite-1-praeludium.musicxml",
+   "inst": "bass"
   },
   {
    "id": "beethoven-op18-1-allegro",
@@ -149,7 +163,8 @@
    "level": 3,
    "source": "1. Satz, Takte 1–20, Cellostimme",
    "license": "Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, für diese App neu gesetzt: CC0 (frei nutzbar)",
-   "file": "beethoven-op18-1-allegro.musicxml"
+   "file": "beethoven-op18-1-allegro.musicxml",
+   "inst": "bass"
   },
   {
    "id": "funk-achtel-pausen",
@@ -159,7 +174,8 @@
    "level": 1,
    "source": "eigene Übung: kurze Töne, Pausen genau zählen",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "funk-achtel-pausen.musicxml"
+   "file": "funk-achtel-pausen.musicxml",
+   "inst": "bass"
   },
   {
    "id": "funk-deadnotes",
@@ -169,7 +185,8 @@
    "level": 2,
    "source": "eigene Übung: ✕ = Dead Note (Saite abdämpfen und anschlagen)",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "funk-deadnotes.musicxml"
+   "file": "funk-deadnotes.musicxml",
+   "inst": "bass"
   },
   {
    "id": "funk-oktave-septime",
@@ -179,7 +196,8 @@
    "level": 2,
    "source": "eigene Übung: Grundton, Oktave, kleine Septime",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "funk-oktave-septime.musicxml"
+   "file": "funk-oktave-septime.musicxml",
+   "inst": "bass"
   },
   {
    "id": "disco-oktaven",
@@ -189,7 +207,8 @@
    "level": 2,
    "source": "eigene Übung: Achtel im Oktavsprung, Zeigefinger tief, kleiner Finger hoch",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "disco-oktaven.musicxml"
+   "file": "disco-oktaven.musicxml",
+   "inst": "bass"
   },
   {
    "id": "soul-groove",
@@ -199,7 +218,8 @@
    "level": 2,
    "source": "eigene Übung: punktierte Achtel, letzter Ton führt zum nächsten Grundton",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "soul-groove.musicxml"
+   "file": "soul-groove.musicxml",
+   "inst": "bass"
   },
   {
    "id": "funk-oktaven",
@@ -209,7 +229,8 @@
    "level": 3,
    "source": "eigene Übung: Sechzehntel, Grundton und Oktave",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "funk-oktaven.musicxml"
+   "file": "funk-oktaven.musicxml",
+   "inst": "bass"
   },
   {
    "id": "funk-synkopen",
@@ -219,7 +240,8 @@
    "level": 3,
    "source": "eigene Übung: Töne zwischen den Schlägen, laut „1 e + a“ mitzählen",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "funk-synkopen.musicxml"
+   "file": "funk-synkopen.musicxml",
+   "inst": "bass"
   },
   {
    "id": "rock-achtel",
@@ -229,7 +251,8 @@
    "level": 1,
    "source": "eigene Übung",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "rock-achtel.musicxml"
+   "file": "rock-achtel.musicxml",
+   "inst": "bass"
   },
   {
    "id": "rock-viertel",
@@ -239,7 +262,8 @@
    "level": 1,
    "source": "eigene Übung: gleichmäßig, jeder Ton gleich laut",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "rock-viertel.musicxml"
+   "file": "rock-viertel.musicxml",
+   "inst": "bass"
   },
   {
    "id": "rock-quinte-oktave",
@@ -249,7 +273,8 @@
    "level": 1,
    "source": "eigene Übung: ein Griffmuster für alle Akkorde",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "rock-quinte-oktave.musicxml"
+   "file": "rock-quinte-oktave.musicxml",
+   "inst": "bass"
   },
   {
    "id": "rock-shuffle",
@@ -259,7 +284,8 @@
    "level": 2,
    "source": "eigene Übung: 12/8, lang–kurz; Grundton, Quinte, Sexte",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "rock-shuffle.musicxml"
+   "file": "rock-shuffle.musicxml",
+   "inst": "bass"
   },
   {
    "id": "punk-achtel",
@@ -269,7 +295,8 @@
    "level": 2,
    "source": "eigene Übung: schnelle Achtel, nur Abschlag, Betonung auf 1 und 3",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "punk-achtel.musicxml"
+   "file": "punk-achtel.musicxml",
+   "inst": "bass"
   },
   {
    "id": "rock-ballade",
@@ -279,7 +306,8 @@
    "level": 2,
    "source": "eigene Übung: Basslinie läuft stufenweise abwärts",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "rock-ballade.musicxml"
+   "file": "rock-ballade.musicxml",
+   "inst": "bass"
   },
   {
    "id": "rock-galopp",
@@ -289,7 +317,8 @@
    "level": 3,
    "source": "eigene Übung: Achtel + zwei Sechzehntel, gleichmäßig wechselschlagen",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "rock-galopp.musicxml"
+   "file": "rock-galopp.musicxml",
+   "inst": "bass"
   },
   {
    "id": "blues-grundton",
@@ -299,7 +328,8 @@
    "level": 1,
    "source": "eigene Übung",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "blues-grundton.musicxml"
+   "file": "blues-grundton.musicxml",
+   "inst": "bass"
   },
   {
    "id": "country",
@@ -309,7 +339,8 @@
    "level": 1,
    "source": "eigene Übung",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "country.musicxml"
+   "file": "country.musicxml",
+   "inst": "bass"
   },
   {
    "id": "tonleitern",
@@ -319,7 +350,8 @@
    "level": 1,
    "source": "eigene Übung: je eine Oktave auf und ab",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "tonleitern.musicxml"
+   "file": "tonleitern.musicxml",
+   "inst": "bass"
   },
   {
    "id": "blues-boogie",
@@ -329,7 +361,8 @@
    "level": 2,
    "source": "eigene Übung",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "blues-boogie.musicxml"
+   "file": "blues-boogie.musicxml",
+   "inst": "bass"
   },
   {
    "id": "reggae",
@@ -339,7 +372,8 @@
    "level": 2,
    "source": "eigene Übung: Schlag 1 frei lassen",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "reggae.musicxml"
+   "file": "reggae.musicxml",
+   "inst": "bass"
   },
   {
    "id": "arpeggien",
@@ -349,7 +383,8 @@
    "level": 2,
    "source": "eigene Übung: Dreiklänge auf und ab",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "arpeggien.musicxml"
+   "file": "arpeggien.musicxml",
+   "inst": "bass"
   },
   {
    "id": "blues-walking",
@@ -359,7 +394,151 @@
    "level": 3,
    "source": "eigene Übung: Grundton, Terz, Quinte, Annäherung an den nächsten Grundton",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "blues-walking.musicxml"
+   "file": "blues-walking.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "mel-alle-meine-entchen",
+   "title": "Alle meine Entchen – Melodie",
+   "composer": "Volkslied",
+   "cat": "Gesang & Klavier",
+   "level": 1,
+   "source": "traditionelles Kinderlied",
+   "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
+   "file": "mel-alle-meine-entchen.musicxml",
+   "inst": "voice"
+  },
+  {
+   "id": "mel-haenschen-klein",
+   "title": "Hänschen klein – Melodie",
+   "composer": "Volkslied",
+   "cat": "Gesang & Klavier",
+   "level": 1,
+   "source": "traditionelles Kinderlied (Melodie)",
+   "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
+   "file": "mel-haenschen-klein.musicxml",
+   "inst": "voice"
+  },
+  {
+   "id": "mel-ode-an-die-freude",
+   "title": "Ode an die Freude – Melodie",
+   "composer": "Ludwig van Beethoven (1770–1827)",
+   "cat": "Gesang & Klavier",
+   "level": 1,
+   "source": "Thema aus der 9. Sinfonie, 4. Satz",
+   "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
+   "file": "mel-ode-an-die-freude.musicxml",
+   "inst": "voice"
+  },
+  {
+   "id": "mel-ah-vous-dirai-je",
+   "title": "Ah, vous dirai-je, Maman – Melodie",
+   "composer": "Volksweise (18. Jh.), bekannt durch Mozarts Variationen KV 265",
+   "cat": "Gesang & Klavier",
+   "level": 1,
+   "source": "französisches Volkslied; deutsch u. a. „Morgen kommt der Weihnachtsmann“",
+   "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
+   "file": "mel-ah-vous-dirai-je.musicxml",
+   "inst": "voice"
+  },
+  {
+   "id": "mel-bruder-jakob",
+   "title": "Bruder Jakob – Melodie",
+   "composer": "Volkslied (Frère Jacques)",
+   "cat": "Gesang & Klavier",
+   "level": 2,
+   "source": "traditionelles Lied, auch als Kanon",
+   "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
+   "file": "mel-bruder-jakob.musicxml",
+   "inst": "voice"
+  },
+  {
+   "id": "mel-amazing-grace",
+   "title": "Amazing Grace – Melodie",
+   "composer": "Volksweise „New Britain“ (19. Jh.)",
+   "cat": "Gesang & Klavier",
+   "level": 2,
+   "source": "traditionelle Melodie, Erstdruck 1829",
+   "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
+   "file": "mel-amazing-grace.musicxml",
+   "inst": "voice"
+  },
+  {
+   "id": "klav-menuett-g",
+   "title": "Menuett in G (Anfang)",
+   "composer": "Christian Petzold (1677–1733), überliefert im Notenbüchlein für Anna Magdalena Bach",
+   "cat": "Gesang & Klavier",
+   "level": 2,
+   "source": "BWV Anh. 114, Takte 1–8, Melodie der rechten Hand",
+   "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
+   "file": "klav-menuett-g.musicxml",
+   "inst": "piano"
+  },
+  {
+   "id": "klav-fuer-elise",
+   "title": "Für Elise (Anfang)",
+   "composer": "Ludwig van Beethoven (1770–1827)",
+   "cat": "Gesang & Klavier",
+   "level": 3,
+   "source": "WoO 59, Thema (Takte 1–8 mit Auftakt), rechte und linke Hand in einer Stimme",
+   "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
+   "file": "klav-fuer-elise.musicxml",
+   "inst": "piano"
+  },
+  {
+   "id": "git-ode-an-die-freude",
+   "title": "Ode an die Freude – Gitarre",
+   "composer": "Ludwig van Beethoven (1770–1827)",
+   "cat": "Gitarre",
+   "level": 1,
+   "source": "Thema aus der 9. Sinfonie, als Gitarrenmelodie (klingt eine Oktave tiefer als notiert)",
+   "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
+   "file": "git-ode-an-die-freude.musicxml",
+   "inst": "guitar"
+  },
+  {
+   "id": "git-alle-meine-entchen",
+   "title": "Alle meine Entchen – Gitarre",
+   "composer": "Volkslied",
+   "cat": "Gitarre",
+   "level": 1,
+   "source": "traditionelles Kinderlied",
+   "license": "Melodie gemeinfrei; Notensatz für diese App: CC0 (frei nutzbar)",
+   "file": "git-alle-meine-entchen.musicxml",
+   "inst": "guitar"
+  },
+  {
+   "id": "git-zupfen-c-am-f-g",
+   "title": "Zupfmuster C – Am – F – G",
+   "composer": "Übung",
+   "cat": "Gitarre",
+   "level": 1,
+   "source": "eigene Übung: Bass auf dem Schlag, dann G-, H-, e-Saite",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "git-zupfen-c-am-f-g.musicxml",
+   "inst": "guitar"
+  },
+  {
+   "id": "git-arpeggio-am-dm-e",
+   "title": "Arpeggio Am – Dm – E",
+   "composer": "Übung",
+   "cat": "Gitarre",
+   "level": 2,
+   "source": "eigene Übung: Dreiklänge aufwärts und abwärts in Achteln",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "git-arpeggio-am-dm-e.musicxml",
+   "inst": "guitar"
+  },
+  {
+   "id": "git-powerchord-riff-e",
+   "title": "Powerchord-Riff in E",
+   "composer": "Übung",
+   "cat": "Gitarre",
+   "level": 2,
+   "source": "eigene Übung: Quint-Griffe auf der E- und A-Saite",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "git-powerchord-riff-e.musicxml",
+   "inst": "guitar"
   }
  ]
 }
