@@ -937,6 +937,7 @@ details.dfoot{margin-top:10px;border-top:1px solid var(--fuge);padding-top:4px}d
 .trcview{flex:1;overflow:auto;background:#d9dedc;touch-action:pan-x pan-y}
 .trcwrap{position:relative;display:inline-block}.trcwrap canvas,.trcwrap svg{display:block}.trcwrap svg{position:absolute;left:0;top:0;height:auto;touch-action:none}
 #trcCv{height:auto}
+.trcloupe{position:fixed;z-index:90;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;background:#fff}
 .trcmsg{font-size:13px;padding:4px 8px;min-height:18px;border-top:1px solid var(--fuge)}
 .trcbar{display:flex;flex-direction:column;gap:1px;padding:0 0 env(safe-area-inset-bottom);background:var(--fuge);border-top:1px solid var(--fuge)}
 .trcrow{display:flex;flex-wrap:wrap;gap:1px;background:var(--fuge)}
@@ -6697,10 +6698,24 @@ function tcInteg(b,W,H){var I=new Int32Array((W+1)*(H+1));for(var y=0;y<H;y++){v
 function tcFill(I,cx,cy,w,h){var W=TC.W,H=TC.H,x0=Math.max(0,Math.round(cx-w/2)),x1=Math.min(W,Math.round(cx+w/2)),y0=Math.max(0,Math.round(cy-h/2)),y1=Math.min(H,Math.round(cy+h/2));
   if(x1<=x0||y1<=y0)return 0;var W1=W+1;return (I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0])/((x1-x0)*(y1-y0));}
 function tcDark(b,x,y){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=TC.W||y>=TC.H)return 0;return b[y*TC.W+x];}
-function tcG(st,x){var t=Math.max(0,Math.min(1,(x-st.x0)/((st.x1-st.x0)||1))),top=st.yT0+(st.yT1-st.yT0)*t,bot=st.yB0+(st.yB1-st.yB0)*t;
+/* Notenzeile mit Ankerpunkten: an=[{x,t,b}] (oberste/unterste Linie), glatt interpoliert (Hermite) */
+function tcAnV(an,x,k){var n=an.length;if(x<=an[0].x)return an[0][k];if(x>=an[n-1].x)return an[n-1][k];var i=0;while(i<n-2&&x>an[i+1].x)i++;
+  var a=an[i],b=an[i+1],h=(b.x-a.x)||1,f=(x-a.x)/h,m=function(j){var l=an[Math.max(0,j-1)],r=an[Math.min(n-1,j+1)];return (r[k]-l[k])/((r.x-l.x)||1)},ma=m(i)*h,mb=m(i+1)*h,f2=f*f,f3=f2*f;
+  return (2*f3-3*f2+1)*a[k]+(f3-2*f2+f)*ma+(-2*f3+3*f2)*b[k]+(f3-f2)*mb;}
+function tcG(st,x){if(st.an&&st.an.length>1){var tA=tcAnV(st.an,x,"t"),bA=tcAnV(st.an,x,"b");return {top:tA,bot:bA,sp:(bA-tA)/4};}
+  var t=Math.max(0,Math.min(1,(x-st.x0)/((st.x1-st.x0)||1))),top=st.yT0+(st.yT1-st.yT0)*t,bot=st.yB0+(st.yB1-st.yB0)*t;
   var cv=st.cv;if(cv&&cv.length>1){var i=0;while(i<cv.length-2&&x>cv[i+1].x)i++;var a=cv[i],b=cv[i+1],f=(x-a.x)/((b.x-a.x)||1);if(x<a.x&&i===0)f=Math.max(f,-1);if(x>b.x)f=Math.min(f,2);
     top+=a.dt+(b.dt-a.dt)*f;bot+=a.db+(b.db-a.db)*f;}
   return {top:top,bot:bot,sp:(bot-top)/4};}
+function tcAnSync(st){var a=st.an;a.sort(function(p,q){return p.x-q.x});var l=a[a.length-1];st.x0=a[0].x;st.x1=l.x;st.yT0=a[0].t;st.yB0=a[0].b;st.yT1=l.t;st.yB1=l.b;delete st.cv;}
+function tcAnMake(st,n){if(st.an&&st.an.length>1&&!n)return st.an;var sp=tcSp(st);n=n||(st.cv?5:3);n=Math.max(2,Math.min(12,n));var an=[];
+  for(var i=0;i<n;i++){var x=st.x0+(st.x1-st.x0)*i/(n-1),g=tcG(st,x);an.push({x:x,t:g.top,b:g.bot});}st.an=an;tcAnSync(st);return an;}
+/* Zeile an die Linien im Bild anpassen (Linienverfolgung wie bei „Zeilen suchen“) */
+function tcAnFit(st){var sp=tcSp(st),r=tcTraceStaff(st,sp,[]);if(!r)return false;
+  /* nur übernehmen, wenn die gefundene Zeile zur gesetzten passt */
+  var xm=(r.x0+r.x1)/2,g1=tcG(st,xm),g2=tcG(r,xm);if(Math.abs(g1.top-g2.top)>1.5*sp||Math.abs(g1.sp-g2.sp)>0.35*sp)return false;
+  var n=Math.max(3,Math.min(9,Math.round((r.x1-r.x0)/(10*sp))+1)),an=[];for(var i=0;i<n;i++){var x=r.x0+(r.x1-r.x0)*i/(n-1),g=tcG(r,x);an.push({x:x,t:g.top,b:g.bot});}
+  st.an=an;tcAnSync(st);return true;}
 function tcY(st,x,p){var g=tcG(st,x);return g.bot-p*g.sp/2;}
 function tcSp(st){return ((st.yB0-st.yT0)+(st.yB1-st.yT1))/8;}
 /* Notenzeilen suchen: Schräglage schätzen, in senkrechten Streifen 5er-Liniengruppen finden, über Streifen verbinden (hält Perspektive und kurze Zeilen aus) */
@@ -7053,6 +7068,7 @@ function tcRender(){
   tcDraw();
   if(TC.step==="lines"){
     h='<div class="trcrow"><button data-tc="autol">'+lic("search")+'Zeilen suchen</button><button data-tc="manl"'+(TC.pend?' class="on"':'')+'>'+lic("plus")+'Zeile von Hand</button><button data-tc="dell"'+(TC.selSt<0?' disabled':'')+'>'+lic("trash")+'Zeile löschen</button></div>'+
+      (TC.selSt>=0?'<div class="trcrow"><button data-tc="fitl">'+lic("sparkles")+'An Linien anpassen</button><button data-tc="dela"'+(TC.selAn>0&&TC.staves[TC.selSt]&&TC.staves[TC.selSt].an&&TC.selAn<TC.staves[TC.selSt].an.length-1?'':' disabled')+'>Punkt löschen</button></div>':'')+
       '<div class="trcrow"><label>Tonart <select id="trcKey">'+[-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7].map(function(k){return '<option value="'+k+'"'+(k===TC.k?' selected':'')+'>'+keyName(k).split(" / ")[0]+'</option>'}).join("")+'</select></label>'+
       '<label>Takt <select id="trcSig">'+["4/4","3/4","2/4","6/8","12/8","2/2","5/4"].map(function(x){return '<option'+(x===TC.sig?' selected':'')+'>'+x+'</option>'}).join("")+'</select></label>'+
       '<button data-tc="z-">−</button><button data-tc="z+">+</button></div>'+
@@ -7075,10 +7091,13 @@ function tcRender(){
 function tcDraw(){
   var o=[],sel=TC.sel;
   TC.staves.forEach(function(st,si){var sp=tcSp(st),c=si===TC.selSt&&TC.step==="lines"?"#B91C1C":"#1E6FD9";
-    for(var k=0;k<5;k++){if(st.cv){var pl=[];for(var xx=st.x0;xx<st.x1+8;xx+=8){var x3=Math.min(xx,st.x1),g3=tcG(st,x3);pl.push(x3.toFixed(1)+","+(g3.top+g3.sp*k).toFixed(1));}
+    for(var k=0;k<5;k++){if(st.cv||st.an){var pl=[];for(var xx=st.x0;xx<st.x1+8;xx+=8){var x3=Math.min(xx,st.x1),g3=tcG(st,x3);pl.push(x3.toFixed(1)+","+(g3.top+g3.sp*k).toFixed(1));}
         o.push('<polyline points="'+pl.join(" ")+'" fill="none" stroke="'+c+'" stroke-width="'+Math.max(1,sp*0.12)+'" opacity=".75"/>');continue;}
       var y0=st.yT0+(st.yB0-st.yT0)*k/4,y1=st.yT1+(st.yB1-st.yT1)*k/4;o.push('<line x1="'+st.x0+'" y1="'+y0+'" x2="'+st.x1+'" y2="'+y1+'" stroke="'+c+'" stroke-width="'+Math.max(1,sp*0.12)+'" opacity=".75"/>');}
-    if(TC.step==="lines")[["x0","yT0"],["x0","yB0"],["x1","yT1"],["x1","yB1"]].forEach(function(h,hi){o.push('<circle cx="'+st[h[0]]+'" cy="'+st[h[1]]+'" r="'+Math.max(6,sp*0.7)+'" fill="'+c+'" opacity=".8" data-h="'+si+':'+hi+'"/>');});
+    if(TC.step==="lines"&&si===TC.selSt){var R=tcHR(),hs=tcHandles(st);
+      hs.forEach(function(h){var on=TC.drag&&TC.drag.ai===h.ai&&TC.drag.w===h.w||TC.selAn===h.ai&&!TC.drag;
+        if(h.w==="+")o.push('<g opacity=".9"><circle cx="'+h.x+'" cy="'+h.y+'" r="'+R*0.75+'" fill="#fff" stroke="'+c+'" stroke-width="'+R*0.18+'"/><path d="M'+(h.x-R*0.4)+' '+h.y+'h'+R*0.8+'M'+h.x+' '+(h.y-R*0.4)+'v'+R*0.8+'" stroke="'+c+'" stroke-width="'+R*0.2+'"/></g>');
+        else{var hy=h.y+h.dy;o.push('<line x1="'+h.x+'" y1="'+h.y+'" x2="'+h.x+'" y2="'+hy+'" stroke="#fff" stroke-width="'+R*0.3+'"/><line x1="'+h.x+'" y1="'+h.y+'" x2="'+h.x+'" y2="'+hy+'" stroke="'+c+'" stroke-width="'+R*0.14+'"/><circle cx="'+h.x+'" cy="'+h.y+'" r="'+R*0.22+'" fill="'+c+'" stroke="#fff" stroke-width="'+R*0.08+'"/><circle cx="'+h.x+'" cy="'+hy+'" r="'+R*0.8+'" fill="'+(on?"#F6A924":c)+'" fill-opacity=".7" stroke="#fff" stroke-width="'+R*0.2+'"/><text x="'+h.x+'" y="'+(hy+R*0.32)+'" font-size="'+R*0.9+'" text-anchor="middle" fill="#fff" font-weight="700">'+(h.w==="t"?"▲":"▼")+'</text>');}});}
   });
   if(TC.step!=="lines"){
     var ms=tcMeasures();
@@ -7099,37 +7118,69 @@ function tcDraw(){
   if(TC.pend){o.push('<text x="10" y="40" font-size="32" fill="#B91C1C">'+(TC.pend.top===undefined?"Tippe auf die OBERSTE Linie (links)":"Jetzt die UNTERSTE Linie")+'</text>');}
   $("trcSvg").innerHTML=o.join("");
 }
+/* Griffradius ca. 14 Bildschirmpunkte, unabhängig vom Zoom */
+function tcKK(){return $("trcSvg").getBoundingClientRect().width/TC.W||1;}
+function tcHR(){return 14/tcKK();}
+/* Griffe einer Zeile: je Ankerpunkt oben (t) und unten (b), dazwischen „+“ zum Einfügen */
+function tcHandles(st){var an=st.an&&st.an.length>1?st.an:null,out=[];
+  if(!an){var g0=tcG(st,st.x0),g1=tcG(st,st.x1),gm=tcG(st,(st.x0+st.x1)/2),n=st.cv?5:3;an=[];for(var i=0;i<n;i++){var x=st.x0+(st.x1-st.x0)*i/(n-1),g=tcG(st,x);an.push({x:x,t:g.top,b:g.bot});}}
+  var R=tcHR();an.forEach(function(a,ai){out.push({ai:ai,w:"t",x:a.x,y:a.t,dy:-1.3*R});out.push({ai:ai,w:"b",x:a.x,y:a.b,dy:1.3*R});
+    if(ai<an.length-1){var xm=(a.x+an[ai+1].x)/2,g=tcG(st,xm);out.push({ai:ai,w:"+",x:xm,y:(g.top+g.bot)/2,dy:0});}});
+  return out;}
+function tcNearH(pt,max){var st=TC.staves[TC.selSt];if(!st)return null;var best=null,bd=max;tcHandles(st).forEach(function(h){var d=Math.hypot(h.x-pt.x,h.y+h.dy-pt.y);if(d<bd){bd=d;best=h;}});return best;}
+/* Lupe: vergrößerter Ausschnitt, versetzt über dem Finger, damit man sieht, wohin man zieht */
+function tcLoupe(cx,cy,ev,draw){var L=$("trcLoupe");if(!L){L=document.createElement("canvas");L.id="trcLoupe";L.className="trcloupe";document.body.appendChild(L);}
+  var D=132,dpr=window.devicePixelRatio||1;if(L.width!==D*dpr){L.width=L.height=D*dpr;}L.style.width=L.style.height=D+"px";
+  var kk=tcKK(),sc=Math.min(kk*3*dpr,5*dpr),src=$("trcCv"),ctx=L.getContext("2d"),w=L.width/sc;
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,L.width,L.height);
+  ctx.setTransform(sc,0,0,sc,L.width/2-cx*sc,L.height/2-cy*sc);ctx.imageSmoothingEnabled=sc<3*dpr;try{ctx.drawImage(src,cx-w/2,cy-w/2,w,w,cx-w/2,cy-w/2,w,w);}catch(_){}
+  if(draw)draw(ctx,1/sc*dpr);
+  ctx.setTransform(1,0,0,1,0,0);ctx.strokeStyle="rgba(185,28,28,.9)";ctx.lineWidth=1.5*dpr;var m=L.width/2;ctx.beginPath();ctx.moveTo(m-14*dpr,m);ctx.lineTo(m-4*dpr,m);ctx.moveTo(m+4*dpr,m);ctx.lineTo(m+14*dpr,m);ctx.moveTo(m,m-14*dpr);ctx.lineTo(m,m-4*dpr);ctx.moveTo(m,m+4*dpr);ctx.lineTo(m,m+14*dpr);ctx.stroke();
+  var px=ev.clientX-D/2,py=ev.clientY-D-60;if(py<8)py=ev.clientY+60;px=Math.max(4,Math.min(window.innerWidth-D-4,px));L.style.left=px+"px";L.style.top=py+"px";L.hidden=false;}
+function tcLoupeOff(){var L=$("trcLoupe");if(L)L.hidden=true;}
+function tcLoupeStaff(st,hl){return function(ctx,u){var g0=tcG(st,st.x0);ctx.lineWidth=Math.max(0.6,1.2*u);
+  for(var k=0;k<5;k++){ctx.strokeStyle="rgba(30,111,217,.85)";ctx.beginPath();for(var x=st.x0;x<=st.x1+4;x+=3){var xx=Math.min(x,st.x1),g=tcG(st,xx),y=g.top+g.sp*k;if(x===st.x0)ctx.moveTo(xx,y);else ctx.lineTo(xx,y);}ctx.stroke();}
+  if(hl)hl(ctx,u);};}
 function tcPt(e){var sv=$("trcSvg"),r=sv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*TC.W,y:(e.clientY-r.top)/r.height*TC.H,k:TC.W/r.width};}
 function tcHit(pt){ /* Notenzeile und Position unter dem Finger */
   var best=null;TC.staves.forEach(function(st,si){var g=tcG(st,pt.x),sp=g.sp;if(pt.x<st.x0-sp||pt.x>st.x1+sp)return;if(pt.y<g.top-6.5*sp||pt.y>g.bot+6.5*sp)return;var d=Math.abs(pt.y-(g.top+g.bot)/2);if(!best||d<best.d)best={si:si,d:d,p:Math.max(-14,Math.min(22,Math.round((g.bot-pt.y)/(g.sp/2)))),sp:sp};});return best;}
 /* Gesten im Abzeichnen-Bild: ein Finger tippen oder schieben, zwei Finger zoomen */
 var TG={p:{},mode:null};
 function tcGestDown(e){
-  if(!TC.on||!TC.W)return;var h=e.target.getAttribute&&e.target.getAttribute("data-h");
-  if(TC.step==="lines"&&h&&!Object.keys(TG.p).length)return tcTap(e);
-  var v=$("trcView");TG.p[e.pointerId]={x:e.clientX,y:e.clientY};try{$("trcSvg").setPointerCapture(e.pointerId);}catch(_){}
+  if(!TC.on||!TC.W)return;
+  var v=$("trcView");
+  if(TC.step==="lines"&&!Object.keys(TG.p).length&&TC.selSt>=0&&!TC.pend){var pt0=tcPt(e),h=tcNearH(pt0,2.1*tcHR());
+    if(h&&h.w!=="+"){var st0=TC.staves[TC.selSt];tcAnMake(st0);TG.p[e.pointerId]={x:e.clientX,y:e.clientY};try{$("trcSvg").setPointerCapture(e.pointerId);}catch(_){}
+      TG.mode="hdrag";TC.drag={ai:h.ai,w:h.w,hx:h.x,hy:h.y,px:pt0.x,py:pt0.y,f:Math.min(1,Math.max(0.35,tcKK()*1.2))};TC.selAn=h.ai;TG.x0=e.clientX;TG.y0=e.clientY;TG.moved=false;e.preventDefault();tcDraw();return;}}TG.p[e.pointerId]={x:e.clientX,y:e.clientY};try{$("trcSvg").setPointerCapture(e.pointerId);}catch(_){}
   var ids=Object.keys(TG.p);
   if(ids.length===2){var a=TG.p[ids[0]],c=TG.p[ids[1]],r=v.getBoundingClientRect(),mx=(a.x+c.x)/2-r.left,my=(a.y+c.y)/2-r.top,sc=TC.base*TC.zoom;
     TG.mode="pinch";TG.d0=Math.hypot(a.x-c.x,a.y-c.y)||1;TG.z0=TC.zoom;TG.ix=(v.scrollLeft+mx)/sc;TG.iy=(v.scrollTop+my)/sc;}
   else if(ids.length===1){TG.mode="tap";TG.ev=e;TG.x0=e.clientX;TG.y0=e.clientY;TG.sl=v.scrollLeft;TG.st=v.scrollTop;
     /* ausgewählte Note anfassen und ziehen = verschieben (Tonhöhe und Stelle) */
     if(TC.step==="notes"&&TC.sel>=0&&TC.items[TC.sel]){var it=TC.items[TC.sel],st=TC.staves[it.st],pt=tcPt(e),sp=tcSp(st),y=tcY(st,it.x,it.bar||it.rest?4:it.p);
-      if(Math.abs(pt.x-it.x)<1.1*sp&&(it.bar||it.rest||Math.abs(pt.y-y)<1.1*sp)){TG.mode="move";TG.it=it;TG.dx=it.x-pt.x;}}}
+      var rr=Math.max(1.1*sp,18/tcKK());if(Math.abs(pt.x-it.x)<rr&&(it.bar||it.rest||Math.abs(pt.y-y)<rr)){TG.mode="move";TG.it=it;TG.dx=it.x-pt.x;TG.py0=pt.y;TG.ny0=y;}}}
   e.preventDefault();
 }
 function tcGestMove(e){
   if(!TG.p[e.pointerId])return;TG.p[e.pointerId]={x:e.clientX,y:e.clientY};var v=$("trcView"),ids=Object.keys(TG.p);
+  if(TG.mode==="hdrag"){if(!TG.moved&&Math.hypot(e.clientX-TG.x0,e.clientY-TG.y0)<3)return;TG.moved=true;
+    var st=TC.staves[TC.selSt],an=st.an,d=TC.drag,a=an[d.ai],pt=tcPt(e),nx=d.hx+(pt.x-d.px)*d.f,ny=d.hy+(pt.y-d.py)*d.f,sp=tcSp(st),n=an.length;
+    var lo=d.ai>0?an[d.ai-1].x+sp:-1e9,hi=d.ai<n-1?an[d.ai+1].x-sp:1e9;a.x=Math.max(Math.max(0,lo),Math.min(Math.min(TC.W,hi),nx));
+    if(d.w==="t")a.t=Math.min(ny,a.b-8);else a.b=Math.max(ny,a.t+8);tcAnSync(st);tcDraw();
+    tcLoupe(a.x,d.w==="t"?a.t:a.b,e,tcLoupeStaff(st));return;}
   if(TG.mode==="pinch"&&ids.length===2){var a=TG.p[ids[0]],c=TG.p[ids[1]],r=v.getBoundingClientRect(),mx=(a.x+c.x)/2-r.left,my=(a.y+c.y)/2-r.top;
     tcZoom(TG.z0*Math.hypot(a.x-c.x,a.y-c.y)/TG.d0);var sc=TC.base*TC.zoom;v.scrollLeft=TG.ix*sc-mx;v.scrollTop=TG.iy*sc-my;return;}
   if(TG.mode==="move"&&!TG.moved&&Math.hypot(e.clientX-TG.x0,e.clientY-TG.y0)<6)return;
-  if(TG.mode==="move"){var it=TG.it,st=TC.staves[it.st],pt=tcPt(e),g=tcG(st,pt.x);it.x=pt.x+TG.dx;
-    if(!it.bar&&!it.rest){var np=Math.max(-14,Math.min(22,Math.round((g.bot-pt.y)/(g.sp/2))));if(np!==it.p){it.p=np;it.g=0;if(S.hear!==false&&audioReady())toneM(tcMidi(it,{}),ctx.currentTime+0.02,0.3);}}
+  if(TG.mode==="move"){var it=TG.it,st=TC.staves[it.st],pt=tcPt(e);it.x=pt.x+TG.dx;var g=tcG(st,it.x),ty=TG.ny0+(pt.y-TG.py0)*Math.min(1,g.sp/2*tcKK()/7);
+    tcLoupe(it.x,it.bar||it.rest?(g.top+g.bot)/2:ty,e,tcLoupeStaff(st,function(ctx,u){if(it.bar||it.rest)return;var yy=tcY(st,it.x,it.p);ctx.strokeStyle="#B91C1C";ctx.lineWidth=Math.max(1,2*u);ctx.beginPath();ctx.ellipse(it.x,yy,0.75*g.sp,0.55*g.sp,0,0,7);ctx.stroke();}));
+    if(!it.bar&&!it.rest){var np=Math.max(-14,Math.min(22,Math.round((g.bot-ty)/(g.sp/2))));if(np!==it.p){it.p=np;it.g=0;if(S.hear!==false&&audioReady())toneM(tcMidi(it,{}),ctx.currentTime+0.02,0.3);}}
     TG.moved=true;tcDraw();return;}
   if(TG.mode==="tap"&&Math.hypot(e.clientX-TG.x0,e.clientY-TG.y0)>8)TG.mode="pan";
   if(TG.mode==="pan"){v.scrollLeft=TG.sl-(e.clientX-TG.x0);v.scrollTop=TG.st-(e.clientY-TG.y0);}
 }
 function tcGestUp(e){
-  if(!TG.p[e.pointerId])return;delete TG.p[e.pointerId];
+  if(!TG.p[e.pointerId])return;delete TG.p[e.pointerId];tcLoupeOff();
+  if(TG.mode==="hdrag"){var mv2=TG.moved;TG.mode=null;TG.moved=false;TC.drag=null;if(mv2){tcLog("anchor",TC.selSt);TC.msg="Punkt verschoben. Weitere Punkte mit ＋ einfügen; Punkt antippen und „Punkt löschen“ zum Entfernen.";}return tcRender();}
   if(TG.mode==="move"){var mv=TG.moved;if(mv)tcLog("move",TC.items.indexOf(TG.it),Math.round(TG.it.x),TG.it.p);TG.mode=null;TG.moved=false;TG.it=null;if(mv)return tcRender();return tcTap(TG.ev);}
   if(TG.mode==="tap"&&e.type==="pointerup"){TG.mode=null;return tcTap(TG.ev);}
   if(!Object.keys(TG.p).length)TG.mode=null;else if(TG.mode==="pinch")TG.mode="done";
@@ -7158,11 +7209,14 @@ function tcExportTrain(){
 function tcTap(e){
   if(!TC.on||!TC.W)return;var pt=tcPt(e),h=e.target.getAttribute&&e.target.getAttribute("data-h");
   if(TC.step==="lines"){
-    if(h){var q=h.split(":");TC.drag={si:+q[0],hi:+q[1]};TC.selSt=+q[0];$("trcSvg").setPointerCapture(e.pointerId);e.preventDefault();return;}
+    if(TC.selSt>=0&&!TC.pend){var hh=tcNearH(pt,2.1*tcHR());if(hh){var st1=TC.staves[TC.selSt];tcAnMake(st1);
+        if(hh.w==="+"){var g1=tcG(st1,hh.x);st1.an.splice(hh.ai+1,0,{x:hh.x,t:g1.top,b:g1.bot});tcAnSync(st1);TC.selAn=hh.ai+1;TC.msg="Punkt eingefügt – zum Anpassen ziehen.";}
+        else{TC.selAn=hh.ai;}return tcRender();}}
     if(TC.pend){if(TC.pend.top===undefined){TC.pend.top=pt.y;TC.pend.x=pt.x;}else{var top=TC.pend.top,bot=pt.y;if(bot<top){var t=top;top=bot;bot=t;}
-        var x0=Math.max(0,Math.min(TC.pend.x,pt.x)-20),x1=TC.W-Math.max(10,Math.round(TC.W*0.03));TC.staves.push({x0:x0,x1:x1,yT0:top,yB0:bot,yT1:top,yB1:bot});TC.staves.sort(function(a,b){return a.yT0-b.yT0});TC.pend=null;
-        TC.msg="Zeile gesetzt. Ist das Foto schief, zieh die rechten Ecken (●) auf die Linien.";}tcRender();return;}
-    var hit=tcHit(pt);TC.selSt=hit?hit.si:-1;tcRender();return;
+        var x0=Math.max(0,Math.min(TC.pend.x,pt.x)-20),x1=TC.W-Math.max(10,Math.round(TC.W*0.03)),ns={x0:x0,x1:x1,yT0:top,yB0:bot,yT1:top,yB1:bot};
+        var fit=tcAnFit(ns);if(!fit)tcAnMake(ns,3);TC.staves.push(ns);TC.staves.sort(function(a,b){return a.yT0-b.yT0});TC.selSt=TC.staves.indexOf(ns);TC.selAn=-1;TC.pend=null;
+        TC.msg=fit?"Zeile gesetzt und an die Linien angepasst. ▲ ▼ ziehen, um zu korrigieren; ＋ fügt Punkte ein.":"Zeile gesetzt. ▲ auf die oberste, ▼ auf die unterste Linie ziehen; ＋ fügt Punkte für gebogene Zeilen ein.";}tcRender();return;}
+    var hit=tcHit(pt);TC.selSt=hit?hit.si:-1;TC.selAn=-1;TC.msg=hit?"Zeile gewählt: ▲ zieht die oberste, ▼ die unterste Linie (die Lupe zeigt die Stelle). ＋ fügt Punkte für gebogene Zeilen ein. „An Linien anpassen“ richtet sie automatisch aus.":"";tcRender();return;
   }
   if(TC.step==="send"){var gm=e.target.closest&&e.target.closest("[data-m]");if(gm){var key=gm.getAttribute("data-m");if(TC.skip[key])delete TC.skip[key];else TC.skip[key]=1;tcRender();}return;}
   if(TC.step!=="notes")return;
@@ -7182,9 +7236,6 @@ function tcTap(e){
   else TC.items.push({st:hit2.si,x:pt.x,p:hit2.p,len:t.len,dot:t.dot,acc:null});
   TC.sel=TC.items.length-1;tcRender();
 }
-$("trcSvg").addEventListener("pointermove",function(e){if(!TC.drag)return;var pt=tcPt(e),st=TC.staves[TC.drag.si],f=[["x0","yT0"],["x0","yB0"],["x1","yT1"],["x1","yB1"]][TC.drag.hi];
-  st[f[0]]=pt.x;st[f[1]]=pt.y;if(TC.drag.hi===0)st.x0=pt.x;tcDraw();});
-$("trcSvg").addEventListener("pointerup",function(){if(TC.drag){var st=TC.staves[TC.drag.si];if(st.yB0<st.yT0+8)st.yB0=st.yT0+8;if(st.yB1<st.yT1+8)st.yB1=st.yT1+8;TC.drag=null;tcRender();}});
 function tcSelEv(){ /* bei Akkorden alle Töne derselben Stelle */
   var it=TC.items[TC.sel];if(!it||it.bar)return [];var sp=tcSp(TC.staves[it.st]);
   return TC.items.map(function(x,i){return i}).filter(function(i){var x=TC.items[i];return x.st===it.st&&!x.bar&&!!x.rest===!!it.rest&&Math.abs(x.x-it.x)<0.7*sp;});
@@ -7204,6 +7255,8 @@ $("trcBar").addEventListener("click",function(e){
   if(c==="ref"){var p=REF.list[REF.i];if(p&&p.blob)tcLoad(p.blob);return;}
   if(c==="autol")return tcAutoLines();
   if(c==="manl"){TC.pend=TC.pend?null:{};TC.msg=TC.pend?"Tippe auf die oberste Linie der Zeile, dann auf die unterste.":"";return tcRender();}
+  if(c==="fitl"){var stf=TC.staves[TC.selSt];if(stf){var ok=tcAnFit(stf);TC.selAn=-1;TC.msg=ok?"Zeile an die Linien angepasst.":"Keine passenden Linien gefunden – bitte Punkte von Hand ziehen.";}return tcRender();}
+  if(c==="dela"){var sta=TC.staves[TC.selSt];if(sta&&sta.an&&TC.selAn>0&&TC.selAn<sta.an.length-1){sta.an.splice(TC.selAn,1);tcAnSync(sta);TC.selAn=-1;}return tcRender();}
   if(c==="dell"){if(TC.selSt>=0){TC.staves.splice(TC.selSt,1);TC.items=TC.items.filter(function(x){return x.st!==TC.selSt}).map(function(x){if(x.st>TC.selSt)x.st--;return x;});TC.selSt=-1;}return tcRender();}
   if(c==="tonotes"){TC.step="notes";TC.pend=null;if(!TC.items.length)return tcAutoLater();TC.msg="";return tcRender();}
   if(c==="auton"){if(TC.items.length&&!confirm("Alle Noten neu suchen? Deine Korrekturen gehen dabei verloren."))return;return tcAutoLater();}
