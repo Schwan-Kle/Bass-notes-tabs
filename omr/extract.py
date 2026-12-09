@@ -97,8 +97,10 @@ def process(H, fj, rng, aug=True):
                 dx = rng.uniform(-0.15, 0.15) * sp if k else 0
                 dy = rng.uniform(-0.1, 0.1) * sp if k else 0
                 P2.append(patch(II, W, Hh, x + dx, tcY(S, x + dx, p) + dy, sp)); L2.append(t)
+        ign = [(a["x"] * s, pof(S, a["x"] * s, a["y"] * s)) for a in gt.get("ign", []) if a["st"] in gs]
         def neg(x, p):
             if any(abs(x - ax) < 0.4 * sp and abs(p - ap) <= 1 for ax, ap, _ in accs): return
+            if any(abs(x - ax) < 0.8 * sp and abs(p - ap) <= 2 for ax, ap in ign): return  # unsichere Stelle (Fingersatz, Warnvorzeichen)
             P2.append(patch(II, W, Hh, x, tcY(S, x, p), sp)); L2.append(0)
         for n in gt["notes"]:
             if n["st"] not in gs: continue
