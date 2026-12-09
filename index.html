@@ -935,7 +935,7 @@ details.dfoot{margin-top:10px;border-top:1px solid var(--fuge);padding-top:4px}d
 .trctop b{font-size:17px;color:var(--a-in)}.trctop span{color:var(--muted);font-size:14px}
 .trcstart{padding:14px;display:flex;flex-direction:column;gap:10px;font-size:15px}.trchint{font-size:13px;color:var(--muted);margin:4px 0}
 .trcview{flex:1;overflow:auto;background:#d9dedc;touch-action:pan-x pan-y}
-.trcwrap{position:relative;display:inline-block}.trcwrap canvas,.trcwrap svg{display:block}.trcwrap svg{position:absolute;left:0;top:0;height:auto;touch-action:none}
+.trcwrap{position:relative;display:inline-block;margin:40px}.trcwrap canvas,.trcwrap svg{display:block}.trcwrap svg{position:absolute;left:0;top:0;height:auto;touch-action:none}
 #trcCv{height:auto}
 .trcloupe{position:fixed;z-index:90;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;background:#fff}
 .trcmsg{font-size:13px;padding:4px 8px;min-height:18px;border-top:1px solid var(--fuge)}
@@ -6674,7 +6674,7 @@ function tcPageQuad(){var W=TC.W,H=TC.H,sts=(TC.prep&&TC.prep.st||[]).slice();
   var top=function(x){return tcG(A,x).top-dA},bot=function(x){return tcG(Z,x).top+dZ};
   var m=3*sp,Q={tl:[Math.max(0,xl-m),top(xl)],tr:[Math.min(W,xr+m),top(xr)],br:[Math.min(W,xr+m),bot(xr)],bl:[Math.max(0,xl-m),bot(xl)]};
   Q.T=TCU.map(function(u){var x=xl+(xr-xl)*u;return [x,top(x)]});Q.B=TCU.map(function(u){var x=xl+(xr-xl)*u;return [x,bot(x)]});
-  ["tl","tr","br","bl"].forEach(function(k){Q[k][1]=Math.max(0,Math.min(H,Q[k][1]))});
+  var cl=function(p){p[0]=Math.max(0,Math.min(W,p[0]));p[1]=Math.max(0,Math.min(H,p[1]));};["tl","tr","br","bl"].forEach(function(k){cl(Q[k])});Q.T.forEach(cl);Q.B.forEach(cl);
   return Q;}
 function tcQuadMid(Q){var m=tcHomo(Q.tl,Q.tr,Q.br,Q.bl);Q.T=TCU.map(function(u){return tcHApply(m,u,0)});Q.B=TCU.map(function(u){return tcHApply(m,u,1)});return Q;}
 /* Homographie Einheitsquadrat -> Viereck */
@@ -6697,9 +6697,9 @@ function tcRails(Q,sts){var fm=tcWarpMap(Q),top=function(u){return fm(u,0)},bot=
   var yAt=function(i,x){var r=R[i],s=r.s;if(x>=s.x0&&x<=s.x1)return mid(s,x);var xe=x<s.x0?s.x0:s.x1,best=null,bd=1e9;
       R.forEach(function(q,j){if(j!==i&&x>=q.s.x0&&x<=q.s.x1&&xe>=q.s.x0&&xe<=q.s.x1&&Math.abs(q.v-r.v)<bd){bd=Math.abs(q.v-r.v);best=q.s;}});
       if(best)return mid(s,xe)+(mid(best,x)-mid(best,xe));
-      /* sonst: Rahmenkante (oben/unten) gewichtet */
-      var uu=function(xx){var lo=0,hi=1;for(var it=0;it<25;it++){var m=(lo+hi)/2;if(fm(m,r.v)[0]<xx)lo=m;else hi=m;}return (lo+hi)/2;},ux=uu(x),ue=uu(xe);
-      return mid(s,xe)+((1-r.v)*(top(ux)[1]-top(ue)[1])+r.v*(bot(ux)[1]-bot(ue)[1]));};
+      /* sonst gerade weiter mit der Steigung der letzten 4 Linienabstände */
+      var sp=tcSp(s),xi=x<s.x0?Math.min(s.x1,s.x0+4*sp):Math.max(s.x0,s.x1-4*sp),sl=(mid(s,xe)-mid(s,xi))/((xe-xi)||1);sl=Math.max(-0.15,Math.min(0.15,sl));
+      return mid(s,xe)+sl*(x-xe);};
   return function(u){var pts=[{v:0,p:top(u)}];R.forEach(function(r,i){var x=fm(u,r.v)[0];pts.push({v:r.v,p:[x,yAt(i,x)]});});pts.push({v:1,p:bot(u)});
     /* nur aufsteigende Schienen behalten */
     var out=[pts[0]];for(var i=1;i<pts.length;i++)if(pts[i].p[1]>out[out.length-1].p[1]+1)out.push(pts[i]);if(out[out.length-1].v<1)out[out.length-1]=pts[pts.length-1];return out;};}
@@ -7115,8 +7115,8 @@ function tcFixRhythm(){
     if(ns===m.cap||(ns<m.cap&&m.sum>m.cap))gq.forEach(function(e){e.notes.forEach(function(i){TC.items[i].len=2;});});});
 }
 function tcFrac(n){var t={1:"1/16",2:"1/8",3:"3/16",4:"1/4",6:"3/8",8:"1/2",12:"3/4",16:"1/1"};return t[n]||(n+"/16");}
-function tcFit(){var v=$("trcView");TC.base=Math.min(1,(v.clientWidth-4)/TC.W);tcZoom(1);}
-function tcZoom(z){TC.zoom=Math.max(0.5,Math.min(6,z));var w=Math.round(TC.W*TC.base*TC.zoom);$("trcCv").style.width=w+"px";$("trcSvg").style.width=w+"px";$("trcSvg").setAttribute("viewBox","0 0 "+TC.W+" "+TC.H);}
+function tcFit(){var v=$("trcView");TC.base=Math.min(1,(v.clientWidth-4-2*TCPAD)/TC.W);tcZoom(1);}
+var TCPAD=40;function tcZoom(z){TC.zoom=Math.max(0.5,Math.min(6,z));var sc=TC.base*TC.zoom,w=Math.round(TC.W*sc),pi=TCPAD/sc;$("trcCv").style.width=w+"px";var sv=$("trcSvg");sv.style.width=(w+2*TCPAD)+"px";sv.style.left=sv.style.top=(-TCPAD)+"px";sv.setAttribute("viewBox",(-pi)+" "+(-pi)+" "+(TC.W+2*pi)+" "+(TC.H+2*pi));}
 /* Zeichnen */
 function tcRender(){
   var bar=$("trcBar"),h="";
@@ -7188,7 +7188,7 @@ function tcDraw(){
   $("trcSvg").innerHTML=o.join("");
 }
 /* Griffradius ca. 14 Bildschirmpunkte, unabhängig vom Zoom */
-function tcKK(){return $("trcSvg").getBoundingClientRect().width/TC.W||1;}
+function tcKK(){return ($("trcSvg").getBoundingClientRect().width-2*TCPAD)/TC.W||1;}
 function tcHR(){return 14/tcKK();}
 /* Griffe einer Zeile: je Ankerpunkt oben (t) und unten (b), dazwischen „+“ zum Einfügen */
 function tcHandles(st){var an=st.an&&st.an.length>1?st.an:null,out=[];
@@ -7210,7 +7210,7 @@ function tcLoupeOff(){var L=$("trcLoupe");if(L)L.hidden=true;}
 function tcLoupeStaff(st,hl){return function(ctx,u){var g0=tcG(st,st.x0);ctx.lineWidth=Math.max(0.6,1.2*u);
   for(var k=0;k<5;k++){ctx.strokeStyle="rgba(30,111,217,.85)";ctx.beginPath();for(var x=st.x0;x<=st.x1+4;x+=3){var xx=Math.min(x,st.x1),g=tcG(st,xx),y=g.top+g.sp*k;if(x===st.x0)ctx.moveTo(xx,y);else ctx.lineTo(xx,y);}ctx.stroke();}
   if(hl)hl(ctx,u);};}
-function tcPt(e){var sv=$("trcSvg"),r=sv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*TC.W,y:(e.clientY-r.top)/r.height*TC.H,k:TC.W/r.width};}
+function tcPt(e){var sv=$("trcSvg"),r=sv.getBoundingClientRect(),k=(r.width-2*TCPAD)/TC.W||1;return {x:(e.clientX-r.left-TCPAD)/k,y:(e.clientY-r.top-TCPAD)/k,k:1/k};}
 function tcHit(pt){ /* Notenzeile und Position unter dem Finger */
   var best=null;TC.staves.forEach(function(st,si){var g=tcG(st,pt.x),sp=g.sp;if(pt.x<st.x0-sp||pt.x>st.x1+sp)return;if(pt.y<g.top-6.5*sp||pt.y>g.bot+6.5*sp)return;var d=Math.abs(pt.y-(g.top+g.bot)/2);if(!best||d<best.d)best={si:si,d:d,p:Math.max(-14,Math.min(22,Math.round((g.bot-pt.y)/(g.sp/2)))),sp:sp};});return best;}
 /* Gesten im Abzeichnen-Bild: ein Finger tippen oder schieben, zwei Finger zoomen */
@@ -7305,7 +7305,7 @@ function tcTap(e){
   /* Noten über alle Zeilen suchen (weit entfernte Hilfslinien-Noten liegen oft näher an der Nachbarzeile) */
   var best=-1,bd=1e9,bsp=0;TC.items.forEach(function(it,i){var st=TC.staves[it.st];if(!st)return;var sp0=tcSp(st),y=tcY(st,it.x,it.bar||it.rest?4:it.p),d=it.bar?(Math.abs(it.x-pt.x)+(pt.y<tcG(st,it.x).top-sp0||pt.y>tcG(st,it.x).bot+sp0?1e6:0)):Math.hypot((it.x-pt.x),(it.rest?0:(y-pt.y)))/sp0;if(it.bar)d/=sp0;if(d<bd){bd=d;best=i;bsp=sp0;}});
   /* Fangradius mindestens ca. 22 Bildschirmpunkte, damit kleine Noten auf dem Handy treffbar sind */
-  var kk=$("trcSvg").getBoundingClientRect().width/TC.W||1;
+  var kk=tcKK();
   if(best>=0&&bd<Math.max(1.0,22/kk/bsp)){TC.sel=TC.sel===best?-1:best;tcRender();return;}
   var hit2=tcHit(pt);if(!hit2){TC.sel=-1;tcRender();return;}
   var t=TC.tool;
