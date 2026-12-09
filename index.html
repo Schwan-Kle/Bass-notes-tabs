@@ -6694,13 +6694,18 @@ function tcRails(Q,sts){var fm=tcWarpMap(Q),top=function(u){return fm(u,0)},bot=
   var vOf=function(y,x){var lo=0,hi=1;for(var it=0;it<30;it++){var m=(lo+hi)/2,u=0.5;if(fm(u,m)[1]<y)lo=m;else hi=m;}return (lo+hi)/2;};
   var R=ok.map(function(s){var xm=(s.x0+s.x1)/2;return {s:s,v:vOf(mid(s,xm),xm)}}).filter(function(r){return r.v>0.01&&r.v<0.99});R.sort(function(a,b){return a.v-b.v});
   /* Punkt der Schiene bei u: x aus dem Rahmen, y aus der Zeile; außerhalb der verfolgten Strecke die Form der nächsten Schiene übernehmen */
-  var yAt=function(i,x){var r=R[i],s=r.s;if(x>=s.x0&&x<=s.x1)return mid(s,x);var xe=x<s.x0?s.x0:s.x1,best=null,bd=1e9;
-      R.forEach(function(q,j){if(j!==i&&x>=q.s.x0&&x<=q.s.x1&&xe>=q.s.x0&&xe<=q.s.x1&&Math.abs(q.v-r.v)<bd){bd=Math.abs(q.v-r.v);best=q.s;}});
-      if(best)return mid(s,xe)+(mid(best,x)-mid(best,xe));
-      /* sonst gerade weiter mit der Steigung der letzten 4 Linienabstände */
-      var sp=tcSp(s),xi=x<s.x0?Math.min(s.x1,s.x0+4*sp):Math.max(s.x0,s.x1-4*sp),sl=(mid(s,xe)-mid(s,xi))/((xe-xi)||1);sl=Math.max(-0.15,Math.min(0.15,sl));
-      return mid(s,xe)+sl*(x-xe);};
-  return function(u){var pts=[{v:0,p:top(u)}];R.forEach(function(r,i){var x=fm(u,r.v)[0];pts.push({v:r.v,p:[x,yAt(i,x)]});});pts.push({v:1,p:bot(u)});
+  /* Fortsetzung über das Ende der verfolgten Strecke: stetig, zuerst mit der Form der nächstgelegenen Zeile, die dort weiterläuft, danach gerade mit deren Endsteigung */
+  var slopeEnd=function(s,right){var sp=tcSp(s),xe=right?s.x1:s.x0,xi=right?Math.max(s.x0,s.x1-4*sp):Math.min(s.x1,s.x0+4*sp),sl=(mid(s,xe)-mid(s,xi))/((xe-xi)||1);return Math.max(-0.15,Math.min(0.15,sl));};
+  var yAt=function(i,x){var r=R[i],s=r.s;if(x>=s.x0&&x<=s.x1)return mid(s,x);var right=x>s.x1,xe=right?s.x1:s.x0,best=null,bd=1e9;
+      R.forEach(function(q,j){if(j!==i&&xe>=q.s.x0&&xe<=q.s.x1&&(right?q.s.x1>xe:q.s.x0<xe)&&Math.abs(q.v-r.v)<bd){bd=Math.abs(q.v-r.v);best=q.s;}});
+      if(!best)return mid(s,xe)+slopeEnd(s,right)*(x-xe);
+      var xn=right?Math.min(x,best.x1):Math.max(x,best.x0),y=mid(s,xe)+(mid(best,xn)-mid(best,xe));
+      if(xn!==x)y+=slopeEnd(best,right)*(x-xn);
+      return y;};
+  return function(u){var t0=top(u),b0=bot(u),hh=b0[1]-t0[1],pts=[{v:0,p:t0}];R.forEach(function(r,i){var x=fm(u,r.v)[0];pts.push({v:r.v,p:[x,yAt(i,x)]});});
+    /* Rahmen oben/unten nie in eine Zeile hineinschneiden: mindestens der übliche Abstand zur ersten/letzten Zeile */
+    if(pts.length>1){var f1=pts[1],l1=pts[pts.length-1];t0=[t0[0],Math.min(t0[1],f1.p[1]-f1.v*hh)];b0=[b0[0],Math.max(b0[1],l1.p[1]+(1-l1.v)*hh)];pts[0].p=t0;}
+    pts.push({v:1,p:b0});
     /* nur aufsteigende Schienen behalten */
     var out=[pts[0]];for(var i=1;i<pts.length;i++)if(pts[i].p[1]>out[out.length-1].p[1]+1)out.push(pts[i]);if(out[out.length-1].v<1)out[out.length-1]=pts[pts.length-1];return out;};}
 function tcWarpGo(){var P=TC.prep;if(!P)return;var Q=P.q,im=P.im,s0=Math.min(1,3600/Math.max(im.naturalWidth,im.naturalHeight)),k=s0/P.sc;
