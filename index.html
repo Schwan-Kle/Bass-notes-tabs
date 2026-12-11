@@ -6871,8 +6871,11 @@ function tcAutoLines(){
       for(var yy=g.top-2.2*sp;yy<g.top-0.9*sp;yy++)if(tcDark(TC.bin,xx,yy))u=1;for(yy=g.bot+0.9*sp;yy<g.bot+2.2*sp;yy++)if(tcDark(TC.bin,xx,yy))d=1;up+=u;dn+=d;}
     var tr=n&&up>=0.2*n&&dn>=0.5*n&&up<0.9*n&&dn<0.9*n;if(tr&&!TCP.keepTr)nTr++;return !tr||TCP.keepTr;});
   TC.trSkip=nTr;
+  /* Ausreißer weg: Linienabstand deutlich anders als bei den übrigen Zeilen (z. B. Tab-Zeile am Bildrand) oder sehr kurz (Bildkante, Rahmen) */
+  var nOut=0;if(TC.staves.length>=3&&!TCP.keepOut){var md=function(a){a=a.slice().sort(function(x,y){return x-y});return a[a.length>>1]},mSp=md(TC.staves.map(tcSp)),mL=md(TC.staves.map(function(s){return s.x1-s.x0}));
+    TC.staves=TC.staves.filter(function(s){var r=tcSp(s)/mSp,L=s.x1-s.x0,ok=(r>0.72&&r<1.38)||L>0.5*mL;if(L<0.12*mL&&L<16*tcSp(s))ok=false;if(!ok)nOut++;return ok;});}
   if(TC.staves.length){var sp0=tcSp(TC.staves[0]);tcZoom(Math.max(1,15/(sp0*TC.base)));setTimeout(function(){if(!TC.staves||!TC.staves[0])return;var v=$("trcView");v.scrollTop=Math.max(0,(TC.staves[0].yT0-4*sp0)*TC.base*TC.zoom);v.scrollLeft=0;},30);}
-  TC.msg=TC.staves.length?TC.staves.length+" Notenzeile"+(TC.staves.length>1?"n":"")+" gefunden. Prüfe die blauen Linien – Ecken (●) kannst du ziehen. Fehlt eine Zeile: „Zeile von Hand“."+(nTr?" "+nTr+" Zeile"+(nTr>1?"n":"")+" im Violinschlüssel ausgelassen.":""):"Keine Notenzeile erkannt. Tippe „Zeile von Hand“ und setze oberste und unterste Linie.";
+  TC.msg=TC.staves.length?TC.staves.length+" Notenzeile"+(TC.staves.length>1?"n":"")+" gefunden. Prüfe die blauen Linien; eine Zeile antippen, um sie anzupassen. Fehlt eine Zeile: „Zeile von Hand“."+(nOut?" "+nOut+" unpassende Zeile"+(nOut>1?"n":"")+" verworfen.":"")+(nTr?" "+nTr+" Zeile"+(nTr>1?"n":"")+" im Violinschlüssel ausgelassen.":""):"Keine Notenzeile erkannt. Tippe „Zeile von Hand“ und setze oberste und unterste Linie.";
   tcRender();
 }
 /* Linien nachfahren: folgt jeder der 5 Linien Spalte für Spalte (hält gewölbte Seiten aus), Mehrheit von mind. 3 Linien entscheidet */
