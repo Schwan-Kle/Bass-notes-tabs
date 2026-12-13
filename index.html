@@ -2446,9 +2446,15 @@ function ovFirst(bar){var ns=nstr(),gr={},k;
     for(var i=0;i<ts.length-1;i++)if(ts[i]+ev2[ts[i]]>ts[i+1])return [ts[i],ts[i]+ev2[ts[i]],isPiano()?g2:null];}
   return null;}
 function barOverlap(b){if(isDrums())return false;return !!ovFirst(song().bars[b]);}
-function fixOverlap(b){pushUndo();var lost=0,g=0,ch=true;
-  while(ch&&g++<64){ch=false;var o=ovFirst(song().bars[b]);if(o){lost+=fitFollowing(b,o[0],o[1],null,o[2]);ch=true;}}
-  render();save();status("Takt "+(b+1)+": folgende Noten nachgerückt"+(lost?" – "+lost+" passte(n) nicht mehr hinein (↶ Zurück holt sie)":"")+".");}
+function fixOverlap(b){pushUndo();var lost=0,g=0,ch=true,cut=0;
+  /* Akkord mit ungleich langen Tönen: die zu langen Töne bis zur nächsten Note kürzen, statt die folgenden Noten zu verschieben */
+  if(!isPiano()&&!isGuitar()){var bar0=song().bars[b],ns0=nstr(),byT={},k0;
+    for(k0 in bar0.n){var q0=k0.split("_");if(+q0[0]>=ns0)continue;(byT[+q0[1]]=byT[+q0[1]]||[]).push(bar0.n[k0]);}
+    var tsl=Object.keys(byT).map(Number).sort(function(a,c){return a-c});
+    tsl.forEach(function(t,i){var nt=tsl[i+1];if(nt===undefined)return;var ls=byT[t].map(function(n){return n.len}),mn=Math.min.apply(null,ls),mx=Math.max.apply(null,ls);
+      if(byT[t].length>1&&t+mn<=nt&&t+mx>nt)byT[t].forEach(function(n){if(n.len>nt-t){n.len=nt-t;cut++;}});});}
+  var moved=false;while(ch&&g++<64){ch=false;var o=ovFirst(song().bars[b]);if(o){moved=true;lost+=fitFollowing(b,o[0],o[1],null,o[2]);ch=true;}}
+  render();save();status("Takt "+(b+1)+": "+(cut?cut+" zu lange Akkordtöne gekürzt":"")+(cut&&!moved?"":(cut?", ":"")+"folgende Noten nachgerückt")+(lost?" – "+lost+" passte(n) nicht mehr hinein (↶ Zurück holt sie)":"")+".");}
 function oldEndAt(b,t){var bar=song().bars[b],m=0;for(var q=0;q<nstr();q++){var n=bar.n[q+"_"+t];if(n&&n.len>m)m=n.len;}return m?t+m:null;}
 function setLen(l,silent){
   curLen=l;
@@ -7881,7 +7887,7 @@ function isEmptyBar(b){return !b||(!Object.keys(b.n||{}).length&&!b.r&&!b.ly&&!b
 })();
 if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 /* App aktualisieren: Datei-Zwischenspeicher leeren und neu laden (Stücke liegen getrennt davon und bleiben) */
-var APPV="basstab-v131";
+var APPV="basstab-v132";
 function appUpdate(){
   try{status("Lade die neueste Version …");}catch(e){}
   var go=function(){setTimeout(function(){location.reload()},150)};
