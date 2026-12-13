@@ -981,6 +981,7 @@ body.trcopen{overflow:hidden}
     <button id="setBtn" class="a-play" role="menuitem">⚙ Metronom, Schleife, Tempo-Trainer, Einstellungen</button>
     <button id="pdfBtn" class="a-in" role="menuitem">📄 Als PDF speichern / drucken <small>mit Titel, Tonart, Tempo</small></button>
     <button id="helpBtn" class="a-help" role="menuitem">❓ Hilfe &amp; Wissen</button>
+    <button id="updBtn" class="a-help" role="menuitem">🔄 App aktualisieren <small id="updInfo">neueste Version laden · deine Stücke bleiben</small></button>
   </div>
 </div>
 <div id="setDlg" class="modal" role="dialog" aria-modal="true" aria-labelledby="setT">
@@ -7879,6 +7880,20 @@ function isEmptyBar(b){return !b||(!Object.keys(b.n||{}).length&&!b.r&&!b.ly&&!b
   };
 })();
 if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
+/* App aktualisieren: Datei-Zwischenspeicher leeren und neu laden (Stücke liegen getrennt davon und bleiben) */
+var APPV="basstab-v131";
+function appUpdate(){
+  try{status("Lade die neueste Version …");}catch(e){}
+  var go=function(){setTimeout(function(){location.reload()},150)};
+  var p=Promise.resolve();
+  try{if(window.caches&&caches.keys)p=p.then(function(){return caches.keys()}).then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))});}catch(e){}
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)p=p.then(function(){return navigator.serviceWorker.getRegistration()}).then(function(r){return r?r.update().catch(function(){}):null});}catch(e){}
+  p.then(go,go);
+}
+try{$("updBtn").onclick=appUpdate;var ui=$("updInfo");if(ui)ui.textContent="Version "+APPV.replace("basstab-","")+" · neueste laden · deine Stücke bleiben";}catch(e){}
+/* beim Start nachsehen, ob auf dem Server eine neuere Version liegt */
+try{if(location.protocol==="https:")setTimeout(function(){fetch("sw.js",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/basstab-v(\d+)/.exec(t||""),cur=+APPV.replace(/\D/g,"");
+  if(m&&+m[1]>cur){var d=document.createElement("button");d.id="updBar";d.textContent="🔄 Neue Version v"+m[1]+" da – jetzt laden";d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;padding:12px 18px;font:700 16px system-ui,sans-serif;background:#00513F;color:#fff;border:0;border-radius:24px;box-shadow:0 4px 14px rgba(0,0,0,.3)";d.onclick=appUpdate;document.body.appendChild(d);}}).catch(function(){})},2500);}catch(e){}
 $("metMode").value=S.metMode;$("metAcc").checked=!!S.metAcc;$("countIn").checked=!!S.countIn;
 $("metVol").value=S.metVol;$("bassVol").value=S.bassVol;$("octUp").checked=!!S.octUp;
 if(!S.view)S.view=S.showNotes===false?"tab":"both";
