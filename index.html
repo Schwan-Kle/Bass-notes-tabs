@@ -1372,7 +1372,7 @@ body.playmode #toast{top:auto;bottom:calc(110px + env(safe-area-inset-bottom));t
   <div class="box"><h2 id="techT">Technik</h2><div id="techL" class="techl"></div><div class="secbox dyrow"><b>🔉 Lautstärke ab dieser Note</b><div class="chips" id="dynChips"></div></div><p>Mehrfach wählbar. Für Hammer-on/Pull-off den Knopf ⌒, für Akzent &gt;, für Dead Note x.</p><button id="techOk" class="primary">Fertig</button></div>
 </div>
 <div id="tripDlg" class="modal" role="dialog" aria-modal="true" aria-labelledby="tripT">
-  <div class="box"><h2 id="tripT">Triole ab diesem Schlag</h2><div id="tripL"></div><p>In der Triole gilt: 1/8 = Triolenachtel, 1/4 = Triolenviertel, 1/2 = Triolenhalbe, 1/4. = ein ganzer Schlag. Längen lassen sich mischen. Nochmal ³ tippen entfernt die Triole.</p><button id="tripX">Abbrechen</button></div>
+  <div class="box"><h2 id="tripT">Triole ab diesem Schlag</h2><div id="tripL"></div><p>Stehen ab diesem Schlag schon Noten, werden die nächsten 3 zur Triole und der Rest rückt passend nach – also erst ganz normal als Achtel (bzw. Viertel) eintippen, dann ³.</p><p>In der Triole gilt: 1/8 = Triolenachtel, 1/4 = Triolenviertel, 1/2 = Triolenhalbe, 1/4. = ein ganzer Schlag. Längen lassen sich mischen. Nochmal ³ tippen entfernt die Triole.</p><button id="tripX">Abbrechen</button></div>
 </div>
 <div id="restDlg" class="modal" role="dialog" aria-modal="true" aria-labelledby="restT">
   <div class="box"><h2 id="restT">Pause</h2><p id="restInfo"></p>
@@ -5303,6 +5303,22 @@ function makeTriplet(B){
   var bar=song().bars[cursor.bar],bi=Math.floor(cursor.step/4),t0=bi*4,t1=(bi+B)*4,ns=nstr();
   pushUndo();bar.tb=bar.tb||{};
   for(var k=bi;k<bi+B;k++){var og=tbGroup(bar,k);if(og)for(var q=og.s;q<og.s+og.B;q++)delete bar.tb[q];}
+  /* Schon eingegebene Noten zur Triole machen: die ersten 3 Anschläge ab Schlagbeginn kommen auf die Triolenplätze,
+     alles dahinter rückt um die gewonnene bzw. fehlende Zeit nach (z. B. 3 Achtel → Achteltriole: Rest rückt 1/8 vor) */
+  var cvMsg="",st0=sigAt(cursor.bar).steps,on=[],key;
+  for(key in bar.n){var tk=+key.split("_")[1];if(tk>=t0&&on.indexOf(tk)<0)on.push(tk);}on.sort(function(a,c){return a-c});
+  if(on.length>=3&&on[0]===t0&&on[2]<t1+8){
+    var e3=on[2];for(key in bar.n){var q3=key.split("_");if(+q3[1]===on[2])e3=Math.max(e3,on[2]+bar.n[key].len);}
+    if(on[3]!==undefined)e3=Math.min(e3,on[3]);
+    var shift=t1-e3,nm={},lostC=0,stOf=function(g){return t0+Math.floor(g/3)*4+g%3;},endOf=function(g){return g%3===0?t0+(g/3)*4-1:stOf(g);};
+    for(key in bar.n){var qq=key.split("_"),tt=+qq[1],nn=bar.n[key],ix=on.indexOf(tt);
+      if(tt<t0){nm[key]=nn;continue;}
+      if(ix>=0&&ix<3){var nt=stOf(ix*B);nn.len=Math.max(1,endOf((ix+1)*B)-nt);nm[qq[0]+"_"+nt]=nn;continue;}
+      var t2=tt+shift;if(t2<t1||t2>=st0){lostC++;continue;}if(t2+nn.len>st0)nn.len=st0-t2;nm[qq[0]+"_"+t2]=nn;}
+    bar.n=nm;
+    if(bar.r){var nr={};for(var rk0 in bar.r){var r0=+rk0;if(r0<t0)nr[r0]=bar.r[rk0];else if(r0>=e3){var r2=r0+shift;if(r2>=t1&&r2<st0)nr[r2]=bar.r[rk0];}}bar.r=nr;}
+    cvMsg="Die nächsten 3 Noten sind jetzt die Triole"+(shift?"; die Noten dahinter sind um "+(({1:"1/16",2:"1/8",3:"1/8.",4:"1/4",6:"1/4.",8:"1/2",12:"1/2.",16:"1/1"})[Math.abs(shift)]||Math.abs(shift)+"/16")+" "+(shift<0?"nach vorn":"nach hinten")+" gerückt":"")+(lostC?" – "+lostC+" passte(n) nicht mehr in den Takt":"")+". ↶ macht es rückgängig.";
+  }
   for(k=bi;k<bi+B;k++)bar.tb[k]=k===bi?B:"c";
   var fix=function(map){if(!map)return;for(var key in map){var p=key.split("_"),t=+p[1],n=map[key];
     if(t>=t0&&t<t1){if(t%4===3){delete map[key];continue;}var mx=t1-1-t;if(n.len>mx)n.len=Math.max(1,mx);}
@@ -5312,7 +5328,7 @@ function makeTriplet(B){
   if(cursor.step%4===3)cursor.step-=1;
   $("tripDlg").classList.remove("open");
   status(B===1?"Schlag "+(bi+1)+" ist jetzt eine Achteltriole: 1/8 = eine Triolenachtel, 1/4 = zwei.":(B===2?"Vierteltriole":"Halbe-Triole")+" über Schlag "+(bi+1)+"–"+(bi+B)+": 1/4 = Triolenviertel, 1/8 = Triolenachtel, 1/2 = Triolenhalbe – frei mischbar.");
-  render();save();
+  render();save();if(cvMsg)toast(cvMsg,7000);
 }
 /* Techniken */
 var TECH=[["st","Staccato ·","kurz, abgesetzt"],["si","Slide hinein /","von unten hineinrutschen"],["so","Slide heraus \\","am Ende nach unten wegrutschen"],["bd","Bend b","Saite ziehen, Ton steigt"],["vb","Vibrato ~","Ton schwingen lassen"],["sl","Slap T","mit dem Daumen schlagen"],["pp","Pop P","Saite anreißen"],["hm","Flageolett ◇","Oberton, z. B. Bund 12, 7, 5"],["pm","Palm Mute P.M.","mit dem Handballen abgedämpft"]];
@@ -8135,7 +8151,7 @@ function isEmptyBar(b){return !b||(!Object.keys(b.n||{}).length&&!b.r&&!b.ly&&!b
 })();
 if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 /* App aktualisieren: Datei-Zwischenspeicher leeren und neu laden (Stücke liegen getrennt davon und bleiben) */
-var APPV="basstab-v136";
+var APPV="basstab-v137";
 function appUpdate(){
   try{status("Lade die neueste Version …");}catch(e){}
   var go=function(){setTimeout(function(){location.reload()},150)};
