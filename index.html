@@ -3732,14 +3732,16 @@ $("dBody").addEventListener("click",function(e){
   var p=LIBX.pieces[+b.dataset.lib],n0=S.songs.length,mineI=-1,origI=-1,wantOrig=b.dataset.orig==="1";
   S.songs.forEach(function(x,k){if(x.lib!==p.id)return;if(x.libc||x.tpl){if(origI<0)origI=k;}else if(mineI<0||(x.mod||0)>(S.songs[mineI].mod||0))mineI=k;});
   if(!wantOrig&&mineI>=0){S.cur=mineI;loadSong();save();closeDrawer();status("Deine Fassung von „"+p.title+"“ geöffnet.");return;}
-  if(origI>=0){S.songs[origI].tpl=1;S.songs[origI].libc=1;S.cur=origI;loadSong();save();closeDrawer();status("🔒 Original „"+p.title+"“ – beim Bearbeiten entsteht deine Fassung.");return;}
+  var oldV=origI>=0&&S.songs[origI].lv!==LIBX.version; /* Bibliothek wurde verbessert: unverändertes Original neu laden */
+  function openOrig(){S.songs[origI].tpl=1;S.songs[origI].libc=1;S.cur=origI;loadSong();save();closeDrawer();status("🔒 Original „"+p.title+"“ – beim Bearbeiten entsteht deine Fassung.");}
+  if(origI>=0&&!oldV){openOrig();return;}
   status("Lade „"+p.title+"“ …");
   fetch("lib/"+p.file).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){
     $("libDlg").classList.remove("open");
     importMusicXML(x,p.title);
-    if(S.songs.length>n0){var sg=S.songs[S.songs.length-1];sg.name=p.title.slice(0,60);sg.sub=p.composer;sg.note=p.source+" · "+p.license;sg.tpl=1;sg.lib=p.id;sg.libc=1;fillSongs();save();loadSong();closeDrawer();
+    if(S.songs.length>n0){var sg=S.songs[S.songs.length-1];sg.name=p.title.slice(0,60);sg.sub=p.composer;sg.note=p.source+" · "+p.license;sg.tpl=1;sg.lib=p.id;sg.libc=1;sg.lv=LIBX.version;if(oldV){sg.id=S.songs[origI].id;if(S.songs[origI].fav)sg.fav=1;S.songs.splice(origI,1);S.cur=S.songs.indexOf(sg);}fillSongs();save();loadSong();closeDrawer();
       status("🔒 „"+p.title+"“ aus der Bibliothek geöffnet. Beim Bearbeiten entsteht automatisch eine Kopie.");}
-  }).catch(function(){status("„"+p.title+"“ ließ sich nicht laden – beim ersten Mal braucht die App Internet.");});
+  }).catch(function(){if(oldV){openOrig();return;}status("„"+p.title+"“ ließ sich nicht laden – beim ersten Mal braucht die App Internet.");});
 });
 $("dPaste").onclick=function(){openTextDlg("",true)};
 $("dBackup").onclick=function(){
@@ -8151,7 +8153,7 @@ function isEmptyBar(b){return !b||(!Object.keys(b.n||{}).length&&!b.r&&!b.ly&&!b
 })();
 if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 /* App aktualisieren: Datei-Zwischenspeicher leeren und neu laden (Stücke liegen getrennt davon und bleiben) */
-var APPV="basstab-v137";
+var APPV="basstab-v138";
 function appUpdate(){
   try{status("Lade die neueste Version …");}catch(e){}
   var go=function(){setTimeout(function(){location.reload()},150)};

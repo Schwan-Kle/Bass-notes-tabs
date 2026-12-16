@@ -10,7 +10,7 @@ Schreibweise je Takt: "Ton:Länge" mit Länge in Sechzehnteln, getrennt durch Le
 Ton = klingende Tonhöhe (Bass: E1 = leere E-Saite; Gitarre: E2; Gesang/Klavier: C4 = eingestrichenes c),
 z. B. C2, F#1, Bb1; r = Pause; mehrere Töne gleichzeitig mit + (z. B. E2+B2+E3:2).
 Instrument je Stück: inst = bass (Standard), guitar, voice oder piano.
-lage (nur Bass, Zahl oder Liste je Takt) = feste Lage, keys/secs = {Takt: Vorzeichen/Abschnittsname} ab 0.
+lage (nur Bass, Zahl oder Liste je Takt) = feste Lage; Lieder, Klassik und Stücke mit griffe=True: bass_griffe() berechnet bequeme Griffe; keys/secs = {Takt: Vorzeichen/Abschnittsname} ab 0.
 Akkordsymbole je Takt: "Sym" oder "Sym@Position" (Position in Sechzehnteln), mehrere mit Komma.
 Aufruf:  python3 tools/bibliothek.py   (im Repo-Hauptordner)
 """
@@ -34,7 +34,7 @@ def split_len(d):
 
 
 OCT = {"bass": 1, "guitar": 1, "voice": 0, "piano": 0}  # Bass und Gitarre werden eine Oktave höher notiert, als sie klingen
-CUR = {"inst": "bass", "lage": None}
+CUR = {"inst": "bass", "lage": None, "griffe": None}
 
 
 GOPEN = [64, 59, 55, 50, 45, 40]  # Gitarre: Saite 1 = hohe e … 6 = tiefe E
@@ -60,6 +60,52 @@ def bass_pos(p, lage):
         if c:
             return c[0]
     raise SystemExit("Ton %s nicht in Lage %d" % (p, lage))
+
+
+def bass_griffe(evs):
+    """Bequeme Griffe für eine ganze Bassstimme: tiefe Lage, wenig Lagenwechsel, gebundene Töne auf einer Saite.
+    evs = [(Ton, Länge davor seit letztem Anschlag, gebunden)]; Ergebnis je Ton (Saite, Bund). Kürzester Weg über (Saite, Bund, Lage)."""
+    best = None
+    for p, dt, leg in evs:
+        m, cur = midi_of(p), {}
+        for s in range(4):
+            f = m - BOPEN[s]
+            if not 0 <= f <= 15:
+                continue
+            for pos in range(1, 13):
+                if f and not pos <= f <= pos + 3:
+                    continue
+                own = 0.12 * (pos - 1) + (0.0 if f or pos <= 3 else 0.8)
+                if best is None:
+                    cur[(s, f, pos)] = (own, [(s + 1, f)])
+                    continue
+                opt = None
+                for (s0, f0, p0), (c, way) in best.items():
+                    k = c + own + 0.05 * abs(s - s0)
+                    if pos != p0:
+                        k += (1.0 + 0.4 * abs(pos - p0)) * (0.6 if dt >= 8 or f0 == 0 else 1)
+                    if m - BOPEN[s] == f0 + BOPEN[s0] - BOPEN[s] and s != s0:
+                        k += 1
+                    if leg and s != s0:
+                        k += 3
+                    if opt is None or k < opt[0]:
+                        opt = (k, way)
+                cur[(s, f, pos)] = (opt[0], opt[1] + [(s + 1, f)])
+        best = cur
+    return min(best.values(), key=lambda x: x[0])[1] if best else []
+
+
+def stimme(bars):
+    """Alle Töne eines Stücks für bass_griffe()."""
+    out, dt = [], 0
+    for tok in " ".join(bars).split():
+        p, rest = tok.split(":")
+        d = int("".join(c for c in rest if c.isdigit()))
+        if p != "r":
+            out.append((p, dt, "h" in rest))
+            dt = 0
+        dt += d
+    return out
 
 
 def guitar_pos(ms):
@@ -95,6 +141,8 @@ def note_xml(p, d, tie_in, tie_out, mark, slur_start, tab=None):
     """p = Ton oder r; mark: x = Dead Note, a = Akzent, s = staccato, h = gebunden (Hammer-on/Legato) vom Vorton."""
     if CUR["inst"] == "bass" and CUR["lage"] is not None and p != "r":
         tab = bass_pos(p, CUR["lage"])
+    elif tab is None and CUR["griffe"] and p != "r":
+        tab = CUR["griffe"][0]
     typ, dot = TYPES[d]
     x = "<note>"
     if p == "r":
@@ -156,6 +204,8 @@ def bar_xml(bar, tie_in=False):
             t_in = p != "r" and (j > 0 or tie_in)
             out.append(note_xml(p, v, t_in, t_out, mark if j == 0 else mark.replace("h", "").replace("a", ""),
                                 slur_start and last))
+        if CUR["griffe"] and p != "r":
+            CUR["griffe"].pop(0)
         tie_in = "~" in mark and p != "r"
         tot += d
     return "".join(out), tot, tie_in
@@ -199,6 +249,7 @@ def score(p):
            '<part id="P1">']
     chords = p.get("chords", [])
     tie = False
+    CUR["griffe"] = bass_griffe(stimme(p["bars"])) if inst == "bass" and p.get("lage") is None and (p["cat"] in ("Lieder", "Klassik") or p.get("griffe")) else None
     for i, bar in enumerate(p["bars"]):
         m = '<measure number="%d">' % (i + 1)
         if i == 0:
@@ -302,7 +353,7 @@ PIECES = [
                "A1:4 C#2:4 E2:4 F#2:4", "A2:4 G2:4 E2:4 F1:4", "E1:4 G#1:4 B1:4 C#2:4", "E2:4 D2:4 B1:4 A#1:4",
                "B1:4 D#2:4 F#2:4 A#1:4", "A1:4 C#2:4 E2:4 F1:4", "E1:4 G#1:4 B1:4 C#2:4", "B1:4 D#2:4 F#2:4 F1:4"],
          chords=[c + "7" for c in BL]),
-    dict(id="rock-achtel", title="Rock-Achtel", composer="Übung", cat="Rock", level=1,
+    dict(id="rock-achtel", griffe=True, title="Rock-Achtel", composer="Übung", cat="Rock", level=1,
          source="eigene Übung", license=OWN, sig="4/4", key=1, bpm=110,
          bars=rep(["E1:2 " * 8, "C2:2 " * 8, "D2:2 " * 8, "E1:2 E1:2 E1:2 E1:2 D2:2 D2:2 B1:2 B1:2"], 2),
          chords=rep(["Em", "C", "D", "Em,D@8"], 2)),
@@ -327,7 +378,7 @@ PIECES = [
                "E1:4 F#1:4 G1:4 A1:4", "B1:4 C2:4 D2:4 E2:4", "E2:4 D2:4 C2:4 B1:4", "A1:4 G1:4 F#1:4 E1:4"],
          chords=["C", "", "", "", "G", "", "", "", "Em", "", "", ""],
          lage=[2] * 8 + [0] * 4, keys={4: 1}, secs={0: "C-Dur", 4: "G-Dur", 8: "e-Moll"}),
-    dict(id="arpeggien", title="Arpeggien: C, F, G7, Am", composer="Übung", cat="Übungen", level=2,
+    dict(id="arpeggien", lage=[2, 2, 0, 0, 2, 2, 5, 5], title="Arpeggien: C, F, G7, Am", composer="Übung", cat="Übungen", level=2,
          source="eigene Übung: Dreiklänge auf und ab", license=OWN, sig="4/4", key=0, bpm=80,
          bars=["C2:4 E2:4 G2:4 C3:4", "C3:4 G2:4 E2:4 C2:4", "F1:4 A1:4 C2:4 F2:4", "F2:4 C2:4 A1:4 F1:4",
                "G1:4 B1:4 D2:4 F2:4", "F2:4 D2:4 B1:4 G1:4", "A1:4 C2:4 E2:4 A2:4", "A2:4 E2:4 C2:4 A1:4"],
@@ -422,7 +473,7 @@ PIECES = [
          bars=["G1:4 A1:4 Bb1:4 B1:4", "C2:4 E2:4 G2:4 Gb2:4", "F2:4 E2:4 C2:4 A1:4", "F1:4 A1:4 C2:4 F#1:4",
                "G1:4 D2:4 Bb1:4 Db2:4", "C2:4 Bb1:4 G1:4 E1:4", "F1:4 A1:4 C2:4 E2:4", "F2:16"],
          chords=["Gm7", "C7", "Fmaj7", "Fmaj7", "Gm7", "C7", "Fmaj7", "Fmaj7"]),
-    dict(id="jazz-blues-f-walking", title="Jazz-Blues in F – Walking Bass", composer="Übung", cat="Jazz & Latin", level=3,
+    dict(id="jazz-blues-f-walking", griffe=True, title="Jazz-Blues in F – Walking Bass", composer="Übung", cat="Jazz & Latin", level=3,
          source="eigene Übung: 12 Takte, Viertel, chromatische Annäherung", license=OWN, sig="4/4", key=-1, bpm=110,
          bars=["F1:4 A1:4 C2:4 B1:4", "Bb1:4 D2:4 F2:4 E2:4", "F2:4 Eb2:4 C2:4 A1:4", "F1:4 G1:4 Ab1:4 A1:4",
                "Bb1:4 C2:4 D2:4 F2:4", "Ab2:4 F2:4 D2:4 E2:4", "F2:4 C2:4 A1:4 C2:4", "D2:4 F#2:4 A2:4 Ab2:4",
@@ -433,11 +484,11 @@ PIECES = [
          source="eigene Übung: 3/4, Grundton auf 1, Quinte auf 3", license=OWN, sig="3/4", key=0, bpm=100,
          bars=["C2:4 r:4 G1:4", "G1:4 r:4 D2:4", "G1:4 r:4 D2:4", "C2:4 r:4 G1:4", "F1:4 r:4 C2:4", "C2:4 r:4 G1:4", "G1:4 r:4 D2:4", "C2:12"],
          chords=["C", "G7", "G7", "C", "F", "C", "G7", "C"]),
-    dict(id="ballade-6-8", title="6/8-Ballade", composer="Übung", cat="Ungerade Takte", level=1,
+    dict(id="ballade-6-8", griffe=True, title="6/8-Ballade", composer="Übung", cat="Ungerade Takte", level=1,
          source="eigene Übung: zwei Schläge je Takt (je drei Achtel)", license=OWN, sig="6/8", key=0, bpm=80,
          bars=["C2:6 G1:6", "A1:6 E2:6", "F1:6 C2:6", "G1:6 D2:6"] * 2 + ["C2:12"],
          chords=["C", "Am", "F", "G"] * 2 + ["C"]),
-    dict(id="groove-5-4", title="5/4-Groove in d-Moll", composer="Übung", cat="Ungerade Takte", level=2,
+    dict(id="groove-5-4", griffe=True, title="5/4-Groove in d-Moll", composer="Übung", cat="Ungerade Takte", level=2,
          source="eigene Übung: 3 + 2 Schläge, laut „1 2 3 1 2“ zählen", license=OWN, sig="5/4", key=-1, bpm=100,
          bars=["D2:4 D2:2 A1:2 C2:4 D2:4 r:4", "Bb1:4 Bb1:2 F1:2 A1:4 Bb1:4 r:4"] * 4,
          chords=["Dm", "Bb"] * 4),
@@ -598,7 +649,7 @@ def main():
             f.write(score(p))
         idx.append({k: p[k] for k in ("id", "title", "composer", "cat", "level", "source", "license")} | {"file": fn, "inst": p.get("inst", "bass")})
     with open("lib/index.json", "w", encoding="utf-8") as f:
-        json.dump({"version": 3, "pieces": idx}, f, ensure_ascii=False, indent=1)
+        json.dump({"version": 4, "pieces": idx}, f, ensure_ascii=False, indent=1)
     print(len(idx), "Stücke geschrieben")
 
 
