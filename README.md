@@ -23,7 +23,7 @@ Web-App zum Eintippen, Abspielen und Üben von Noten und Tabs: Bass, Gitarre, Kl
 `index.html` (die ganze App), `manifest.json`, `sw.js` (Offline-Speicher, Cache-Version bei jeder Änderung hochzählen), `icon-192.png`, `icon-512.png`, `.nojekyll`.
 
 ## Bibliothek
-☰ → Reiter „Bibliothek“: 64 mitgelieferte Stücke als MusicXML in `lib/`, Liste in `lib/index.json` (mit Instrument je Stück), nach Stil und von leicht nach schwer sortiert, dazu Links zu Seiten mit freien MusicXML-Noten. Kategorien: Lieder, Klassik (u. a. Cello-Auszüge), Funk, Rock, Jazz & Latin, ungerade Takte, Übungen (Bass), Gesang & Klavier, Gitarre. Erzeugt mit `python3 tools/bibliothek.py`.
+☰ → Reiter „Bibliothek“: 77 mitgelieferte Stücke als MusicXML in `lib/`, Liste in `lib/index.json` (mit Instrument je Stück), nach Stil und von leicht nach schwer sortiert, dazu Links zu Seiten mit freien MusicXML-Noten. Kategorien: Tonleitern (Dur und Moll), Lieder, Klassik (u. a. Cello-Auszüge), Funk, Rock, Jazz & Latin, ungerade Takte, Übungen (Bass), Gesang & Klavier, Gitarre. Erzeugt mit `python3 tools/bibliothek.py`.
 Erzeugt werden die Dateien mit `python3 tools/bibliothek.py` (Stücke dort eintragen, dann Cache-Version in `sw.js` hochzählen).
 
 ## Inhalte und Rechte

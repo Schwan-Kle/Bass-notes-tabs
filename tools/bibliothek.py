@@ -10,6 +10,7 @@ Schreibweise je Takt: "Ton:Länge" mit Länge in Sechzehnteln, getrennt durch Le
 Ton = klingende Tonhöhe (Bass: E1 = leere E-Saite; Gitarre: E2; Gesang/Klavier: C4 = eingestrichenes c),
 z. B. C2, F#1, Bb1; r = Pause; mehrere Töne gleichzeitig mit + (z. B. E2+B2+E3:2).
 Instrument je Stück: inst = bass (Standard), guitar, voice oder piano.
+lage (nur Bass, Zahl oder Liste je Takt) = feste Lage, keys/secs = {Takt: Vorzeichen/Abschnittsname} ab 0.
 Akkordsymbole je Takt: "Sym" oder "Sym@Position" (Position in Sechzehnteln), mehrere mit Komma.
 Aufruf:  python3 tools/bibliothek.py   (im Repo-Hauptordner)
 """
@@ -33,10 +34,13 @@ def split_len(d):
 
 
 OCT = {"bass": 1, "guitar": 1, "voice": 0, "piano": 0}  # Bass und Gitarre werden eine Oktave höher notiert, als sie klingen
-CUR = {"inst": "bass"}
+CUR = {"inst": "bass", "lage": None}
 
 
 GOPEN = [64, 59, 55, 50, 45, 40]  # Gitarre: Saite 1 = hohe e … 6 = tiefe E
+
+
+BOPEN = [43, 38, 33, 28]  # Bass: Saite 1 = G … 4 = E
 
 
 def midi_of(p):
@@ -46,6 +50,16 @@ def midi_of(p):
         alter += 1 if rest[0] == "#" else -1
         rest = rest[1:]
     return (int(rest) + 1) * 12 + STEP[step] + alter
+
+
+def bass_pos(p, lage):
+    """Saite/Bund in fester Lage: Bünde lage … lage+3 (ein Finger je Bund), sonst einen Bund tiefer oder höher."""
+    m = midi_of(p)
+    for lo, hi in ((lage, lage + 3), (lage - 1, lage + 4)):
+        c = [(s + 1, m - BOPEN[s]) for s in range(4) if max(0, lo) <= m - BOPEN[s] <= hi]
+        if c:
+            return c[0]
+    raise SystemExit("Ton %s nicht in Lage %d" % (p, lage))
 
 
 def guitar_pos(ms):
@@ -79,6 +93,8 @@ def note_xml(p, d, tie_in, tie_out, mark, slur_start, tab=None):
         return "".join(note_xml(q, d, tie_in, tie_out, mark if k == 0 else mark.replace("h", ""), slur_start and k == 0, tabs[k] or False)
                        .replace("<note>", "<note><chord/>" if k else "<note>", 1) for k, q in enumerate(ps))
     """p = Ton oder r; mark: x = Dead Note, a = Akzent, s = staccato, h = gebunden (Hammer-on/Legato) vom Vorton."""
+    if CUR["inst"] == "bass" and CUR["lage"] is not None and p != "r":
+        tab = bass_pos(p, CUR["lage"])
     typ, dot = TYPES[d]
     x = "<note>"
     if p == "r":
@@ -191,6 +207,13 @@ def score(p):
                   "%s</attributes>") % (p["key"], beats, btype, INSTX[inst][2])
             m += '<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit>' \
                  '<per-minute>%d</per-minute></metronome></direction-type><sound tempo="%d"/></direction>' % (p["bpm"], p["bpm"])
+        ks = p.get("keys", {})
+        if i and i in ks:
+            m += "<attributes><key><fifths>%d</fifths></key></attributes>" % ks[i]
+        if i in p.get("secs", {}):
+            m += '<direction placement="above"><direction-type><rehearsal>%s</rehearsal></direction-type></direction>' % escape(p["secs"][i])
+        lage = p.get("lage")
+        CUR["lage"] = lage[i] if isinstance(lage, list) else lage
         if i < len(chords) and chords[i]:
             for c in chords[i].split(","):
                 sym, _, pos = c.strip().partition("@")
@@ -297,12 +320,13 @@ PIECES = [
          bars=["C2:4 G1:4 C2:4 G1:4", "C2:4 G1:4 C2:4 G1:4", "F1:4 C2:4 F1:4 C2:4", "C2:4 G1:4 C2:4 G1:4",
                "G1:4 D2:4 G1:4 D2:4", "G1:4 D2:4 G1:4 D2:4", "C2:4 G1:4 C2:4 G1:4", "C2:16"],
          chords=["C", "C", "F", "C", "G", "G", "C", "C"]),
-    dict(id="tonleitern", title="Tonleitern: C-Dur, G-Dur, e-Moll", composer="Übung", cat="Übungen", level=1,
+    dict(id="tonleitern", title="Tonleitern: C-Dur, G-Dur, e-Moll", composer="Übung", cat="Tonleitern", level=1,
          source="eigene Übung: je eine Oktave auf und ab", license=OWN, sig="4/4", key=0, bpm=80,
          bars=["C2:4 D2:4 E2:4 F2:4", "G2:4 A2:4 B2:4 C3:4", "C3:4 B2:4 A2:4 G2:4", "F2:4 E2:4 D2:4 C2:4",
                "G1:4 A1:4 B1:4 C2:4", "D2:4 E2:4 F#2:4 G2:4", "G2:4 F#2:4 E2:4 D2:4", "C2:4 B1:4 A1:4 G1:4",
                "E1:4 F#1:4 G1:4 A1:4", "B1:4 C2:4 D2:4 E2:4", "E2:4 D2:4 C2:4 B1:4", "A1:4 G1:4 F#1:4 E1:4"],
-         chords=["C", "", "", "", "G", "", "", "", "Em", "", "", ""]),
+         chords=["C", "", "", "", "G", "", "", "", "Em", "", "", ""],
+         lage=[2] * 8 + [0] * 4, keys={4: 1}, secs={0: "C-Dur", 4: "G-Dur", 8: "e-Moll"}),
     dict(id="arpeggien", title="Arpeggien: C, F, G7, Am", composer="Übung", cat="Übungen", level=2,
          source="eigene Übung: Dreiklänge auf und ab", license=OWN, sig="4/4", key=0, bpm=80,
          bars=["C2:4 E2:4 G2:4 C3:4", "C3:4 G2:4 E2:4 C2:4", "F1:4 A1:4 C2:4 F2:4", "F2:4 C2:4 A1:4 F1:4",
@@ -426,7 +450,7 @@ PIECES = [
 
 CELLO = ("Werk gemeinfrei; Tonhöhen und Rhythmus aus dem music21-Korpus übernommen, "
          "für diese App neu gesetzt: CC0 (frei nutzbar)")
-KATS = ["Lieder", "Klassik", "Funk", "Rock", "Jazz & Latin", "Ungerade Takte", "Übungen", "Gesang & Klavier", "Gitarre"]
+KATS = ["Tonleitern", "Lieder", "Klassik", "Funk", "Rock", "Jazz & Latin", "Ungerade Takte", "Übungen", "Gesang & Klavier", "Gitarre"]
 
 
 def shift_oct(bars, n):
@@ -497,9 +521,67 @@ EXTRA = [
 ]
 
 
+TL = "Tonleitern"
+
+
+def auf_ab(tn, n=4):
+    """Tonleiter über eine Oktave auf und ab; n = Notenlänge in Sechzehnteln, letzter Ton füllt den Takt."""
+    ab = tn.split()
+    seq = ab + ab[-2::-1]                       # 15 Töne, Schlusston doppelt so lang
+    tok = ["%s:%d" % (x, n) for x in seq[:-1]] + ["%s:%d" % (seq[-1], 2 * n)]
+    je = 16 // n
+    return [" ".join(tok[i:i + je]) for i in range(0, len(tok), je)]
+
+
+def tl(id, title, level, source, bars, **k):
+    return dict(dict(id=id, title=title, composer="Übung", cat=TL, level=level, source="eigene Übung: " + source, license=OWN,
+                     sig="4/4", key=0, bpm=70, bars=bars), **k)
+
+
+TONLEITERN = [
+    tl("tl-dur-c", "Dur 1 – C-Dur, eine Oktave", 1, "Grundton mit dem Mittelfinger (A-Saite, Bund 3), ein Finger je Bund",
+       auf_ab("C2 D2 E2 F2 G2 A2 B2 C3"), lage=2, chords=["C"]),
+    tl("tl-dur-g", "Dur 2 – G-Dur, gleiches Griffbild", 1, "dasselbe Griffbild eine Saite tiefer (E-Saite, Bund 3)",
+       auf_ab("G1 A1 B1 C2 D2 E2 F#2 G2"), lage=2, key=1, chords=["G"]),
+    tl("tl-moll-a", "Moll 1 – a-Moll, eine Oktave", 1, "Grundton mit dem Zeigefinger (E-Saite, Bund 5), natürliches Moll",
+       auf_ab("A1 B1 C2 D2 E2 F2 G2 A2"), lage=5, chords=["Am"]),
+    tl("tl-moll-e", "Moll 2 – e-Moll, gleiches Griffbild", 1, "dasselbe Griffbild eine Saite höher (A-Saite, Bund 7)",
+       auf_ab("E2 F#2 G2 A2 B2 C3 D3 E3"), lage=7, key=1, chords=["Em"]),
+    tl("tl-dur-moll", "Dur oder Moll? – C-Dur und c-Moll", 2, "gleicher Grundton; Terz, Sexte und Septime liegen in Moll einen Bund tiefer",
+       auf_ab("C2 D2 E2 F2 G2 A2 B2 C3") + auf_ab("C2 D2 Eb2 F2 G2 Ab2 Bb2 C3"), lage=[2] * 4 + [3] * 4,
+       keys={4: -3}, secs={0: "C-Dur", 4: "c-Moll"}, chords=["C", "", "", "", "Cm"]),
+    tl("tl-dur-vier", "Dur 3 – F, C, G, D in Achteln", 2, "vier Tonarten, ein Griffbild; F-Dur nutzt leere Saiten",
+       auf_ab("F1 G1 A1 Bb1 C2 D2 E2 F2", 2) + auf_ab("C2 D2 E2 F2 G2 A2 B2 C3", 2)
+       + auf_ab("G1 A1 B1 C2 D2 E2 F#2 G2", 2) + auf_ab("D2 E2 F#2 G2 A2 B2 C#3 D3", 2),
+       lage=[0, 0, 2, 2, 2, 2, 4, 4], key=-1, keys={2: 0, 4: 1, 6: 2},
+       secs={0: "F-Dur", 2: "C-Dur", 4: "G-Dur", 6: "D-Dur"}, chords=["F", "", "C", "", "G", "", "D"]),
+    tl("tl-moll-vier", "Moll 3 – g, d, a, e in Achteln", 2, "vier Tonarten, ein Griffbild, natürliches Moll",
+       auf_ab("G1 A1 Bb1 C2 D2 Eb2 F2 G2", 2) + auf_ab("D2 E2 F2 G2 A2 Bb2 C3 D3", 2)
+       + auf_ab("A1 B1 C2 D2 E2 F2 G2 A2", 2) + auf_ab("E2 F#2 G2 A2 B2 C3 D3 E3", 2),
+       lage=[3, 3, 5, 5, 5, 5, 7, 7], key=-2, keys={2: -1, 4: 0, 6: 1},
+       secs={0: "g-Moll", 2: "d-Moll", 4: "a-Moll", 6: "e-Moll"}, chords=["Gm", "", "Dm", "", "Am", "", "Em"]),
+    tl("tl-dur-terzen", "Dur 4 – C-Dur in Terzen", 2, "immer einen Ton überspringen: 1–3, 2–4, 3–5 …",
+       ["C2:2 E2:2 D2:2 F2:2 E2:2 G2:2 F2:2 A2:2", "G2:2 B2:2 A2:2 C3:2 C3:8",
+        "C3:2 A2:2 B2:2 G2:2 A2:2 F2:2 G2:2 E2:2", "F2:2 D2:2 E2:2 C2:2 C2:8"], lage=2, chords=["C"]),
+    tl("tl-moll-terzen", "Moll 4 – a-Moll in Terzen", 2, "immer einen Ton überspringen: 1–3, 2–4, 3–5 …",
+       ["A1:2 C2:2 B1:2 D2:2 C2:2 E2:2 D2:2 F2:2", "E2:2 G2:2 F2:2 A2:2 A2:8",
+        "A2:2 F2:2 G2:2 E2:2 F2:2 D2:2 E2:2 C2:2", "D2:2 B1:2 C2:2 A1:2 A1:8"], lage=5, chords=["Am"]),
+    tl("tl-dur-linie", "Dur in der Basslinie – C, F, G", 2, "Töne der C-Dur-Tonleiter als Begleitung",
+       ["C2:4 D2:2 E2:2 G2:4 E2:4", "F2:4 G2:2 A2:2 C3:4 A2:4", "G2:4 A2:2 G2:2 F2:4 D2:4", "C2:4 E2:2 G2:2 C2:8"] * 2,
+       lage=2, chords=["C", "F", "G", "C"] * 2, bpm=80),
+    tl("tl-moll-linie", "Moll in der Basslinie – Am, Dm, Em", 2, "Töne der a-Moll-Tonleiter als Begleitung",
+       ["A1:4 B1:2 C2:2 E2:4 C2:4", "D2:4 E2:2 F2:2 A2:4 F2:4", "E2:4 F2:2 E2:2 D2:4 B1:4", "A1:4 C2:2 E2:2 A1:8"] * 2,
+       lage=5, chords=["Am", "Dm", "Em", "Am"] * 2, bpm=80),
+    tl("tl-moll-harmonisch", "Moll 5 – a-Moll harmonisch", 3, "7. Stufe erhöht (Gis); großer Schritt F–Gis",
+       auf_ab("A1 B1 C2 D2 E2 F2 G#2 A2"), lage=5, chords=["Am"]),
+    tl("tl-moll-melodisch", "Moll 6 – a-Moll melodisch", 3, "aufwärts mit Fis und Gis, abwärts natürliches Moll",
+       ["A1:4 B1:4 C2:4 D2:4", "E2:4 F#2:4 G#2:4 A2:4", "G2:4 F2:4 E2:4 D2:4", "C2:4 B1:4 A1:8"], lage=5, chords=["Am"]),
+]
+
+
 def alle_stuecke():
     """Eigene Stücke plus Cello-Auszüge (tools/cello_auszuege.json, erzeugt mit tools/cello_auszuege.py)."""
-    ps = list(PIECES) + EXTRA
+    ps = TONLEITERN + list(PIECES) + EXTRA
     fn = os.path.join(os.path.dirname(__file__), "cello_auszuege.json")
     if os.path.exists(fn):
         for c in json.load(open(fn, encoding="utf-8")):

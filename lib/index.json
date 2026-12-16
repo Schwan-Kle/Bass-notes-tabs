@@ -2,6 +2,160 @@
  "version": 3,
  "pieces": [
   {
+   "id": "tl-dur-c",
+   "title": "Dur 1 – C-Dur, eine Oktave",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 1,
+   "source": "eigene Übung: Grundton mit dem Mittelfinger (A-Saite, Bund 3), ein Finger je Bund",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tl-dur-c.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tl-dur-g",
+   "title": "Dur 2 – G-Dur, gleiches Griffbild",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 1,
+   "source": "eigene Übung: dasselbe Griffbild eine Saite tiefer (E-Saite, Bund 3)",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tl-dur-g.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tl-moll-a",
+   "title": "Moll 1 – a-Moll, eine Oktave",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 1,
+   "source": "eigene Übung: Grundton mit dem Zeigefinger (E-Saite, Bund 5), natürliches Moll",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tl-moll-a.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tl-moll-e",
+   "title": "Moll 2 – e-Moll, gleiches Griffbild",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 1,
+   "source": "eigene Übung: dasselbe Griffbild eine Saite höher (A-Saite, Bund 7)",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tl-moll-e.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tonleitern",
+   "title": "Tonleitern: C-Dur, G-Dur, e-Moll",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 1,
+   "source": "eigene Übung: je eine Oktave auf und ab",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tonleitern.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tl-dur-moll",
+   "title": "Dur oder Moll? – C-Dur und c-Moll",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 2,
+   "source": "eigene Übung: gleicher Grundton; Terz, Sexte und Septime liegen in Moll einen Bund tiefer",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tl-dur-moll.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tl-dur-vier",
+   "title": "Dur 3 – F, C, G, D in Achteln",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 2,
+   "source": "eigene Übung: vier Tonarten, ein Griffbild; F-Dur nutzt leere Saiten",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tl-dur-vier.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tl-moll-vier",
+   "title": "Moll 3 – g, d, a, e in Achteln",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 2,
+   "source": "eigene Übung: vier Tonarten, ein Griffbild, natürliches Moll",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tl-moll-vier.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tl-dur-terzen",
+   "title": "Dur 4 – C-Dur in Terzen",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 2,
+   "source": "eigene Übung: immer einen Ton überspringen: 1–3, 2–4, 3–5 …",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tl-dur-terzen.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tl-moll-terzen",
+   "title": "Moll 4 – a-Moll in Terzen",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 2,
+   "source": "eigene Übung: immer einen Ton überspringen: 1–3, 2–4, 3–5 …",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tl-moll-terzen.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tl-dur-linie",
+   "title": "Dur in der Basslinie – C, F, G",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 2,
+   "source": "eigene Übung: Töne der C-Dur-Tonleiter als Begleitung",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tl-dur-linie.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tl-moll-linie",
+   "title": "Moll in der Basslinie – Am, Dm, Em",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 2,
+   "source": "eigene Übung: Töne der a-Moll-Tonleiter als Begleitung",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tl-moll-linie.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tl-moll-harmonisch",
+   "title": "Moll 5 – a-Moll harmonisch",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 3,
+   "source": "eigene Übung: 7. Stufe erhöht (Gis); großer Schritt F–Gis",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tl-moll-harmonisch.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "tl-moll-melodisch",
+   "title": "Moll 6 – a-Moll melodisch",
+   "composer": "Übung",
+   "cat": "Tonleitern",
+   "level": 3,
+   "source": "eigene Übung: aufwärts mit Fis und Gis, abwärts natürliches Moll",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "tl-moll-melodisch.musicxml",
+   "inst": "bass"
+  },
+  {
    "id": "alle-meine-entchen",
    "title": "Alle meine Entchen",
    "composer": "Volkslied",
@@ -505,17 +659,6 @@
    "source": "eigene Übung",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
    "file": "country.musicxml",
-   "inst": "bass"
-  },
-  {
-   "id": "tonleitern",
-   "title": "Tonleitern: C-Dur, G-Dur, e-Moll",
-   "composer": "Übung",
-   "cat": "Übungen",
-   "level": 1,
-   "source": "eigene Übung: je eine Oktave auf und ab",
-   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
-   "file": "tonleitern.musicxml",
    "inst": "bass"
   },
   {
