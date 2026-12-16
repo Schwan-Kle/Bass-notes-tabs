@@ -111,7 +111,6 @@ summary{cursor:pointer;color:var(--main);font-weight:700}
 #pad .keys button{min-height:34px}
 #pad .keys.small button{min-height:32px}
 #pad{padding:4px 8px 8px;gap:4px}
-#padToggle{color:var(--muted)}
 .alts{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .alts .lbl{font-size:12px;color:var(--muted);min-width:86px}
 .alts button{min-height:32px;font-size:13px;flex:1 1 52px;max-width:96px;font-variant-numeric:tabular-nums}
@@ -477,7 +476,6 @@ button{border-width:1.5px}
 #pad button.ic small{font-size:10px;font-weight:700;letter-spacing:-.01em}
 #pad button.sub.ic::after{position:absolute;right:3px;top:2px}
 #pad button.sub{position:relative}
-#padToggle{--ac:var(--a-nav)!important}
 #play,#bpmDown,#bpmUp{--ac:var(--a-play)}
 #play{background:var(--a-play);border-color:var(--a-play);color:#fff}
 #bpmDown,#bpmUp{color:var(--a-play);border-color:color-mix(in srgb,var(--a-play) 45%,#fff);font-weight:800;font-size:20px}
@@ -959,12 +957,63 @@ details.dfoot{margin-top:10px;border-top:1px solid var(--fuge);padding-top:4px}d
 .trcrow>button.danger{color:var(--a-del)}.trcrow svg.lic{width:18px;height:18px}
 .trcstart .trcrow>button{min-height:52px;font-size:16px}
 body.trcopen{overflow:hidden}
+
+/* === v135: Abspielen/Bearbeiten getrennt, Stücke mit Sofortsuche und Lernregalen === */
+#lnBtn,#pbEdit,#edDone,#menuBtn{flex-direction:column;gap:1px;padding:0 4px!important}
+#lnBtn small,#pbEdit small,#edDone small,.lnm small{font-size:11px;font-weight:600;line-height:1.1}
+#lnBtn{min-width:62px;color:var(--a-train)}#pbEdit{min-width:70px;color:var(--a-edit);border-left:0!important;padding:0 4px!important}
+#edDone{min-width:58px;background:var(--a-edit)!important;color:#fff}
+body:not(.playmode) #lnBtn,body:not(.playmode) #pbEdit,body:not(.playmode) #menuBtn,body.playmode #edDone,body.playmode header .tempo,body.playmode #loopQ,body.playmode #homeBtn,body.playmode #play{display:none!important}
+body:not(.playmode) header{border-bottom:3px solid var(--a-edit)}
+body.playmode .padd,body.playmode #setDlg [data-sp="song"],body.playmode #setDlg .row[data-panel="song"],body.playmode #bpm{display:none!important}
+body.playmode #setDlg .settabs{grid-template-columns:1fr 1fr}
+body.playmode [data-lyb]{pointer-events:none}
+#pbLoop{width:52px;color:var(--a-play);display:flex;align-items:center;justify-content:center}
+#pbSpd{white-space:nowrap}
+#songTitle .tname small{display:block;font-size:12px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis}body:not(.playmode) #songTitle .tname small{display:none}
+@media (max-width:430px){body:not(.playmode) #homeBtn{display:none!important}#pbHome{width:48px}}
+body.playmode #toast{top:auto;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateY(8px)}body.playmode #toast.show{transform:none}@media (min-width:700px){#toast{max-width:560px;margin:0 auto}}
+#pad .modes{grid-template-columns:repeat(4,1fr)!important}
+#toast button{display:block;margin-top:8px;min-height:44px;padding:0 16px;background:#fff;color:#1A1A1A;border:0;font-weight:700}
+.dpanel{width:100vw;max-width:none}
+@media (min-width:700px){.dpanel{width:min(720px,94vw)}}
+.dpanel .dhead button{min-width:44px;min-height:44px}
+.dfind{position:relative}.dfind input{width:100%;min-height:50px!important;font-size:17px!important;padding:0 50px 0 12px!important;border:2px solid var(--main)!important;background:var(--surface)!important}
+.dfind input::-webkit-search-cancel-button{display:none}
+.dfind button{position:absolute;right:3px;top:3px;width:44px;height:44px;border:0;background:transparent}
+.dtabs{margin:0!important}.dtabs button{min-height:46px}
+.dbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -12px -12px;padding:0 12px calc(16px + env(safe-area-inset-bottom))}
+#dMine{display:flex;flex-direction:column;gap:8px}#dList{overflow:visible!important;flex:none!important}
+.lsec{margin:16px 0 4px;font-size:16px;color:var(--text)}.lsec span{font-weight:400;color:var(--muted)}#dBody>div>.lsec:first-child{margin-top:6px}
+.prow{display:flex;gap:1px;background:var(--fuge);border-bottom:1px solid var(--fuge)}#dList .prow{border:0}
+.prow>button{border:0!important;background:var(--surface);min-height:58px}
+.pmain{flex:1;min-width:0;text-align:left;padding:8px 10px!important;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px}
+.pmt{min-width:0;display:flex;flex-direction:column;gap:3px}
+.pmain b{font-size:16px;overflow-wrap:anywhere}.pmain small{font-size:13px;color:var(--muted);line-height:1.3}.pmain em{font-style:normal;font-weight:400;font-size:12px;color:var(--accent)}
+.pmain mark{background:color-mix(in srgb,var(--hi) 45%,var(--surface));color:inherit}
+.prow.cur .pmain{box-shadow:inset 3px 0 0 var(--main)}.sitem.cur{border-left-color:transparent!important}
+.lv{font-weight:600;color:var(--text)}
+.lnm{flex:none;width:72px;padding:0 2px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted)}
+.prow .smore{flex:none;width:44px}
+.ln-now{color:var(--a-train)!important}.ln-want{color:#8A5A00!important}.ln-done{color:#1E6B2A!important}
+.lnm.ln-want svg,#lnBtn.ln-want svg{fill:currentColor}
+.lnc{display:flex;align-items:center;gap:12px;text-align:left;min-height:58px;padding:8px 12px;border-left:3px solid currentColor!important}.lnc span{display:flex;flex-direction:column;gap:2px;color:var(--text)}.lnc small{color:var(--muted);font-size:13px}.lnc.on{background:var(--shade);color:inherit}
+:root[data-theme="dark"] :is(.ln-now,.ln-want,.ln-done){filter:brightness(1.9)}
+.porig,.lback,.pnew{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;border:0!important;border-bottom:1px solid var(--fuge)!important;background:transparent;color:var(--main);font-weight:600}
+.porig{padding-left:10px!important;font-size:13px}.pnew{background:var(--surface);min-height:50px}
+.ltiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;padding-top:4px}
+.ltile{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;padding:10px!important;margin:0;min-height:96px;border-style:solid;border-width:1px 1px 1px 4px;border-top-color:var(--fuge)!important;border-right-color:var(--fuge)!important;border-bottom-color:var(--fuge)!important}
+.ltile b{font-size:17px}.ltile small{font-size:13px;color:var(--muted)}
+.lprog{display:block;height:6px;background:var(--fuge);margin-top:auto}.lprog i{display:block;height:100%;background:#2E7D32}
+.ldone{margin-top:14px}.ldone summary{cursor:pointer;font-weight:700;font-size:16px;padding:10px 0}
+#dBody .dhint{margin:2px 0 6px;font-size:14px}.dhint svg.lic{display:inline-block;width:17px;height:17px;vertical-align:-3px;color:var(--a-train)}.sinfo{width:100%;background:var(--surface);margin:0!important;padding:6px 8px}
 </style>
 </head>
 <body>
 <header>
   <div class="hbar">
-    <button id="menuBtn" aria-label="Meine Stücke">☰</button>
+    <button id="menuBtn" aria-label="Stücke suchen und öffnen">☰</button>
+    <button id="edDone" title="Bearbeiten beenden – Änderungen sind gespeichert">Fertig</button>
     <button id="songTitle" class="stitle" title="Stück wechseln, umbenennen, sichern"></button>
     <div class="tempo">
       <button id="bpmDown" aria-label="Tempo minus 5">−</button>
@@ -974,6 +1023,8 @@ body.trcopen{overflow:hidden}
     <button id="loopQ" aria-label="Schleife an/aus" title="Schleife: Klammern an den Takten ziehen">🔁</button>
     <button id="homeBtn" aria-label="Zurück an den Anfang" title="Zurück an den Anfang">⏮</button>
     <button id="play" class="primary" aria-label="Start oder Stopp">▶</button>
+    <button id="lnBtn"></button>
+    <button id="pbEdit" title="Noten ändern"></button>
     <button id="moreBtn" aria-label="Werkzeuge und Einstellungen" aria-expanded="false">⋯</button>
   </div>
 </header>
@@ -1086,7 +1137,6 @@ body.trcopen{overflow:hidden}
     <button id="modeNote">♪ Namen</button>
     <button id="modeLine" title="Note direkt auf der Notenzeile antippen">🎼 Zeile</button>
     <button id="modeFb">🎸 Griffbr.</button>
-    <button id="padToggle" aria-label="Übe-Ansicht: nur abspielen, ohne Eingabe" title="Übe-Ansicht: nur abspielen und mitlesen">🎧 Üben</button>
   </div>
   <div class="alts" id="altNote"></div>
   <div class="keys k7 small" id="lenKeys"></div>
@@ -1146,7 +1196,7 @@ body.trcopen{overflow:hidden}
 </section>
 <section id="playBar" aria-label="Übe-Ansicht">
   <div class="pbrow">
-    <button id="pbEdit" class="pbedit" title="Zurück zum Bearbeiten">Bearbeiten</button>
+    <button id="pbLoop" aria-label="Schleife an/aus" title="Schleife: Klammern an den Takten ziehen"></button>
     <div class="pbspd"><button id="pbSlow" aria-label="langsamer">−</button><button id="pbSpd" title="Übe-Tempo zurück auf 100 %"></button><button id="pbFast" aria-label="schneller">+</button></div>
     <button id="pbHome" aria-label="Zurück an den Anfang" title="Zurück an den Anfang">⏮</button>
     <button id="pbPlay" class="primary" aria-label="Start oder Stopp">▶</button>
@@ -1160,25 +1210,32 @@ body.trcopen{overflow:hidden}
 <div id="drawer" class="drawer" aria-hidden="true">
   <div class="dpanel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
     <div class="dhead"><h2 id="dTitle">Stücke</h2><button id="drawerClose" aria-label="Menü schließen">✕</button></div>
-    <div id="dTabs" class="settabs dtabs" role="tablist"><button data-dt="mine" role="tab">Meine Stücke</button><button data-dt="lib" role="tab">Bibliothek</button><button data-dt="trash" role="tab">Papierkorb</button></div>
-    <div id="dMine">
+    <div class="dfind"><input type="search" id="dSearch" placeholder="Titel, Komponist, Stil …" aria-label="Stücke suchen" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="dClear" aria-label="Suche leeren" hidden>✕</button></div>
+    <div id="dTabs" class="settabs dtabs" role="tablist"><button data-dt="learn" role="tab">Lernen</button><button data-dt="lib" role="tab">Bibliothek</button><button data-dt="mine" role="tab">Meine Stücke</button></div>
+    <div class="dbody" id="dBody">
+    <div id="dRes" hidden></div>
+    <div id="dLearn"></div>
+    <div id="dMine" hidden>
     <div class="dacts">
       <button id="dNew" class="primary">+ Neues Stück</button>
       <button id="dOpen">Datei öffnen</button>
     </div>
-    <input type="search" id="dSearch" placeholder="Stück suchen" aria-label="Stück suchen">
     <div id="dDup"></div>
     <ul id="dList"></ul>
-    </div>
-    <div id="dLibT" hidden><p class="dhint">Antippen öffnet das Stück. Hast du es schon verändert, öffnet sich <b>deine Fassung</b> – sie liegt unter „Meine Stücke“. Das Original bleibt unverändert.</p><div id="libL"></div></div>
-    <div id="dTrash" hidden></div>
     <details class="dfoot"><summary>Import und Sichern</summary>
       <button id="dBackup">Alle Stücke sichern (Backup-Datei)</button>
       <button id="dPaste">Text einfügen</button>
       <p>Fotos als Vorlage (📷), Aufnahmen und frühere Stände (🕘) bleiben nur auf diesem Gerät und sind nicht im Backup enthalten. 🔒 = geschützt: Beim Bearbeiten entsteht automatisch eine Kopie.</p>
       <p>„Datei öffnen“ lädt eigene Stücke und Backups (.json) sowie Noten als MusicXML (.musicxml, .xml, .mxl), z. B. aus MuseScore oder einer Notenscanner-App. Aus MusicXML kommen auch Tempowechsel, Abschnittsnamen (Probenzeichen) und die erste Liedtextzeile mit. Alles wird automatisch auf diesem Gerät gespeichert.</p>
     </details>
+    <div id="dTrash"></div>
+    </div>
+    <div id="dLibT" hidden><div id="libL"></div></div>
+    </div>
   </div>
+</div>
+<div id="lnDlg" class="modal" role="dialog" aria-modal="true" aria-labelledby="lnT">
+  <div class="box"><h2 id="lnT"></h2><div id="lnL" class="plist"></div><button id="lnClose">Abbrechen</button></div>
 </div>
 <input type="file" id="fileIn" hidden>
 <div id="trc" class="trc" hidden role="dialog" aria-modal="true" aria-labelledby="trcTitle">
@@ -1484,7 +1541,7 @@ body.trcopen{overflow:hidden}
 <script>
 (function(){
 "use strict";
-var LICO={"books":'<path d="M5 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /><path d="M9 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /><path d="M5 8h4" /><path d="M9 16h4" /><path d="M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041z" /><path d="M14 9l4 -1" /><path d="M16 16l3.923 -.98" />',"external-link":'<path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" />',"pencil":'<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" />',"zoom-in":'<path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M7 10l6 0" /><path d="M10 7l0 6" /><path d="M21 21l-6 -6" />',"zoom-out":'<path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M7 10l6 0" /><path d="M21 21l-6 -6" />',"calendar-due":'<path d="M4 5m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M12 16m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />',"drum":'<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.66 3.58 3 8 3s8-1.34 8-3V9"/><path d="M8 11.7v6.8M16 11.7v6.8"/><path d="M15 2l-3 6M9 2l3 6"/>',"microphone-2":'<path d="M15 12.9a5 5 0 1 0 -3.902 -3.9" /><path d="M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.827 2.83l8.588 -7.515z" />',"target":'<path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" /><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />',"camera":'<path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2" /><path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />',"school":'<path d="M22 9l-10 -4l-10 4l10 4l10 -4v6" /><path d="M6 10.6v5.4a6 3 0 0 0 12 0v-5.4" />',"settings":'<path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />',"file-type-pdf":'<path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4" /><path d="M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6" /><path d="M17 18h2" /><path d="M20 15h-3v6" /><path d="M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z" />',"help":'<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M12 17l0 .01" /><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4" />',"palette":'<path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" /><path d="M8.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M16.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />',"device-floppy":'<path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" /><path d="M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M14 4l0 4l-6 0l0 -4" />',"history":'<path d="M12 8l0 4l2 2" /><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" />',"lock-open":'<path d="M5 11m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" /><path d="M12 16m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M8 11v-5a4 4 0 0 1 8 0" />',"folder-open":'<path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2" />',"file-plus":'<path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /><path d="M12 11l0 6" /><path d="M9 14l6 0" />',"clipboard-text":'<path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" /><path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z" /><path d="M9 12h6" /><path d="M9 16h6" />',"search":'<path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" />',"calendar":'<path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M11 15h1" /><path d="M12 15v3" />',"piano":'<path d="M3 5m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M9 19v-6" /><path d="M8 5v8h2v-8" /><path d="M15 19v-6" /><path d="M14 5v8h2v-8" />',"layout-grid-add":'<path d="M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M14 17h6m-3 -3v6" />',"lock":'<path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" />',"sparkles":'<path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" />',"minus":'<path d="M5 12l14 0" />',"plus":'<path d="M12 5l0 14" /><path d="M5 12l14 0" />',"menu-2":'<path d="M4 6l16 0" /><path d="M4 12l16 0" /><path d="M4 18l16 0" />',"dots":'<path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />',"repeat":'<path d="M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3" /><path d="M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3" />',"player-skip-back":'<path d="M20 5v14l-12 -7z" /><path d="M4 5l0 14" />',"player-play":'<path d="M7 4v16l13 -8z" />',"player-stop":'<path d="M5 5m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" />',"list-numbers":'<path d="M11 6h9" /><path d="M11 12h9" /><path d="M12 18h8" /><path d="M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4" /><path d="M6 10v-6l-2 2" />',"music":'<path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M9 17v-13h10v13" /><path d="M9 8h10" />',"notes":'<path d="M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" /><path d="M9 7l6 0" /><path d="M9 11l6 0" /><path d="M9 15l4 0" />',"guitar-pick":'<path d="M16 18.5c2 -2.5 4 -6.5 4 -10.5c0 -2.946 -2.084 -4.157 -4.204 -4.654c-.864 -.23 -2.13 -.346 -3.796 -.346c-1.667 0 -2.932 .115 -3.796 .346c-2.12 .497 -4.204 1.708 -4.204 4.654c0 3.312 2 8 4 10.5c.297 .37 .618 .731 .963 1.081l.354 .347a3.9 3.9 0 0 0 5.364 0a14.05 14.05 0 0 0 1.319 -1.428z" />',"headphones":'<path d="M4 13m0 2a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z" /><path d="M15 13m0 2a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z" /><path d="M4 15v-3a8 8 0 0 1 16 0v3" />',"arrows-exchange":'<path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" />',"x":'<path d="M18 6l-12 12" /><path d="M6 6l12 12" />',"arrow-up":'<path d="M12 5l0 14" /><path d="M18 11l-6 -6" /><path d="M6 11l6 -6" />',"arrow-down":'<path d="M12 5l0 14" /><path d="M18 13l-6 6" /><path d="M6 13l6 6" />',"arrow-bar-to-right":'<path d="M14 12l-10 0" /><path d="M14 12l-4 4" /><path d="M14 12l-4 -4" /><path d="M20 4l0 16" />',"player-track-next":'<path d="M3 5v14l8 -7z" /><path d="M14 5v14l8 -7z" />',"volume":'<path d="M15 8a5 5 0 0 1 0 8" /><path d="M17.7 5a9 9 0 0 1 0 14" /><path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5" />',"metronome":'<path d="M14.153 8.188l-.72 -3.236a2.493 2.493 0 0 0 -4.867 0l-3.025 13.614a2 2 0 0 0 1.952 2.434h7.014a2 2 0 0 0 1.952 -2.434l-.524 -2.357m-4.935 1.791l9 -13" /><path d="M20 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />',"hand-stop":'<path d="M8 13v-7.5a1.5 1.5 0 0 1 3 0v6.5" /><path d="M11 5.5v-2a1.5 1.5 0 1 1 3 0v8.5" /><path d="M14 5.5a1.5 1.5 0 0 1 3 0v6.5" /><path d="M17 7.5a1.5 1.5 0 0 1 3 0v8.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47" />',"microphone":'<path d="M9 2m0 3a3 3 0 0 1 3 -3h0a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3z" /><path d="M5 10a7 7 0 0 0 14 0" /><path d="M8 21l8 0" /><path d="M12 17l0 4" />',"square-plus":'<path d="M9 12h6" /><path d="M12 9v6" /><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z" />',"copy":'<path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z" /><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" />',"eraser":'<path d="M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3" /><path d="M18 13.3l-6.3 -6.3" />',"trash":'<path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />',"flag":'<path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9z" /><path d="M5 21v-7" />',"layout-grid":'<path d="M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M14 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" />',"arrow-left":'<path d="M5 12l14 0" /><path d="M5 12l6 6" /><path d="M5 12l6 -6" />',"arrow-right":'<path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" />',"arrow-big-down":'<path d="M15 4v8h3.586a1 1 0 0 1 .707 1.707l-6.586 6.586a1 1 0 0 1 -1.414 0l-6.586 -6.586a1 1 0 0 1 .707 -1.707h3.586v-8a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1z" />',"arrow-big-up":'<path d="M9 20v-8h-3.586a1 1 0 0 1 -.707 -1.707l6.586 -6.586a1 1 0 0 1 1.414 0l6.586 6.586a1 1 0 0 1 -.707 1.707h-3.586v8a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" />',"backspace":'<path d="M20 6a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-11l-5 -5a1.5 1.5 0 0 1 0 -2l5 -5z" /><path d="M12 10l4 4m0 -4l-4 4" />',"arrow-back-up":'<path d="M9 14l-4 -4l4 -4" /><path d="M5 10h11a4 4 0 1 1 0 8h-1" />',"arrow-forward-up":'<path d="M15 14l4 -4l-4 -4" /><path d="M19 10h-11a4 4 0 1 0 0 8h1" />'};
+var LICO={"bookmark":'<path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4z" />',"check":'<path d="M5 12l5 5l10 -10" />',"books":'<path d="M5 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /><path d="M9 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /><path d="M5 8h4" /><path d="M9 16h4" /><path d="M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041z" /><path d="M14 9l4 -1" /><path d="M16 16l3.923 -.98" />',"external-link":'<path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" />',"pencil":'<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" />',"zoom-in":'<path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M7 10l6 0" /><path d="M10 7l0 6" /><path d="M21 21l-6 -6" />',"zoom-out":'<path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M7 10l6 0" /><path d="M21 21l-6 -6" />',"calendar-due":'<path d="M4 5m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M12 16m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />',"drum":'<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.66 3.58 3 8 3s8-1.34 8-3V9"/><path d="M8 11.7v6.8M16 11.7v6.8"/><path d="M15 2l-3 6M9 2l3 6"/>',"microphone-2":'<path d="M15 12.9a5 5 0 1 0 -3.902 -3.9" /><path d="M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.827 2.83l8.588 -7.515z" />',"target":'<path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" /><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />',"camera":'<path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2" /><path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />',"school":'<path d="M22 9l-10 -4l-10 4l10 4l10 -4v6" /><path d="M6 10.6v5.4a6 3 0 0 0 12 0v-5.4" />',"settings":'<path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />',"file-type-pdf":'<path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4" /><path d="M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6" /><path d="M17 18h2" /><path d="M20 15h-3v6" /><path d="M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z" />',"help":'<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M12 17l0 .01" /><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4" />',"palette":'<path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" /><path d="M8.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M16.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />',"device-floppy":'<path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" /><path d="M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M14 4l0 4l-6 0l0 -4" />',"history":'<path d="M12 8l0 4l2 2" /><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" />',"lock-open":'<path d="M5 11m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" /><path d="M12 16m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M8 11v-5a4 4 0 0 1 8 0" />',"folder-open":'<path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2" />',"file-plus":'<path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /><path d="M12 11l0 6" /><path d="M9 14l6 0" />',"clipboard-text":'<path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" /><path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z" /><path d="M9 12h6" /><path d="M9 16h6" />',"search":'<path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" />',"calendar":'<path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M11 15h1" /><path d="M12 15v3" />',"piano":'<path d="M3 5m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M9 19v-6" /><path d="M8 5v8h2v-8" /><path d="M15 19v-6" /><path d="M14 5v8h2v-8" />',"layout-grid-add":'<path d="M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M14 17h6m-3 -3v6" />',"lock":'<path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" />',"sparkles":'<path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" />',"minus":'<path d="M5 12l14 0" />',"plus":'<path d="M12 5l0 14" /><path d="M5 12l14 0" />',"menu-2":'<path d="M4 6l16 0" /><path d="M4 12l16 0" /><path d="M4 18l16 0" />',"dots":'<path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />',"repeat":'<path d="M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3" /><path d="M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3" />',"player-skip-back":'<path d="M20 5v14l-12 -7z" /><path d="M4 5l0 14" />',"player-play":'<path d="M7 4v16l13 -8z" />',"player-stop":'<path d="M5 5m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" />',"list-numbers":'<path d="M11 6h9" /><path d="M11 12h9" /><path d="M12 18h8" /><path d="M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4" /><path d="M6 10v-6l-2 2" />',"music":'<path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M9 17v-13h10v13" /><path d="M9 8h10" />',"notes":'<path d="M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" /><path d="M9 7l6 0" /><path d="M9 11l6 0" /><path d="M9 15l4 0" />',"guitar-pick":'<path d="M16 18.5c2 -2.5 4 -6.5 4 -10.5c0 -2.946 -2.084 -4.157 -4.204 -4.654c-.864 -.23 -2.13 -.346 -3.796 -.346c-1.667 0 -2.932 .115 -3.796 .346c-2.12 .497 -4.204 1.708 -4.204 4.654c0 3.312 2 8 4 10.5c.297 .37 .618 .731 .963 1.081l.354 .347a3.9 3.9 0 0 0 5.364 0a14.05 14.05 0 0 0 1.319 -1.428z" />',"headphones":'<path d="M4 13m0 2a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z" /><path d="M15 13m0 2a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2z" /><path d="M4 15v-3a8 8 0 0 1 16 0v3" />',"arrows-exchange":'<path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" />',"x":'<path d="M18 6l-12 12" /><path d="M6 6l12 12" />',"arrow-up":'<path d="M12 5l0 14" /><path d="M18 11l-6 -6" /><path d="M6 11l6 -6" />',"arrow-down":'<path d="M12 5l0 14" /><path d="M18 13l-6 6" /><path d="M6 13l6 6" />',"arrow-bar-to-right":'<path d="M14 12l-10 0" /><path d="M14 12l-4 4" /><path d="M14 12l-4 -4" /><path d="M20 4l0 16" />',"player-track-next":'<path d="M3 5v14l8 -7z" /><path d="M14 5v14l8 -7z" />',"volume":'<path d="M15 8a5 5 0 0 1 0 8" /><path d="M17.7 5a9 9 0 0 1 0 14" /><path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5" />',"metronome":'<path d="M14.153 8.188l-.72 -3.236a2.493 2.493 0 0 0 -4.867 0l-3.025 13.614a2 2 0 0 0 1.952 2.434h7.014a2 2 0 0 0 1.952 -2.434l-.524 -2.357m-4.935 1.791l9 -13" /><path d="M20 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />',"hand-stop":'<path d="M8 13v-7.5a1.5 1.5 0 0 1 3 0v6.5" /><path d="M11 5.5v-2a1.5 1.5 0 1 1 3 0v8.5" /><path d="M14 5.5a1.5 1.5 0 0 1 3 0v6.5" /><path d="M17 7.5a1.5 1.5 0 0 1 3 0v8.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47" />',"microphone":'<path d="M9 2m0 3a3 3 0 0 1 3 -3h0a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3z" /><path d="M5 10a7 7 0 0 0 14 0" /><path d="M8 21l8 0" /><path d="M12 17l0 4" />',"square-plus":'<path d="M9 12h6" /><path d="M12 9v6" /><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z" />',"copy":'<path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z" /><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" />',"eraser":'<path d="M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3" /><path d="M18 13.3l-6.3 -6.3" />',"trash":'<path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />',"flag":'<path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9z" /><path d="M5 21v-7" />',"layout-grid":'<path d="M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /><path d="M14 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" />',"arrow-left":'<path d="M5 12l14 0" /><path d="M5 12l6 6" /><path d="M5 12l6 -6" />',"arrow-right":'<path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" />',"arrow-big-down":'<path d="M15 4v8h3.586a1 1 0 0 1 .707 1.707l-6.586 6.586a1 1 0 0 1 -1.414 0l-6.586 -6.586a1 1 0 0 1 .707 -1.707h3.586v-8a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1z" />',"arrow-big-up":'<path d="M9 20v-8h-3.586a1 1 0 0 1 -.707 -1.707l6.586 -6.586a1 1 0 0 1 1.414 0l6.586 6.586a1 1 0 0 1 -.707 1.707h-3.586v8a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" />',"backspace":'<path d="M20 6a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-11l-5 -5a1.5 1.5 0 0 1 0 -2l5 -5z" /><path d="M12 10l4 4m0 -4l-4 4" />',"arrow-back-up":'<path d="M9 14l-4 -4l4 -4" /><path d="M5 10h11a4 4 0 1 1 0 8h-1" />',"arrow-forward-up":'<path d="M15 14l4 -4l-4 -4" /><path d="M19 10h-11a4 4 0 1 0 0 8h1" />'};
 function sigOf(str){
   var p=String(str||"").split("/"),b=parseInt(p[0],10),t=parseInt(p[1],10);
   if(!(b>0&&b<=16&&(t===2||t===4||t===8||t===16)))return {steps:16,beat:4};
@@ -1574,7 +1631,7 @@ function saveNow(){
   try{localStorage.setItem(KEY,JSON.stringify(S));if(SFULL.on){SFULL.on=false;status("✓ Speichern klappt wieder.");}}
   catch(e){
     SFULL.on=true;status("⚠ Nicht gespeichert – der Speicher der App ist voll.");
-    if(Date.now()-SFULL.t>120000){SFULL.t=Date.now();setTimeout(function(){alert("Achtung: Die letzte Änderung konnte nicht gespeichert werden, weil der Speicher der App voll ist.\n\nBitte jetzt sichern: ☰ → „Alle Stücke sichern“.\nDanach Platz schaffen: Papierkorb leeren (☰ → Reiter „Papierkorb“) oder nicht mehr gebrauchte Stücke löschen.");},0);}
+    if(Date.now()-SFULL.t>120000){SFULL.t=Date.now();setTimeout(function(){alert("Achtung: Die letzte Änderung konnte nicht gespeichert werden, weil der Speicher der App voll ist.\n\nBitte jetzt sichern: ☰ → „Alle Stücke sichern“.\nDanach Platz schaffen: Papierkorb leeren (☰ → Meine Stücke, ganz unten) oder nicht mehr gebrauchte Stücke löschen.");},0);}
   }
 }
 window.addEventListener("pagehide",function(){if(saveT){clearTimeout(saveT);saveNow();}});
@@ -2211,8 +2268,8 @@ function moveCursor(b,s,t,noScroll){
   if(n){setLen(n.len,true);}
   status();
 }
-function toast(msg,ms){var d=$("toast");if(!d){d=document.createElement("div");d.id="toast";d.setAttribute("role","status");d.onclick=function(){d.classList.remove("show")};document.body.appendChild(d);}
-  d.textContent=msg;d.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){d.classList.remove("show")},ms||6000);}
+function toast(msg,ms,act,fn){var d=$("toast");if(!d){d=document.createElement("div");d.id="toast";d.setAttribute("role","status");d.onclick=function(){d.classList.remove("show")};document.body.appendChild(d);}
+  d.textContent=msg;if(act){var ab=document.createElement("button");ab.textContent=act;ab.onclick=function(e){e.stopPropagation();d.classList.remove("show");fn();};d.appendChild(ab);}d.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){d.classList.remove("show")},ms||6000);}
 function status(msg){
   if(msg){$("status").textContent=msg;return;}
   if(typeof markKeys==="function")try{markKeys();}catch(e){}
@@ -2929,7 +2986,7 @@ $("score").addEventListener("click",function(e){
     moveCursor(bb,str,tt,true);flagButtons();return;
   }
   var c=e.target.closest(".c");if(!c)return;
-  if(isDrums()&&c.dataset.b!==undefined){var db=+c.dataset.b,ds=+c.dataset.s,dt=+c.dataset.t,dbar=song().bars[db],dk=ds+"_"+dt;
+  if(isDrums()&&!S.playMode&&c.dataset.b!==undefined){var db=+c.dataset.b,ds=+c.dataset.s,dt=+c.dataset.t,dbar=song().bars[db],dk=ds+"_"+dt;
     if(c.classList.contains("tx"))return;pushUndo();
     if(dbar.n[dk])delete dbar.n[dk];else{dbar.n[dk]={f:0,len:1};if(audioReady())playDrum({},ds,ctx.currentTime+0.01);}
     cursor.bar=db;cursor.str=ds;cursor.step=dt;render();save();status(DRN[ds]+" · Takt "+(db+1)+" · Schlag "+(Math.floor(dt/sigAt(db).beat)+1)+"."+(dt%sigAt(db).beat+1));return;}
@@ -2937,7 +2994,6 @@ $("score").addEventListener("click",function(e){
   moveCursor(+c.dataset.b,+c.dataset.s,+c.dataset.t,true);flagButtons();
   hearNote(noteAt(cursor.bar,cursor.str,cursor.step),cursor.str);
 });
-$("padToggle").onclick=function(){setPlayMode(true)};
 function padState(){S.padOpen=true;$("pad").classList.toggle("closed",false);if(S.padOpen&&S.mode==="fb"&&typeof updateFB==="function")updateFB();}
 
 /* Takte */
@@ -2972,6 +3028,8 @@ document.addEventListener("keydown",function(e){
   var tg=e.target.tagName;
   if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||$("dlg").classList.contains("open")||$("drawer").classList.contains("open")||document.querySelector(".modal.open")||$("help").classList.contains("open")||$("train").classList.contains("open"))return;
   var k=e.key,LK=[1,2,3,4,6,8,16];
+  if(S.playMode&&!/^(Arrow|Page|Home$)/.test(k)&&k!==" "&&k!=="?"){if(/^(.|Delete|Backspace)$/.test(k)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&tg!=="BUTTON"){e.preventDefault();lockHint();}return;}
+  if(S.playMode&&/^Arrow(Up|Down)$/.test(k)&&(e.shiftKey||e.ctrlKey||e.metaKey))return;
   function clk(sel){var x=document.querySelector(sel);if(x)x.click();e.preventDefault();}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&(k==="y"||k==="Y"||((k==="z"||k==="Z")&&e.shiftKey))){clk("#redoBtn");return;}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&(k==="z"||k==="Z")){clk("#undoBtn");return;}
@@ -3300,16 +3358,16 @@ function play(opt){
     for(var j=0;j<seq.length;j++)if(seq[j]===cursor.bar){k0=j;break;}
     if(tr.on)k0=0;
   }
-  if(!opt.rec&&tr.on)setBpm(tr.from);
+  var bpm0=!opt.rec&&tr.on?song().bpm:0;if(bpm0)setBpm(tr.from);
   P={seq:seq,k:k0,k0:opt.rec?0:(loopOn?0:k0),t:0,pass:1,loop:!opt.rec&&(loopOn||!!tr.on),rec:!!opt.rec,recStart:opt.recStart||0,
-     ci:(S.countIn||opt.rec)?sigAt(opt.rec?(opt.recStart||0):seq[k0]).steps:0,t0:null,next:ctx.currentTime+0.1,done:false};
+     ci:(S.countIn||opt.rec)?sigAt(opt.rec?(opt.recStart||0):seq[k0]).steps:0,t0:null,next:ctx.currentTime+0.1,done:false,bpm0:bpm0};
   P.bus=ctx.createGain();P.bus.connect(master);
   vq=[];phBar=-1;
   timer=setInterval(tick,25);tick();
   raf=requestAnimationFrame(draw);
-  playIcon(true);
+  playIcon(true);if(!P.rec)lnStart();
 }
-function stop(soft){if(typeof markCountPlay==="function")markCountPlay(-1);
+function stop(soft){lnStop();if(P&&P.bpm0&&P.bpm0!==song().bpm)setBpm(P.bpm0);if(typeof markCountPlay==="function")markCountPlay(-1);
   if(timer){clearInterval(timer);timer=null;}
   if(P&&P.bus){var bus=P.bus;if(soft!==true){try{bus.gain.setTargetAtTime(0,ctx.currentTime,0.02);}catch(e){}}setTimeout(function(){try{bus.disconnect()}catch(e){}},soft===true?3000:300);}
   if(typeof TKS!=="undefined"){TKS.forEach(function(x){try{x.stop()}catch(e){}});TKS=[];TKWARN=false;}
@@ -3366,7 +3424,7 @@ function clampLoop(){
   $("loopA").value=loopA;$("loopB").value=loopB;$("loopA").max=nb;$("loopB").max=nb;
 }
 $("loopOn").onchange=function(){loopOn=this.checked;loopUI();render()};
-function loopUI(){var b=$("loopQ");if(b){b.classList.toggle("on",loopOn);b.setAttribute("aria-pressed",loopOn);}}
+function loopUI(){var b=$("loopQ");if(b){b.classList.toggle("on",loopOn);b.setAttribute("aria-pressed",loopOn);}var c=$("pbLoop");if(c){c.classList.toggle("on",loopOn);c.setAttribute("aria-pressed",loopOn);}}
 function loopChanged(){clampLoop();$("loopOn").checked=loopOn;loopUI();render();if(P&&!P.rec){stop();play();}}
 $("loopQ").onclick=function(){
   if(loopOn){loopOn=false;loopChanged();status("Schleife aus.");return;}
@@ -3392,14 +3450,14 @@ $("loopCur").onclick=function(){loopA=loopB=cursor.bar+1;loopOn=true;$("loopOn")
 $("loopAll").onclick=function(){loopA=1;loopB=song().bars.length;clampLoop();render()};
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function fillSongs(){$("songTitle").innerHTML=(song().tpl?'<span class="tlock">'+lic("lock")+'</span>':"")+'<span class="tname">'+esc(song().name||"Ohne Namen")+'</span>';if($("drawer").classList.contains("open"))renderList();}
+function fillSongs(){$("songTitle").innerHTML=(song().tpl?'<span class="tlock">'+lic("lock")+'</span>':"")+'<span class="tname">'+esc(song().name||"Ohne Namen")+(song().sub?'<small>'+esc(song().sub)+'</small>':'')+'</span>';lnUI();if($("drawer").classList.contains("open"))drawList();}
 function ensureSigOption(v){
   var sel=$("sig");
   for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===v)return;
   var o=document.createElement("option");o.value=o.textContent=v;sel.appendChild(o);
 }
 function loadSong(){
-  if(P)stop();applyTune();try{song().opened=Date.now();}catch(e){}
+  if(P)stop();edClose();modeSet(true);applyTune();lnSpeed();try{song().opened=Date.now();}catch(e){}
   undo=[];REDO=[];last=null;if(typeof undoUI==="function")undoUI();
   var s=song();
   s.sig=validSig(s.sig);
@@ -3435,13 +3493,13 @@ function lic(n){return '<svg class="lic" viewBox="0 0 24 24" fill="none" stroke=
 function applyIcons(){
   var full={menuBtn:"menu-2",moreBtn:"dots",bpmDown:"minus",bpmUp:"plus",loopQ:"repeat",homeBtn:"player-skip-back"};
   for(var id in full){var e=$(id);if(e&&LICO[full[id]])e.innerHTML=lic(full[id]);}
-  var lab={modeTab:["list-numbers","Tab"],modeNote:["music","Namen"],modeLine:["notes","Zeile"],modeFb:["guitar-pick","Griffbr."],padToggle:["headphones","Üben"]};
+  var lab={modeTab:["list-numbers","Tab"],modeNote:["music","Namen"],modeLine:["notes","Zeile"],modeFb:["guitar-pick","Griffbr."]};
   for(id in lab){e=$(id);if(e)e.innerHTML=lic(lab[id][0])+'<span>'+lab[id][1]+'</span>';}
   var ic={posBtn:"arrows-exchange",deadBtn:"x",restBtn:"arrow-bar-to-right",autoBtn:"player-track-next",hearBtn:"volume",rhyBtn:"metronome",techBtn:"hand-stop",lyBtn:"microphone",barAdd:"square-plus",barDup:"copy",barClr:"eraser",barDel:"trash",barRep:"flag",barSel:"layout-grid",octDn:"arrow-big-down",octUp2:"arrow-big-up",delBtn2:"backspace",undoBtn:"arrow-back-up",redoBtn:"arrow-forward-up"};
   for(id in ic){e=$(id);var i=e&&e.querySelector("i");if(i)i.innerHTML=lic(ic[id]);}
   var nav={u:"arrow-up",d:"arrow-down",l:"arrow-left",r:"arrow-right"};
   Array.prototype.forEach.call(document.querySelectorAll("#pad [data-nav]"),function(b){var i=b.querySelector("i");if(i&&nav[b.dataset.nav])i.innerHTML=lic(nav[b.dataset.nav]);});
-  iconPrefix($("pbEdit"),"pencil");if($("pbHome"))$("pbHome").innerHTML=lic("player-skip-back");
+  $("pbEdit").innerHTML=lic("pencil")+"<small>Bearbeiten</small>";$("edDone").innerHTML=lic("check")+"<small>Fertig</small>";$("pbLoop").innerHTML=lic("repeat");if($("pbHome"))$("pbHome").innerHTML=lic("player-skip-back");
   var mi={photoBtn:"camera",trcBtn:"pencil",recBtn:"microphone-2",tunerBtn:"target",fbBtn:"guitar-pick",refBtn:"camera",trainBtn:"school",setBtn:"settings",pdfBtn:"file-type-pdf",helpBtn:"help",cntBtn:"list-numbers",lshBtn:"palette",dNew:"file-plus",dOpen:"folder-open",dLib:"books",dBackup:"device-floppy",dPaste:"clipboard-text"};
   for(id in mi)iconPrefix($(id),mi[id]);
   var ap={guitar:"guitar-pick",piano:"piano",voice:"microphone-2",drums:"drum"};
@@ -3455,23 +3513,131 @@ function iconPrefix(el,n){
   el.insertAdjacentHTML("afterbegin",lic(n));
 }
 function playIcon(on){var h=lic(on?"player-stop":"player-play");if($("play"))$("play").innerHTML=h;if($("pbPlay"))$("pbPlay").innerHTML=h;}
+/* ---------- Stücke: Sofortsuche, Lern-Bibliothek, Regale (v135) ---------- */
+var LNS={now:["school","Lerne ich","Gerade dran – steht unter „Lernen“ oben"],want:["bookmark","Merkliste","Will ich später lernen"],done:["check","Kann ich","Die App erinnert dich nach 1, 2, 4 und 8 Wochen ans Auffrischen"]};
+var LNDAYS=[7,14,28,56],DAYMS=864e5;
+function lnKey(s){return s.lib?"lib:"+s.lib:s.id;}
+function lnGet(k,make){S.ln=S.ln||{};if(!S.ln[k]&&make)S.ln[k]={};return S.ln[k]||null;}
+function lnSt(k){var e=lnGet(k);return e&&e.st||"";}
+/* speichern, ohne das Stück als geändert zu kennzeichnen */
+function saveQ(){clearTimeout(saveT);saveT=setTimeout(saveNow,300);}
+function lnSet(k,st){var e=lnGet(k,true);if(st){if(e.st!==st)e.t=Date.now();e.st=st;if(st==="done"){e.rv=Date.now();e.rn=0;}}else delete e.st;saveQ();lnUI();if($("drawer").classList.contains("open"))drawList();}
+function lnDue(e){return e&&e.st==="done"&&Date.now()>=(e.rv||0)+LNDAYS[Math.min(e.rn||0,LNDAYS.length-1)]*DAYMS;}
+function lnAgo(t){if(!t)return "";var a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);var d=Math.round((b-a)/DAYMS);return d<=0?"heute":d===1?"gestern":d<14?"vor "+d+" Tagen":d<60?"vor "+Math.round(d/7)+" Wochen":"am "+fmtDate(t);}
+/* Übezeit: läuft beim Abspielen mit (Aufnahme zählt nicht) */
+var LNT=null;
+function lnStart(){LNT={k:lnKey(song()),t:Date.now()};}
+function lnStop(){
+  if(!LNT)return;var sec=Math.round((Date.now()-LNT.t)/1000),k=LNT.k;LNT=null;if(sec<5)return;
+  var e=lnGet(k,true),d=new Date().toDateString();e.sec=(e.sec||0)+sec;e.last=Date.now();
+  if(e.d!==d){e.d=d;e.ds=0;}e.ds+=sec;
+  if(e.ds>=30&&lnDue(e)){e.rn=(e.rn||0)+1;e.rv=Date.now();toast("Aufgefrischt! Nächste Erinnerung in "+LNDAYS[Math.min(e.rn,LNDAYS.length-1)]/7+" Wochen.",4000);}
+  saveQ();
+}
+/* Übe-Tempo je Stück merken */
+function lnSpeed(){var e=lnGet(lnKey(song()));S.speed=e&&e.sp||100;$("spdSel").value=String(S.speed);if(typeof syncSegs==="function")try{syncSegs()}catch(x){}}
+function lnUI(){var b=$("lnBtn");if(!b)return;var st=lnSt(lnKey(song())),d=LNS[st];b.className=st?"ln-"+st:"";b.innerHTML=lic(d?d[0]:"bookmark")+'<small>'+(d?d[1]:"Lernen")+'</small>';b.setAttribute("aria-label",d?"Lernstand: "+d[1]+" – ändern":"Zum Lernen vormerken");}
+function lnMark(k,name){var st=lnSt(k),d=LNS[st];return '<button class="lnm'+(st?" ln-"+st:"")+'" data-ln="'+esc(k)+'" data-nm="'+esc(name)+'" aria-label="Lernstand von '+esc(name)+(d?": "+d[1]:"")+' ändern">'+lic(d?d[0]:"bookmark")+'<small>'+(d?d[1]:"Lernen")+'</small></button>';}
+var LNK=null;
+function lnOpen(k,name){LNK=k;var st=lnSt(k),h="";$("lnT").textContent=name;
+  ["now","want","done"].forEach(function(x){var d=LNS[x];h+='<button class="lnc ln-'+x+(st===x?" on":"")+'" data-st="'+x+'">'+lic(d[0])+'<span><b>'+d[1]+'</b><small>'+d[2]+'</small></span></button>';});
+  if(st)h+='<button class="lnc" data-st="">'+lic("x")+'<span><b>Aus der Lernliste nehmen</b><small>Das Stück selbst bleibt erhalten</small></span></button>';
+  $("lnL").innerHTML=h;$("lnDlg").classList.add("open");}
+$("lnBtn").onclick=function(){lnOpen(lnKey(song()),song().name||"Ohne Namen");};
+$("lnL").addEventListener("click",function(e){var b=e.target.closest("[data-st]");if(!b)return;$("lnDlg").classList.remove("open");lnSet(LNK,b.dataset.st);});
+$("lnClose").onclick=function(){$("lnDlg").classList.remove("open")};
+$("lnDlg").addEventListener("click",function(e){if(e.target===$("lnDlg"))$("lnDlg").classList.remove("open")});
+
+/* Suche: ab dem ersten Buchstaben, Umlaute egal, Wortteile, kleine Tippfehler */
+function fold(t){return String(t||"").toLowerCase().replace(/ß/g,"s").normalize("NFD").replace(/[̀-ͯ]/g,"");}
+function foldE(t){return fold(String(t||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss"));}
+function words(t){return t.split(/[^a-z0-9]+/).filter(Boolean);}
+function nearW(a,w){ /* Tippfehler: Abstand zum gleich langen Wortanfang */
+  var mx=a.length>=7?2:a.length>=4?1:0;if(!mx)return false;
+  for(var L=a.length-1;L<=a.length+1;L++){var b=w.slice(0,L);if(b.length<L&&L>a.length)break;var p=[],i,j;
+    for(j=0;j<=b.length;j++)p[j]=j;
+    for(i=1;i<=a.length;i++){var pv=p[0];p[0]=i;for(j=1;j<=b.length;j++){var c=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,pv+(a[i-1]===b[j-1]?0:1));pv=c;}}
+    if(p[b.length]<=mx)return true;}
+  return false;}
+var LVW=["","leicht","mittel","schwer"];
+function sScore(q,title,more,loose){
+  var T=fold(title),TE=foldE(title),M=fold(more)+" "+foldE(more),tw=words(T).concat(words(TE)),mw=words(M),sc=0,fq=fold(q).trim();
+  var tk=words(fq);if(!tk.length)return 0;
+  for(var i=0;i<tk.length;i++){var t=tk[i],s=0;
+    if(tw.some(function(w){return w.indexOf(t)===0}))s=60;else if(t.length>1&&(T.indexOf(t)>=0||TE.indexOf(t)>=0))s=40;
+    else if(mw.some(function(w){return w.indexOf(t)===0}))s=20;
+    else if(loose&&tw.some(function(w){return nearW(t,w)}))s=12;else if(loose&&mw.some(function(w){return nearW(t,w)}))s=6;
+    if(!s)return 0;sc+=s;}
+  if(T.indexOf(fq)===0||TE.indexOf(fq)===0)sc+=100;return sc/tk.length;}
+function hl(title,q){var t=String(title||""),c=t.split(""),f=c.map(function(x){return fold(x).charAt(0)||" "}).join(""),on=[];
+  words(fold(q)).forEach(function(w){var i=f.search(new RegExp("(^|[^a-z0-9])"+w));if(i>=0&&f.substr(i,w.length)!==w)i++;if(i<0)i=f.indexOf(w);if(i>=0)for(var k=i;k<i+w.length;k++)on[k]=1;});
+  var h="",o=false;c.forEach(function(x,i){if(!!on[i]!==o){h+=o?"</mark>":"<mark>";o=!o;}h+=esc(x);});return h+(o?"</mark>":"");}
+function songMine(i){var s=S.songs[i];return !(s.libc||(s.lib&&s.tpl));}
+function libMineI(id){var r=-1;S.songs.forEach(function(x,k){if(x.lib===id&&!x.libc&&!x.tpl&&(r<0||(x.mod||0)>(S.songs[r].mod||0)))r=k;});return r;}
+function libById(id){var r=-1;if(LIBX&&LIBX.pieces)LIBX.pieces.forEach(function(p,i){if(p.id===id)r=i;});return r;}
+function lnInfo(e){if(!e)return "";var a=[];if(e.sp&&e.sp<100)a.push("Übe-Tempo "+e.sp+" %");if(e.last)a.push("geübt "+lnAgo(e.last));if((e.sec||0)>=60)a.push(Math.round(e.sec/60)+" Min. gesamt");return a.join(" · ");}
+function instName(s){var ps=s.parts&&s.parts.length>1?s.parts.map(function(p,i){return INAME[i===(s.pa||0)?(s.inst||"bass"):p.inst]||""}):[INAME[s.inst||"bass"]];return ps.filter(function(x,i){return x&&ps.indexOf(x)===i}).join(", ");}
+function rowSong(i,q,info){var s=S.songs[i],cur=i===S.cur,nm=s.name||"Ohne Namen",k=lnKey(s);
+  var sub=info||[s.sub&&s.sub!==nm?s.sub:"",instName(s)].filter(Boolean).join(" · ");
+  return '<div class="prow'+(cur?" cur":"")+'"><button class="pmain" data-open="'+i+'"><b>'+(s.fav?'<span class="sfav">★</span> ':'')+(q?hl(nm,q):esc(nm))+(cur?' <em>geöffnet</em>':'')+'</b><small>'+esc(sub)+'</small></button>'+lnMark(k,nm)+(info===undefined&&!q?'<button class="smore" data-more="'+i+'" aria-label="Optionen für '+esc(nm)+'" aria-expanded="'+(openItem===i)+'">⋯</button>':'')+'</div>';}
+function rowLib(i,q,info,list){var p=LIBX.pieces[i],mi=libMineI(p.id),k="lib:"+p.id;
+  return '<div class="prow"><button class="pmain" data-lib="'+i+'"><span class="pmt"><b>'+(q?hl(p.title,q):esc(p.title))+'</b><small>'+libLevel(p.level)+' '+esc(info||[p.composer!=="Übung"?p.composer.replace(/ \(.*/,""):p.cat,LIBINST[p.inst]||"Bass"].join(" · "))+(mi>=0?' · deine Fassung':'')+'</small></span></button>'+lnMark(k,p.title)+'</div>'+(mi>=0&&list?'<button class="porig" data-lib="'+i+'" data-orig="1">Unverändertes Original öffnen</button>':'');}
+function rowKey(k,q,info){var i=-1;if(k.indexOf("lib:")===0){var id=k.slice(4);i=libById(id);if(i>=0)return rowLib(i,q,info);}
+  S.songs.forEach(function(s,j){if(i<0&&lnKey(s)===k)i=j;});return i>=0?rowSong(i,q,info||""):"";}
+function webLinks(q){var u=encodeURIComponent(q);return '<h3 class="lsec">Nicht dabei?</h3><button class="pnew" data-newname="'+esc(q)+'">'+lic("file-plus")+'<span>Neues Stück „'+esc(q)+'“ anlegen</span></button>'+
+  [["Songsterr","https://www.songsterr.com/?pattern="+u,"Tabs ansehen und mithören"],["MuseScore","https://musescore.com/sheetmusic?text="+u,"Noten, teils als MusicXML zum Laden"],["IMSLP","https://imslp.org/index.php?title=Special:Search&search="+u,"Archiv gemeinfreier Noten, meist PDF"]].map(function(w){return '<a class="libw" href="'+w[1]+'" target="_blank" rel="noopener noreferrer">'+lic("external-link")+'<span><b>Bei '+w[0]+' suchen</b><small>'+w[2]+'</small></span></a>';}).join("");}
+function searchDraw(q){
+  function run(loose){var L=[];
+    S.songs.forEach(function(s,i){if(!songMine(i)&&!(i===S.cur&&!s.lib))return;var sc=sScore(q,s.name,[s.sub,instName(s),s.lib?"Bibliothek":""].join(" "),loose);if(sc)L.push({s:sc+5+(s.fav?3:0),h:rowSong(i,q),m:1});});
+    if(LIBX&&LIBX.pieces)LIBX.pieces.forEach(function(p,i){if(libMineI(p.id)>=0&&sScore(q,S.songs[libMineI(p.id)].name,"",loose))return;var sc=sScore(q,p.title,[p.composer,p.cat,p.source,LVW[p.level],LIBINST[p.inst]||"Bass"].join(" "),loose);if(sc)L.push({s:sc,h:rowLib(i,q)});});
+    return L.sort(function(a,b){return b.s-a.s});}
+  var L=run(false),near=false;if(!L.length){L=run(true);near=L.length>0;}
+  var h='<p class="dhint" role="status">'+(L.length?(near?"Nichts genau so gefunden – meintest du:":L.length+(L.length===1?" Treffer":" Treffer")):"Kein Stück gefunden.")+'</p>';
+  $("dRes").innerHTML=h+L.slice(0,60).map(function(x){return x.h}).join("")+webLinks(q);
+}
+function secH(t,n){return '<h3 class="lsec">'+t+(n?' <span>'+n+'</span>':'')+'</h3>';}
+function learnDraw(){
+  var ks=Object.keys(S.ln||{}),R=function(k,info){return rowKey(k,"",info);},h="",by={now:[],want:[],done:[],due:[]};
+  ks.forEach(function(k){var e=S.ln[k];if(!e.st)return;var d=lnDue(e);var r=R(k,lnInfo(e)||(e.st==="now"?"noch nicht geübt":e.st==="done"?"Kann ich":""));if(r)by[d?"due":e.st].push({t:e.last||e.t||0,h:r});});
+  Object.keys(by).forEach(function(x){by[x].sort(function(a,b){return b.t-a.t})});
+  var J=function(x){return by[x].map(function(y){return y.h}).join("")};
+  if(by.now.length)h+=secH("Lerne ich gerade",by.now.length)+J("now");
+  else h+=secH("Lerne ich gerade")+'<p class="dhint">Noch leer. Tippe bei einem Stück auf '+lic("bookmark")+'<b>Lernen</b> – es erscheint dann hier mit Übe-Tempo und Übezeit.</p>';
+  if(by.due.length)h+=secH("Auffrischen",by.due.length)+'<p class="dhint">Das konntest du schon – einmal durchspielen, damit es sitzt.</p>'+J("due");
+  if(!by.now.length){var rc=[];S.songs.forEach(function(s,i){if(s.opened)rc.push(i)});rc.sort(function(a,b){return S.songs[b].opened-S.songs[a].opened});
+    if(rc.length)h+=secH("Zuletzt geöffnet")+rc.slice(0,3).map(function(i){return rowSong(i,"","geöffnet "+lnAgo(S.songs[i].opened))}).join("");}
+  if(by.want.length)h+=secH("Merkliste",by.want.length)+J("want");
+  if(LIBX&&LIBX.pieces){ /* Vorschläge: Bass, passende Stufe, gemischte Stile */
+    var dn={1:0,2:0},P0=LIBX.pieces;P0.forEach(function(p){if(lnSt("lib:"+p.id)==="done")dn[p.level]=(dn[p.level]||0)+1;});
+    var lv=dn[2]>=3||dn[3]?3:dn[1]>=3||dn[2]?2:1,seen={},pk=[];
+    P0.map(function(p,i){return {p:p,i:i}}).filter(function(x){return x.p.inst==="bass"&&!lnSt("lib:"+x.p.id)&&x.p.level<=lv}).sort(function(a,b){return b.p.level-a.p.level||a.i-b.i}).forEach(function(x){if(!seen[x.p.cat]&&pk.length<3){seen[x.p.cat]=1;pk.push(x.i);}});
+    if(pk.length)h+=secH("Vorschläge für dich")+'<p class="dhint">Stufe „'+LVW[lv]+'“'+(lv<3?" – nach drei gekonnten Stücken dieser Stufe kommt die nächste.":".")+'</p>'+pk.map(function(i){return rowLib(i,"",LIBX.pieces[i].cat)}).join("");
+  }
+  if(by.done.length)h+='<details class="ldone"><summary>Kann ich ('+by.done.length+')</summary>'+J("done")+'</details>';
+  $("dLearn").innerHTML=h;
+}
+function drawList(){
+  var q=$("dSearch").value.trim();$("dClear").hidden=!q;$("dRes").hidden=!q;$("dTabs").hidden=!!q;
+  $("dMine").hidden=!!q||DTAB!=="mine";$("dLibT").hidden=!!q||DTAB!=="lib";$("dLearn").hidden=!!q||DTAB!=="learn";
+  if(q)searchDraw(q);else if(DTAB==="learn")learnDraw();else if(DTAB==="lib")libDraw();else renderList();
+}
 /* ---------- Menü „Meine Stücke“ ---------- */
 var openItem=-1,delArmI=-1,delArmT=0,stdOpen=-1,trashOpen=false;
 function newSongObj(name){return {id:uid(),name:name,bpm:80,sig:"4/4",strings:4,key:0,mod:Date.now(),bars:[emptyBar(),emptyBar(),emptyBar(),emptyBar()]}}
 function fmtDate(t){if(!t)return "";var d=new Date(t);return d.getDate()+"."+(d.getMonth()+1)+"."+String(d.getFullYear()).slice(2)}
-function openDrawer(tab){openItem=-1;$("dSearch").value="";dTab(typeof tab==="string"?tab:"mine");$("drawer").classList.add("open");$("drawer").setAttribute("aria-hidden","false");setTimeout(function(){$("drawerClose").focus()},50)}
+function openDrawer(tab){openItem=-1;$("dSearch").value="";dTab(typeof tab==="string"?tab:DTAB);$("drawer").classList.add("open");$("drawer").setAttribute("aria-hidden","false");setTimeout(function(){(matchMedia("(pointer:fine)").matches?$("dSearch"):$("drawerClose")).focus()},50)}
 function closeDrawer(){$("drawer").classList.remove("open");$("drawer").setAttribute("aria-hidden","true")}
 function renderList(){
-  var q=$("dSearch").value.trim().toLowerCase(),idx=[];
-  S.songs.forEach(function(s,i){if(s.libc&&i!==S.cur)return;if(!q||String(s.name).toLowerCase().indexOf(q)>=0)idx.push(i)});
+  var idx=[];
+  S.songs.forEach(function(s,i){if(songMine(i))idx.push(i)});
   idx.sort(function(a,b){var A=S.songs[a],B=S.songs[b];return ((B.fav?1:0)-(A.fav?1:0))||((B.opened||B.mod||0)-(A.opened||A.mod||0));});
   dupUI();
   var h="";
   idx.forEach(function(i){
     var s=S.songs[i],cur=i===S.cur;
-    h+='<li class="sitem'+(cur?' cur':'')+'"><div class="srow"><button class="sopen" data-open="'+i+'"><span class="sname">'+(s.fav?'<span class="sfav">★</span> ':'')+(s.tpl?'<span class="tlock">'+lic("lock")+'</span> ':'')+esc(s.name||"Ohne Namen")+(cur?' <em>geöffnet</em>':'')+(s.libc?' <span class="stag">Bibliothek · Original</span>':s.lib?' <span class="stag">aus Bibliothek</span>':'')+'</span><small>'+(s.bars?s.bars.length:0)+' Takte · '+esc(s.sig||"4/4")+' · '+(s.bpm||80)+' bpm'+(s.mod?' · '+fmtDate(s.mod):'')+'</small></button><button class="smore" data-more="'+i+'" aria-label="Optionen für '+esc(s.name)+'" aria-expanded="'+(openItem===i)+'">⋯</button></div>';
+    h+='<li class="sitem'+(cur?' cur':'')+'">'+rowSong(i);
     if(openItem===i){
-      h+='<div class="sacts"><div class="ren"><input type="text" id="ren'+i+'" value="'+esc(s.name)+'" maxlength="60" aria-label="Neuer Name"><button data-ren="'+i+'">Umbenennen</button></div>'+
+      h+='<div class="sacts"><div class="ren"><input type="text" id="ren'+i+'" value="'+esc(s.name)+'" maxlength="60" aria-label="Neuer Name"><button data-ren="'+i+'">Umbenennen</button></div><p class="dhint sinfo">'+(s.tpl?'🔒 geschützt · ':'')+(s.bars?s.bars.length:0)+' Takte · '+esc(s.sig||"4/4")+' · '+(s.bpm||80)+' bpm'+(s.mod?' · geändert '+fmtDate(s.mod):'')+(s.lib?' · aus der Bibliothek':'')+'</p>'+
         '<button data-fav="'+i+'">'+(s.fav?'★ Favorit entfernen':'☆ Favorit')+'</button>'+
         '<button data-stand="'+i+'">'+lic("device-floppy")+'Stand sichern</button><button data-stds="'+i+'" aria-expanded="'+(stdOpen===i)+'">'+lic("history")+'Frühere Stände</button>'+
         '<button data-dup="'+i+'">Duplizieren</button><button data-file="'+i+'">Als Datei speichern</button><button data-txt="'+i+'">Als Text</button><button data-xml="'+i+'" title="Für Notenprogramme wie MuseScore, Sibelius, Finale, Dorico">'+lic("notes")+'Als MusicXML</button><button data-mid="'+i+'" title="Für Musikprogramme (DAW), Keyboards, Begleit-Apps – Wiederholungen ausgespielt">'+lic("piano")+'Als MIDI</button>'+
@@ -3481,26 +3647,26 @@ function renderList(){
     }
     h+='</li>';
   });
-  if(!idx.length)h='<li class="empty">Kein Stück gefunden.</li>';
+  if(!idx.length)h='<li class="empty">Noch keine eigenen Stücke. „+ Neues Stück“ legt eins an.</li>';
   $("dList").innerHTML=h;
   trashUI();
 }
-$("menuBtn").onclick=openDrawer;
-$("songTitle").onclick=openDrawer;
+$("menuBtn").onclick=function(){openDrawer()};
+$("songTitle").onclick=function(){openDrawer()};
 $("drawerClose").onclick=closeDrawer;
 $("drawer").addEventListener("click",function(e){if(e.target===$("drawer"))closeDrawer()});
-$("dSearch").oninput=renderList;
-$("dNew").onclick=function(){
-  S.songs.push(newSongObj("Neues Stück "+(S.songs.length+1)));S.cur=S.songs.length-1;loadSong();save();closeDrawer();openKeyDlg(true);
-  status("Neues Stück angelegt. Den Namen änderst du im Menü unter ⋯.");
-};
+$("dSearch").oninput=function(){$("dBody").scrollTop=0;drawList();};
+$("dClear").onclick=function(){$("dSearch").value="";drawList();$("dSearch").focus();};
+$("dSearch").addEventListener("keydown",function(e){if(e.key!=="Enter")return;e.preventDefault();var b=$("dRes").querySelector(".pmain");if(!$("dRes").hidden&&b)b.click();});
+function newSong(name){S.songs.push(newSongObj(String(name||"Neues Stück "+(S.songs.length+1)).slice(0,60)));S.cur=S.songs.length-1;loadSong();save();closeDrawer();setPlayMode(false);openKeyDlg(true);
+  status("Neues Stück angelegt. Den Namen änderst du unter ☰ → Meine Stücke → ⋯.");}
+$("dNew").onclick=function(){newSong();};
 $("dOpen").onclick=function(){$("fileIn").click()};
 
 /* ---------- Reiter in „Stücke“ und Aufräumen doppelter Bibliotheksstücke ---------- */
-var DTAB="mine";
-function dTab(t){DTAB=t;Array.prototype.forEach.call(document.querySelectorAll("#dTabs button"),function(b){var on=b.dataset.dt===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);});
-  $("dMine").hidden=t!=="mine";$("dLibT").hidden=t!=="lib";$("dTrash").hidden=t!=="trash";
-  if(t==="lib")libOpen();if(t==="trash"){trashOpen=true;trashUI();}if(t==="mine")renderList();}
+var DTAB="learn",LIBC="";
+function dTab(t){if(t==="lib"&&DTAB==="lib")LIBC="";if(t==="trash"){t="mine";trashOpen=true;}DTAB=t;Array.prototype.forEach.call(document.querySelectorAll("#dTabs button"),function(b){var on=b.dataset.dt===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);});
+  $("dBody").scrollTop=0;libOpen();drawList();}
 $("dTabs").addEventListener("click",function(e){var b=e.target.closest("[data-dt]");if(b)dTab(b.dataset.dt);});
 function dupFind(){
   var by={},out=[];S.songs.forEach(function(x,k){if(!x.lib)return;(by[x.lib]=by[x.lib]||{o:[],m:[]})[x.libc||x.tpl?"o":"m"].push(k);});
@@ -3536,30 +3702,33 @@ var LIBINST={guitar:"Gitarre",voice:"Gesang",piano:"Klavier"};
 function libLevel(n){return '<span class="lv">'+["","●○○ leicht","●●○ mittel","●●● schwer"][n||1]+'</span>';}
 function libDraw(){
   var h="";
-  if(!LIBX)h+='<p>Liste wird geladen …</p>';
-  else if(LIBX.err)h+='<p>Die Bibliothek ließ sich nicht laden. Beim ersten Öffnen braucht die App Internet; danach geht sie auch offline.</p>';
-  else{
-    var cats=[];LIBX.pieces.forEach(function(p){if(cats.indexOf(p.cat)<0)cats.push(p.cat)});
-    cats.forEach(function(c){
-      h+='<h3 class="libg '+(LIBCAT[c]||"")+'">'+esc(c)+'</h3>';
-      LIBX.pieces.forEach(function(p,i){if(p.cat!==c)return;
-        var mine=S.songs.some(function(x){return x.lib===p.id&&!x.libc&&!x.tpl});
-        h+='<div class="librow"><button class="libi" data-lib="'+i+'"><b>'+esc(p.title)+(LIBINST[p.inst]?' <span class="stag">'+LIBINST[p.inst]+'</span>':'')+(mine?' <span class="stag">✓ deine Fassung</span>':'')+'</b>'+libLevel(p.level)+'<small>'+esc(p.composer)+' · '+esc(p.source)+'<br>'+esc(p.license)+'</small></button>'+(mine?'<button class="libo" data-lib="'+i+'" data-orig="1">Original</button>':'')+'</div>';});
-    });
+  if(!LIBX)h='<p class="dhint">Liste wird geladen …</p>';
+  else if(LIBX.err)h='<p class="dhint">Die Bibliothek ließ sich nicht laden. Beim ersten Öffnen braucht die App Internet; danach geht sie auch offline.</p>';
+  else if(LIBC){
+    var L=[];LIBX.pieces.forEach(function(p,i){if(p.cat===LIBC)L.push(i)});
+    h='<button class="lback" data-cat="">'+lic("arrow-left")+'<span>Alle Stile</span></button>'+secH(esc(LIBC),L.length)+'<p class="dhint">Von leicht nach schwer.</p>'+L.map(function(i){var p=LIBX.pieces[i];return rowLib(i,"",/Übung/.test(p.composer)?p.source.replace(/^eigene Übung(: )?/,"")||"Übung":p.composer.replace(/ \(.*/,""),1)}).join("")+
+      '<details class="dfoot"><summary>Quellen und Lizenzen</summary>'+L.map(function(i){var p=LIBX.pieces[i];return '<p><b>'+esc(p.title)+'</b> – '+esc(p.composer)+' · '+esc(p.source)+' · '+esc(p.license)+'</p>'}).join("")+'</details>';
+  }else{
+    var cats=[],C={};LIBX.pieces.forEach(function(p){var c=C[p.cat];if(!c){c=C[p.cat]={n:0,d:0,l:0,a:9,b:0};cats.push(p.cat);}c.n++;c.a=Math.min(c.a,p.level);c.b=Math.max(c.b,p.level);var st=lnSt("lib:"+p.id);if(st==="done")c.d++;else if(st==="now")c.l++;});
+    h='<div class="ltiles">'+cats.map(function(c){var x=C[c];return '<button class="ltile libg '+(LIBCAT[c]||"")+'" data-cat="'+esc(c)+'"><b>'+esc(c)+'</b><small>'+x.n+' Stücke · '+LVW[x.a]+(x.b>x.a?" bis "+LVW[x.b]:"")+'</small><i class="lprog"><i style="width:'+Math.round(x.d/x.n*100)+'%"></i></i><small>'+x.d+' von '+x.n+' gekonnt'+(x.l?' · '+x.l+' in Arbeit':'')+'</small></button>'}).join("")+'</div>'+
+      '<details class="dfoot"><summary>Freie Noten im Internet</summary><p>Dort MusicXML-Datei (.musicxml, .xml, .mxl) herunterladen, dann „Meine Stücke“ → „Datei öffnen“. Lizenz auf der jeweiligen Seite beachten.</p>'+
+      LIBWEB.map(function(w){return '<a class="libw" href="'+w[1]+'" target="_blank" rel="noopener noreferrer">'+lic("external-link")+'<span><b>'+esc(w[0])+'</b><small>'+esc(w[2])+'</small></span></a>'}).join("")+'</details>';
   }
-  h+='<h3 class="libg w">Weitere freie Noten im Internet</h3><p>Dort MusicXML-Datei (.musicxml, .xml, .mxl) herunterladen, dann ☰ → „Datei öffnen“. Lizenz auf der jeweiligen Seite beachten.</p>';
-  LIBWEB.forEach(function(w){h+='<a class="libw" href="'+w[1]+'" target="_blank" rel="noopener noreferrer">'+lic("external-link")+'<span><b>'+esc(w[0])+'</b><small>'+esc(w[2])+'</small></span></a>';});
   $("libL").innerHTML=h;
 }
 function libOpen(){
-  libDraw();
   if(LIBX&&!LIBX.err)return;
-  fetch("lib/index.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){LIBX=j;libDraw();}).catch(function(){LIBX={err:1};libDraw();});
+  fetch("lib/index.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){LIBX=j;drawList();}).catch(function(){LIBX={err:1};drawList();});
 }
 $("libClose").onclick=function(){$("libDlg").classList.remove("open")};
 $("libDlg").addEventListener("click",function(e){if(e.target===$("libDlg"))$("libDlg").classList.remove("open")});
-$("libL").addEventListener("click",function(e){
-  var b=e.target.closest("button[data-lib]");if(!b||!LIBX||!LIBX.pieces)return;
+$("dBody").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.ln!==undefined){lnOpen(b.dataset.ln,b.dataset.nm);return;}
+  if(b.dataset.cat!==undefined){LIBC=b.dataset.cat;$("dBody").scrollTop=0;libDraw();return;}
+  if(b.dataset.newname!==undefined){newSong(b.dataset.newname);return;}
+  if(b.dataset.open!==undefined){S.cur=+b.dataset.open;loadSong();save();closeDrawer();return;}
+  if(b.dataset.lib===undefined||!LIBX||!LIBX.pieces)return;
   var p=LIBX.pieces[+b.dataset.lib],n0=S.songs.length,mineI=-1,origI=-1,wantOrig=b.dataset.orig==="1";
   S.songs.forEach(function(x,k){if(x.lib!==p.id)return;if(x.libc||x.tpl){if(origI<0)origI=k;}else if(mineI<0||(x.mod||0)>(S.songs[mineI].mod||0))mineI=k;});
   if(!wantOrig&&mineI>=0){S.cur=mineI;loadSong();save();closeDrawer();status("Deine Fassung von „"+p.title+"“ geöffnet.");return;}
@@ -3575,12 +3744,12 @@ $("libL").addEventListener("click",function(e){
 $("dPaste").onclick=function(){openTextDlg("",true)};
 $("dBackup").onclick=function(){
   var d=new Date(),n="Bass-Tabs-Backup-"+d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+".json";
-  saveFile(n,JSON.stringify({app:"bass-tab-uebungsplayer",version:1,songs:S.songs}),"Backup mit "+S.songs.length+" Stücken");
+  saveFile(n,JSON.stringify({app:"bass-tab-uebungsplayer",version:1,songs:S.songs,ln:S.ln||{}}),"Backup mit "+S.songs.length+" Stücken");
 };
 $("dList").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
   var d=b.dataset,i;
-  if(d.open!==undefined){S.cur=+d.open;loadSong();save();closeDrawer();return;}
+  if(d.open!==undefined||d.ln!==undefined)return; /* macht #dBody */
   if(d.more!==undefined){i=+d.more;openItem=openItem===i?-1:i;stdOpen=-1;renderList();return;}
   if(d.fav!==undefined){var fs=S.songs[+d.fav];fs.fav=fs.fav?0:1;save();renderList();return;}
   if(listExtra(d))return;
@@ -3594,7 +3763,7 @@ $("dList").addEventListener("click",function(e){
     i=+d.del;
     var curId=song().id,gone=S.songs[i];
     S.trash=S.trash||[];S.trash.unshift({t:Date.now(),s:gone});
-    S.songs.splice(i,1);status("„"+gone.name+"“ liegt im Papierkorb (☰ → Reiter „Papierkorb“) – dort kannst du es zurückholen.");
+    S.songs.splice(i,1);status("„"+gone.name+"“ liegt im Papierkorb (☰ → Meine Stücke, ganz unten) – dort kannst du es zurückholen.");
     if(!S.songs.length)S.songs.push(newSongObj("Neues Stück"));
     var ni=-1;S.songs.forEach(function(s,k){if(s.id===curId)ni=k});
     S.cur=ni>=0?ni:0;openItem=-1;loadSong();save();renderList();
@@ -3621,11 +3790,11 @@ function trashPurge(){
   S.trash.forEach(function(x){if(x.t<lim)dropForever(x.s);else keep.push(x)});
   if(keep.length!==S.trash.length){S.trash=keep;save();}
 }
-function dropForever(sg){if(!sg)return;if(S.songs.some(function(x){return x.id===sg.id}))return;delSongPhotos(sg.id);if(typeof delSongTakes==="function")delSongTakes(sg.id);stdDelSong(sg.id);}
+function dropForever(sg){if(!sg)return;if(S.songs.some(function(x){return x.id===sg.id}))return;if(S.ln)delete S.ln[sg.id];delSongPhotos(sg.id);if(typeof delSongTakes==="function")delSongTakes(sg.id);stdDelSong(sg.id);}
 function trashUI(){
   var el=$("dTrash"),t=S.trash||[];if(!el)return;
-  if(!t.length){el.innerHTML=DTAB==="trash"?'<p class="dhint">Der Papierkorb ist leer.</p>':"";return;}
-  var h=DTAB==="trash"?'':'<button data-trtog="1" aria-expanded="'+trashOpen+'">'+lic("trash")+'Papierkorb ('+t.length+')</button>';
+  if(!t.length){el.innerHTML="";return;}
+  var h='<button data-trtog="1" aria-expanded="'+trashOpen+'">'+lic("trash")+'Papierkorb ('+t.length+')</button>';
   if(trashOpen){
     h+='<div class="dtrash"><small>Stücke bleiben '+TRASH_DAYS+' Tage im Papierkorb und werden danach endgültig gelöscht.</small>';
     t.forEach(function(x,k){h+='<div class="srow2"><span>'+esc(x.s.name||"Ohne Namen")+' <small>gelöscht '+fmtTime(x.t)+'</small></span><button data-trback="'+k+'">Zurückholen</button><button data-trdel="'+k+'" class="danger">Endgültig löschen</button></div>';});
@@ -3702,7 +3871,7 @@ setTimeout(trashPurge,2000);
 $("dList").addEventListener("keydown",function(e){
   if(e.key==="Enter"&&e.target.id&&e.target.id.indexOf("ren")===0){var b=e.target.parentNode.querySelector("button");if(b)b.click();}
 });
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeDrawer();$("libDlg").classList.remove("open");$("dlg").classList.remove("open");$("pick").classList.remove("open");$("barDlg").classList.remove("open");if($("tunerDlg").classList.contains("open"))$("tunClose").click();$("help").classList.remove("open");if($("train").classList.contains("open"))$("trClose").click();closeMore();$("setDlg").classList.remove("open");}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeDrawer();if($("lnDlg").classList.contains("open")){$("lnDlg").classList.remove("open");return;}$("libDlg").classList.remove("open");$("dlg").classList.remove("open");$("pick").classList.remove("open");$("barDlg").classList.remove("open");if($("tunerDlg").classList.contains("open"))$("tunClose").click();$("help").classList.remove("open");if($("train").classList.contains("open"))$("trClose").click();closeMore();$("setDlg").classList.remove("open");}});
 
 function fileName(n){return String(n||"stueck").replace(/[^\wäöüÄÖÜß -]/g,"_").trim()||"stueck"}
 var dlAPI;
@@ -3977,6 +4146,7 @@ function importText(txt,fname){
     var o;try{o=JSON.parse(txt)}catch(e){return false}
     var r=Array.isArray(o.songs)?addSongs(o.songs):addSongs([o]);
     if(r.last<0)return false;
+    if(o.ln&&typeof o.ln==="object"){S.ln=S.ln||{};Object.keys(o.ln).forEach(function(k){var a=S.ln[k],b=o.ln[k];if(b&&typeof b==="object"&&(!a||(b.last||b.t||0)>(a.last||a.t||0)))S.ln[k]=b;});}
     S.cur=r.last;loadSong();save();
     status(Array.isArray(o.songs)?"Backup geladen: "+r.added+" Stücke neu hinzugefügt (schon vorhandene übersprungen).":"Stück „"+song().name+"“ geladen.");
     return true;
@@ -4613,6 +4783,7 @@ function fbShow(){
 $("fbBtn").onclick=function(){S.fbOpen=!S.fbOpen;save();fbShow();};
 function fbClick(e){
   var r=e.target.closest("rect.fbhit");if(!r||P)return;
+  if(S.playMode){lockHint();return;}
   cursor.str=+r.dataset.s;setFret(+r.dataset.f);
 }
 $("fbView").addEventListener("click",fbClick);
@@ -4699,7 +4870,7 @@ $("tunClose").onclick=function(){clearInterval(TUN.timer);TUN.timer=null;$("tune
 
 /* ---------- Einspielen ---------- */
 var REC={on:false,frames:[],timer:null};
-$("recBtn").onclick=function(){
+$("recBtn").onclick=function(){if(S.playMode)setPlayMode(false);
   if(P)stop();$("recT").textContent=isVoice()?"🎤 Melodie einsingen":isPiano()?"🎹 Klavier einspielen":"Einspielen";
   $("recStartBar").textContent=cursor.bar+1;$("recBpm").textContent=song().bpm;
   $("recLat").value=S.recLat;$("recLatV").textContent=S.recLat+" ms";
@@ -4870,8 +5041,9 @@ var HELP=[
 {t:"e",h:"Tonart, Taktart, Saiten",b:"<p><b>Transponieren:</b> Im Fenster „Tonart und Takt“ verschiebt „Ganzes Stück transponieren“ (−½/+½ Halbton, Oktave) die Noten aller Spuren samt Akkordsymbolen und Vorzeichen. Eine andere Tonart antippen ändert nur die Vorzeichen, nicht die Noten. Nur einzelne Takte: ▦ Takte → Transponieren. Danach ggf. ▦ Takte → „greifen ab Bund“, um die Lage zu ändern.</p><p>Ganz oben über dem ersten Takt stehen <b>Tonart</b>, <b>Takt</b> und <b>Saiten</b> des Stücks – antippen öffnet die Auswahl. Die Tonart bestimmt die Vorzeichen am Zeilenanfang und welche Töne die Noten-Eingabe automatisch erhöht/erniedrigt (in f-Moll wird aus A automatisch As). Bei einem neuen Stück fragt die App gleich danach.</p>",k:"tonart vorzeichen taktart saiten dur moll"},
 {t:"e",h:"Ansicht: Noten, Tab oder beides",b:"<p>Oben im Menü <b>⋯</b> wählst du <b>Noten + Tab</b>, <b>nur Noten</b> oder <b>nur Tab</b>. In der Ansicht „nur Noten“ tippst du in die Notenzeile, um den Cursor zu setzen (gelber Streifen); Saite und Bund legt die App selbst fest und du kannst sie später in der Tab-Ansicht anpassen.</p>",k:"ansicht noten tab beides ausblenden"},
 {t:"e",h:"Knopf-Farben in der Eingabe",b:"<ul><li><b>Weiß</b>: wirkt sofort (z. B. Bund, Länge, −½, − Takt).</li><li><b>Dunkelgrün</b>: Schalter ist an (z. B. 🔊, Rhythmus, Auto→, gewählte Länge).</li><li><b style='color:#B07400'>Gelblich, gestrichelt, ▸</b>: öffnet erst eine Auswahl (Technik ▸, Akkord ▸, 📍 Abschn. ▸, Takte ▸).</li><li><b style='color:var(--warn)'>Orange Schrift</b>: entfernt etwas (− Takt).</li></ul>",k:"farbe knopf legende untermenü"},
-{t:"e",h:"Übe-Ansicht (nur abspielen)",b:"<p><b>🎧 Üben</b> (rechts über der Eingabe) blendet die ganze Eingabe aus. Unten erscheint eine Leiste nur zum Üben:</p><ul><li><b>− 80 % +</b> Übe-Tempo in Schritten 50–100 %; Antippen der Zahl = zurück auf 100 %.</li><li><b>⏮</b> zurück an den Anfang (bei Schleife: Schleifenanfang); läuft die Wiedergabe, startet sie dort neu.</li><li><b>▶ / ■</b> großer Start-Knopf.</li><li><b>Klick</b>: Metronom aus / nur auf die 1 / jeder Schlag / Achtel.</li><li><b>1·2·3·4</b> Einzähler an/aus.</li><li><b>A− A+</b> Noten kleiner/größer.</li></ul><p>Beim Abspielen läuft die Ansicht mit: Die gespielte Zeile steht oben, darunter siehst du, was kommt. Die <b>blaue Linie</b> gleitet mit; wenn sie die Mitte einer Note erreicht, wird diese Note angeschlagen. Der Verlauf links davon zeigt den laufenden Schlag. Einen Takt antippen = dort starten. Nichts kann versehentlich verändert werden. Der Bildschirm bleibt an, solange die Übe-Ansicht offen ist. Schleife 🔁 und Tempo oben funktionieren wie gewohnt. <b>✏️ Bearbeiten</b> führt zurück zur Eingabe; die App merkt sich, in welcher Ansicht du warst.</p>",k:"abspielmodus spielmodus übemodus üben ansicht lesen"},
-{t:"e",h:"Kopfleiste und Menü ⋯",b:"<ul><li><b>☰</b> Meine Stücke: Liste, Suche, neu, umbenennen, duplizieren, Datei speichern/öffnen, Backup. Auch der Stückname daneben öffnet die Liste.</li><li><b>− 80 +</b> Tempo in bpm; Antippen der Zahl öffnet die Einstellungen mit Tempo-Regler.</li><li><b>⏮</b> zurück an den Anfang, <b>▶ / ■</b> Start und Stopp.</li><li><b>⋯</b> Menü mit 🎙 Einspielen, 🎯 Stimmgerät, 🎸 Griffbrett anzeigen, 📷 Noten von Papier (Vorlage, Abzeichnen, Scannen), ⚙ Einstellungen (Metronom, Schleife, Tempo-Trainer, Dieses Stück) und ❓ Hilfe.</li><li><b>🎧 Üben</b> rechts über der Eingabe wechselt in die Übe-Ansicht (ohne Eingabe), <b>✏️ Bearbeiten</b> zurück.</li></ul>",k:"menü werkzeuge kopf einstellungen tempo"},
+{t:"e",h:"Abspielen und Bearbeiten",b:"<p>Jedes Stück öffnet sich zum <b>Abspielen</b>. Dabei ist alles gesperrt, was Noten, Tempo oder Tonart des Stücks verändert.</p><ul><li><b>✏️ Bearbeiten</b> (oben rechts) schaltet die Eingabe ein. Die Kopfleiste bekommt einen orangen Rand.</li><li><b>Fertig</b> (oben links) beendet das Bearbeiten. Gespeichert wird laufend; direkt danach kannst du mit <b>Verwerfen</b> alles zurücknehmen, was du seit „Bearbeiten“ geändert hast.</li><li>Neue und abgezeichnete Stücke öffnen sich gleich zum Bearbeiten.</li></ul><p><b>Leiste beim Abspielen:</b></p><ul><li><b>🔁</b> Schleife: Klammern an den Takten ziehen.</li><li><b>− 80 % +</b> Übe-Tempo in Schritten 50–100 %; Antippen der Zahl = zurück auf 100 %. Die App merkt sich das Übe-Tempo je Stück.</li><li><b>⏮</b> zurück an den Anfang (bei Schleife: Schleifenanfang).</li><li><b>▶ / ■</b> Start und Stopp.</li><li><b>Klick</b>: Metronom aus / nur auf die 1 / jeder Schlag / Achtel.</li><li><b>1·2·3·4</b> Einzähler an/aus.</li><li><b>A− A+</b> Noten kleiner/größer.</li></ul><p>Die gespielte Zeile steht oben, darunter siehst du, was kommt. Die <b>blaue Linie</b> gleitet mit; wenn sie die Mitte einer Note erreicht, wird diese Note angeschlagen. Einen Takt antippen = dort starten. Der Bildschirm bleibt an.</p>",k:"abspielmodus spielmodus übemodus übe-ansicht üben ansicht lesen gesperrt sperre verwerfen fertig"},
+{t:"e",h:"Suchen und Lernen",b:"<p><b>☰</b> oder der Stückname öffnet die Stücke. Die <b>Suche</b> oben findet ab dem ersten Buchstaben eigene Stücke und die Bibliothek: Titel, Komponist, Stil, Schwierigkeit („funk leicht“). Umlaute und kleine Tippfehler sind egal. <b>Enter</b> öffnet den ersten Treffer. Fehlt ein Stück, führen Links zur Suche bei Songsterr, MuseScore und IMSLP.</p><p><b>Lernen</b> (Lesezeichen am Stück oder oben neben dem Titel) ordnet ein Stück ein:</p><ul><li><b>Lerne ich</b>: steht im Reiter „Lernen“ oben, mit Übe-Tempo und Übezeit.</li><li><b>Merkliste</b>: für später.</li><li><b>Kann ich</b>: zählt als gekonnt. Nach 1, 2, 4 und 8 Wochen erscheint es unter „Auffrischen“; 30 Sekunden abspielen genügt.</li></ul><p>Darunter schlägt die App Stücke deiner Stufe vor. In der <b>Bibliothek</b> sind die Stile von leicht nach schwer sortiert und zeigen, wie viele Stücke du kannst. Die Übezeit zählt, solange die Wiedergabe läuft.</p>",k:"suche finden lernliste merkliste bibliothek auffrischen songsterr lesezeichen"},
+{t:"e",h:"Kopfleiste und Menü ⋯",b:"<ul><li><b>☰</b> Stücke: Suche, Lernen, Bibliothek, Meine Stücke (neu, umbenennen, Datei, Backup). Auch der Stückname daneben öffnet sie.</li><li><b>− 80 +</b> (nur beim Bearbeiten) Tempo des Stücks in bpm; Antippen der Zahl öffnet die Einstellungen mit Tempo-Regler.</li><li><b>⏮</b> zurück an den Anfang, <b>▶ / ■</b> Start und Stopp.</li><li><b>⋯</b> Menü mit 🎙 Einspielen, 🎯 Stimmgerät, 🎸 Griffbrett anzeigen, 📷 Noten von Papier (Vorlage, Abzeichnen, Scannen), ⚙ Einstellungen (Metronom, Schleife, Tempo-Trainer, Dieses Stück) und ❓ Hilfe.</li><li><b>✏️ Bearbeiten</b> schaltet die Eingabe ein, <b>Fertig</b> wieder aus. Stück-Einstellungen (Instrument, Tonart, Spuren) gibt es nur beim Bearbeiten.</li></ul>",k:"menü werkzeuge kopf einstellungen tempo"},
 {t:"e",h:"Schleife mit Klammern (Üben)",b:"<p><b>🔁</b> oben neben ▶ schaltet die Schleife an – zuerst nur für den Takt am Cursor (orange umrandet).</p><ul><li>An den Takt-Rändern sitzen zwei orange <b>Klammern mit Griff</b>. Griff festhalten und auf einen anderen Takt ziehen: links = Anfang, rechts = Ende. Am Bildrand scrollt die Ansicht mit.</li><li>▶ spielt die Takte in Dauerschleife; läuft die Wiedergabe schon, startet sie mit der neuen Schleife neu.</li><li>🔁 nochmal = Schleife aus. Zahlen eintippen geht weiterhin unter ⚙ → 🔁 Üben.</li></ul>"},
 {t:"e",h:"Metronom, Schleife, Tempo-Trainer",b:"<p>Zu finden unter <b>⋯ → ⚙ Einstellungen</b> oder durch Antippen der Tempo-Zahl.</p><ul><li><b>Metronom</b>: aus, nur auf die 1, jeder Schlag, Achtel, Sechzehntel; 1 betonen; 1 Takt einzählen; Lautstärken; Bass eine Oktave höher (für Handy-Lautsprecher).</li><li><b>Schleife</b>: wiederholt Takt x bis y endlos.</li><li><b>Tempo-Trainer</b>: startet langsam und erhöht das Tempo nach jeder (oder jeder n-ten) Runde bis zum Ziel.</li><li><b>Dieses Stück</b>: Instrument, Schreibweise ohne Tonart (♭ oder ♯); Knopf „🎼 Tonart · Taktart · Saiten“ öffnet dasselbe Fenster wie die gelbe Leiste über Takt 1.</li></ul>",k:"metronom schleife trainer tonart taktart"},
 {t:"e",h:"Farben und Markierungen in der Tabulatur",b:"<ul><li><span class='sw y'></span> gelbes Feld = Cursor</li><li><span class='sw g'></span> grüner Balken = Note klingt weiter</li><li><b style='color:var(--warn)'>orange Zahl</b> = Akzent</li><li><b style='color:var(--muted)'>graues x</b> = Dead Note</li><li>Bogen über der Zahl = gebunden</li><li>grüner Rahmen um Takte = Schleifenbereich</li><li>grün getönte Felder = Triolen-Schlag, schraffiertes Feld = nicht belegbar</li><li><b>?</b> = Platzhalter aus dem Rhythmus-Modus</li><li>senkrechte Linien = Schläge</li></ul>",k:"farbe markierung"},
@@ -4879,7 +5051,7 @@ var HELP=[
 {t:"e",h:"Notenlese-Training",b:"<p><b>Heute lernen (wie Anki):</b> Oben im Training stehen drei Stapel: <b>Noten lesen</b>, <b>Griffbrett</b> und <b>Akkorde</b>. „Los“ startet die Abfrage für heute: erst alle fälligen Karten, dann ein paar neue (Standard 8 pro Tag, einstellbar). Neue Karten kommen in sinnvoller Reihenfolge: leere Saiten, erste Lage, Tonarten, dann höhere Bünde; bei Akkorden Dur vor Moll vor Septakkorden. Die App bewertet selbst: richtig = „Gut“, falsch = „Nochmal“. Neue und vergessene Karten kommen in der Sitzung nach kurzer Zeit wieder (Lernschritte 1 und 10 Minuten), danach in Tagesabständen. Geplant wird mit FSRS wie in Anki (Erinnerungsrate einstellbar, Standard 90 %) oder mit einer einfachen Regel (Abstand × 2,5). Stapel lassen sich pausieren. Karten mit 8 oder mehr Fehlern erscheinen als Problemkarten – dort aussetzen oder neu lernen. Kurz und täglich (10–15 Minuten) bringt am meisten.</p><p><b>Üben für:</b> ganz oben wählst du <b>Bass</b> (Bassschlüssel, 4 Saiten), <b>Gitarre</b> (Violinschlüssel mit 8, 6 Saiten) oder <b>Violinschlüssel</b> (für Klavier und Gesang: Noten lesen, Rhythmus, vom Blatt singen/spielen, Gehör – ohne Griffbrett-Übungen). Karten, Fortschritt und Stufen werden je Instrument getrennt geführt.</p><p><b>Freies Üben</b> darunter: alle Übungen nach Stufen, ohne Lernplan.</p><p>Unter <b>⋯ → 🎓 Notenlese-Training</b>. Sechzehn Übungen in drei Gruppen wie im Wiki: <b>Töne und Griffbrett</b>, <b>Tonleitern und Harmonie</b>, <b>Rhythmus und Spiel</b>. Tippe eine Gruppe an, um ihre Übungen aufzuklappen; 🎤 = braucht das Mikrofon. Die zuletzt gewählte Übung und Stufe bleiben eingestellt.</p><ul><li><b>Note → Name</b>: Note lesen und den Tonnamen tippen. In den Stufen mit Vorzeichen stehen die ♯/♭ als Tonart am Zeilenanfang – du musst sie selbst auf die Note anwenden (vorher ♭/♮/♯ wählen). Nach der Antwort steht, welche Tonart es war.</li><li><b>Note → Griffbrett</b>: Note lesen und den Bund auf dem Griffbrett antippen. Die Oktave zählt. Danach sind alle Stellen markiert, an denen der Ton liegt.</li><li><b>Griffbrett → Note</b>: Ein Bund ist markiert – wie heißt der Ton? Danach siehst du die Note im Notenbild und einen Merksatz zum Griffbrett.</li><li><b>Alle Orte finden</b>: Ein Tonname (z. B. A) – tippe alle Stellen auf dem Griffbrett an, an denen er liegt. „Lösung zeigen“ deckt den Rest auf.</li><li><b>Gemischt</b>: die vier Übungen oben im zufälligen Wechsel – so bleibt es am besten hängen.</li><li><b>Akkord greifen</b>: Der Akkord steht abwechselnd als Symbol (z. B. Am) oder als Noten übereinander im Bassschlüssel. Tippe alle Töne auf dem Griffbrett an. Beim Symbol zählt jeder Ton einmal, egal wo; bei den Noten musst du genau die geschriebene Tonhöhe greifen (Oktave zählt). Danach siehst du Akkord, Töne und das Griffmuster und hörst den Akkord. Symbol- und Notenkarten werden getrennt wiederholt.</li><li><b>Intervalle</b>: Grundton (●) und zweiter Ton (?) sind auf dem Griffbrett markiert, du hörst beide. Benenne den Abstand (Quinte, kleine Terz …). Danach siehst du das Griffmuster. Stufen: Quinte/Oktave → + Quarte → + Terzen → + Septimen → + Sekunden/Sexten → alle.</li><li><b>Akkord → Töne</b>: Akkordsymbol (englische Schreibweise, B = H) lesen und alle Töne des Akkords antippen, Reihenfolge egal. Gefundene Töne zeigen die richtige Schreibweise und ihre Stufe (1, ♭3, 5 …). Stufen: Dur → Moll → Sept → m7/maj7 → dim/sus4 → m7♭5/aug.</li><li><b>Akkordtöne</b>: Finde im hellen Bereich alle Töne des Akkords auf dem Griffbrett. Bis Stufe 3 ist der Grundton (lila ●) vorgegeben, ab Stufe 4 tippst du ihn zuerst selbst an. Gefundene Töne zeigen ihre Stufe, danach kommt das Griffmuster vom Grundton aus.</li><li><b>Tonleiter finden</b>: Vom markierten Grundton aus alle Töne der Tonleiter bis zur Oktave antippen (drei Saiten, eine Lage). Stufen: Dur → natürliches Moll → Dur-Pentatonik → Moll-Pentatonik → Blues → gemischt. Am Ende hörst du die Tonleiter.</li><li><b>Gehör</b>: Ein Akkord erklingt ohne Symbol. Stufe 1–2: <b>Dur oder Moll?</b> (ab Stufe 2 auch Sept) – Dur klingt hell, Moll dunkler, Sept will weiter. Ab Stufe 3: <b>Grundton heraushören</b> – Bünde antippen (du hörst jeden Ton), dann „✓ Das ist der Grundton“. Die Stufen werden übers Hören schwerer: erst bis Bund 5, dann mehr Grundtöne, Septakkorde und zuletzt Umkehrungen, bei denen der Grundton nicht unten liegt.</li><li><b>Mitspielen nach Gehör</b> (Mikrofon): Vier Akkorde erscheinen als Kästchen, die Begleitung spielt, du spielst Bass dazu. Je nach Stufe: Grundton auf die 1 → Grundton auf jeden Schlag → Grundton + Quinte → Akkordtöne → Septakkorde (ii–V–I) → Walking. „▶ Vormachen“ spielt eine passende Basslinie vor. Danach siehst du, welche Takte gepasst haben, und den ersten Fehler. Mit Kopfhörern hört das Mikrofon nur deinen Bass.</li><li><b>Probelinien</b> (Mikrofon): Vier Takte Basslinie mit Akkordsymbolen in einem Stil: Halbe, Rock-Achtel, Country (Grundton–Quinte), Disco-Oktaven, Pop-Arpeggio, Jazz-Walking. Erst anhören, dann mit Begleitung spielen; jede Note wird auf Ton und Zeitpunkt geprüft, danach kommt ein Stil-Tipp.</li><li><b>Note → auf dem Bass</b>: Note lesen und auf dem echten Bass spielen; das Mikrofon prüft, auch die Oktave.</li><li><b>Vom Blatt spielen</b>: zweitaktige Linie lesen, „Spielen &amp; prüfen“, nach dem Einzähler im Tempo mitspielen; jede Note wird auf Ton und Zeitpunkt geprüft.</li><li><b>Rhythmus lesen</b>: Rhythmus ablesen und nach dem Einzähler auf jede Note auf die große Fläche tippen; zu früh/zu spät wird angezeigt.</li></ul><p><b>Stufen</b> 1–6 (leere Saiten → ganzes Griffbrett, bei Rhythmus Ganze → Synkopen) oder <b>Frei</b> mit eigenem Tonbereich. Bestwerte stehen an der Stufe, ✓ ab 90 %. Noten, bei denen du oft danebenliegst, kommen automatisch häufiger dran.</p><p><b>📅 Karten wie bei Anki:</b> Jeder Ton bzw. Akkord, den du in einer Übung beantwortest, wird zur Karte. Richtig → er kommt nach 1 Tag wieder, dann nach 6 Tagen, danach in immer größeren Abständen. Falsch → er kommt nach 10 Minuten wieder und fängt von vorn an. Oben im Training steht „Heute fällig“, an den Übungen ein gelbes Schild. Mit <b>📅 fällige üben</b> kommen nur die fälligen Karten dran; mit „Los geht's“ übst du die Stufe wie bisher, fällige Karten kommen dabei öfter. Gilt für die Übungen mit einzelnen Tönen oder Akkorden, nicht für Vom Blatt, Rhythmus, Mitspielen und Probelinien. Mikrofon-Übungen gehen nur in der installierten App.</p>",k:"training notenlesen üben vom blatt rhythmus stufe griffbrett bund tonart vorzeichen"},
 {t:"e",h:"Als PDF speichern oder drucken",b:"<p>Menü <b>⋯ → 📄 Als PDF speichern / drucken</b>. Titel, Untertitel (z. B. Komponist) und eine Bemerkung eintragen, Inhalt wählen (Noten + Tab, nur Noten, nur Tab), optional Zählzeiten und Saitenfarben. Dann <b>PDF erstellen</b> und im Druckfenster <b>„Als PDF speichern“</b> wählen.</p><p>Das PDF zeigt oben groß den Titel, darunter Untertitel, Tempo, Tonart, Taktart und Saitenzahl. Die Takte laufen durchgehend als Notenzeilen wie in einem Notenheft: Schlüssel und Vorzeichen nur am Zeilenanfang, Taktnummer klein über jedem Takt, unten Seitenzahl.</p>",k:"pdf drucken export ausdruck titel"},
 {t:"e",h:"Abzeichnen: Foto → Noten",b:"<p>Unter <b>⋯ → 📷 Noten von Papier → Abzeichnen</b> holst du gedruckte Noten (Bassschlüssel) halb automatisch in die App.</p><ol><li><b>Kamera</b> oder <b>Fotos wählen</b> (auch mehrere). Die Fotos landen als Seiten in einer Liste: ▲ ▼ ändert die Reihenfolge, 🗑 löscht, ▶ zeichnet eine Seite ab. <b>Alle Seiten nacheinander</b> öffnet nach dem Übernehmen gleich die nächste Seite; abgezeichnete Seiten bekommen ✓. Die Fotos liegen nur auf dem Gerät (wie die Vorlage).</li><li><b>Gerade ziehen</b>: Die App sucht die Notenzeilen (orange) und zieht beim Tippen auf „Gerade ziehen“ jede davon gerade – gut bei gewölbten Buchseiten und schrägen Fotos. Der grüne Rahmen legt den Bildausschnitt fest; Ecken und Randpunkte lassen sich ziehen (mit Lupe). „Ohne Entzerren weiter“ nimmt das Foto unverändert; später führt „← Entzerren“ hierher zurück.</li><li><b>Notenzeilen</b>: Die App sucht die Zeilen. Blaue Linien prüfen; Zeile antippen zeigt ihre Punkte: ▲ zieht die oberste, ▼ die unterste Linie, ＋ fügt einen Punkt für gebogene Zeilen ein, „Punkt löschen“ entfernt ihn, „An Linien anpassen“ richtet die Zeile automatisch aus. Beim Ziehen zeigt eine Lupe über dem Finger die Stelle vergrößert. Fehlt eine Zeile: „Zeile von Hand“, dann oberste und unterste Linie antippen. Tonart und Takt einstellen.</li><li><b>Noten</b>: Die App erkennt Notenköpfe, Pausen, Taktstriche, Längen (Hals, Balken/Fähnchen, Punkt), Vorzeichen, Tonart und Taktangaben (auch Taktwechsel; violettes Feld). Takt-Schild über dem Takt antippen wechselt die Taktart ab diesem Takt. Bild: zwei Finger zoomen, ein Finger schiebt, ausgewählte Note ziehen verschiebt sie (mit Lupe; die Tonhöhe ändert sich in ruhigen Schritten). Violette Taktangabe antippen wechselt sie. In Schritt 3 schickt „Korrekturen als Trainingsdaten senden“ Bild, Erkennung und deine Korrekturen als Datei – im Chat an Claude geschickt, verbessert das die Erkennung. ♯ ♭ ♮ an der gewählten Note setzen (nochmal tippen = entfernen; das Zeichen erscheint links am Notenkopf), ◇ = Flageolett (Rautenkopf, wird beim Übernehmen als Flageolett eingetragen). Das Takt-Schild steht unter den Notennamen, damit über der Zeile Platz für hohe Noten bleibt. Unter jeder Note steht ihr Name (z. B. E, Fis, B) samt Länge – so siehst du sofort, was die App gelesen hat. <b>Prüfleiste</b> unter dem Bild: zeigt die gewählte Note groß und gerade gezogen; ◀ ▶ springt von Note zu Note, Note antippen wählt sie, auf eine Linie/einen Zwischenraum tippen oder die Note hoch/runter schieben ändert die Tonhöhe (mit Ton), waagrecht wischen verschiebt den Ausschnitt, leere Stelle antippen setzt eine neue Note. Orange = geraten, grün = von dir geprüft. Antippen wählt eine Note aus; dann Länge, Punkt, ♯ ♭ ♮ oder ↑ ↓ ändern oder löschen. Leere Stelle antippen setzt eine neue Note (bzw. Pause oder Taktstrich, wenn das Werkzeug an ist).</li><li>Jeder Takt rechnet für sich: Über dem Takt steht ✓, wenn er genau aufgeht, sonst „+1/8“ (zu viel) oder „−1/4“ (fehlt). Eine geänderte Länge verschiebt nur Noten im selben Takt, nie den Rest des Stücks. Steht 💡 dabei, hat die App einen Vorschlag: <b>💡 Takte angleichen</b> wählt je Takt die wahrscheinlichsten Längen, die genau aufgehen (nach der Sicherheit der Erkennung und den Abständen der Noten). Geänderte Noten werden orange, ↶ nimmt es zurück.</li><li><b>Tab mitlesen</b>: Steht unter den Noten eine Tabulatur, liest die App die Bundzahlen (violett) und bestimmt daraus die Stimmung (z. B. Drop D). Weicht eine Note vom Tab ab, gilt der Tab; fehlt eine Note, wird sie aus dem Tab ergänzt; Noten ohne Tab-Zahl werden orange. Beim Übernehmen wird die Saite aus dem Tab genommen. Stimmung festlegen: Schritt 1 → Tab-Stimmung. Ein neues Stück bekommt die Stimmung des Tabs; bei einem vorhandenen Stück fragt die App, ob sie umstellen soll.</li><li><b>Übernehmen</b>: alle oder einzelne Takte (Takt-Schild antippen = an/aus) – ans Ende, nach dem Takt mit dem Cursor oder als neues Stück. Saite und Bund wählt die App; ↶ macht alles rückgängig. So kannst du auch Takt für Takt arbeiten.</li><li><b>Prüfen</b>: Nach dem Übernehmen liegt das Foto blass hinter jeder abgezeichneten Notenzeile, Note für Note ausgerichtet – Abweichungen siehst du sofort und korrigierst sie direkt im Stück. Ein- und ausblenden unter <b>📷 Noten von Papier → Foto hinter den Noten</b> (nur in Ansichten mit Notenzeile).</li></ol><p>Noch nicht erkannt werden Haltebögen, Bindebögen und Triolen – die setzt du nach dem Übernehmen mit den Werkzeugen.</p>",k:"abzeichnen foto scan noten erkennen omr kamera vorlage"},
-{t:"e",h:"Speichern, Sichern, Importieren",b:"<p><b>Stücke (☰):</b> drei Reiter. <b>Meine Stücke</b>: alles, was du angelegt hast, und deine Fassungen von Bibliotheksstücken („aus Bibliothek“); zuletzt geöffnete oben, Favoriten (★, unter ⋯) ganz oben. <b>Bibliothek</b>: die mitgelieferten Stücke nach Kategorien – Bass (Lieder, Klassik, Funk, Rock, Übungen), <b>Gesang &amp; Klavier</b> (Melodien im Violinschlüssel, Menuett in G, Für Elise) und <b>Gitarre</b> (Melodien, Zupfmuster, Arpeggio, Powerchords); das Instrument steht als Schild hinter dem Titel. Änderst du ein Bibliotheksstück, entsteht genau <b>eine</b> eigene Fassung unter „Meine Stücke“ – öffnest du das Stück später wieder, landest du in deiner Fassung; „Original“ zeigt die unveränderte Vorlage. Ältere Bearbeitungsstände liegen unter ⋯ „Frühere Stände“, nicht als eigene Dateien. <b>Papierkorb</b>: gelöschte Stücke, 30 Tage wiederherstellbar. Findet die App doppelte Bibliotheksstücke aus älteren Versionen, bietet sie oben „aufräumen“ an (mit Bestätigung, alles landet im Papierkorb). Backup, Datei öffnen und Text einfügen stehen unten unter „Import und Sichern“. Deine Fassungen sind ganz normale Stücke: Als Datei speichern, Backup und Weitergeben funktionieren wie bisher.</p><p><b>Bibliothek:</b> ☰ → Reiter „Bibliothek“ enthält freie Lieder, Klassik und Übungen zum Öffnen sowie Links zu Seiten mit freien MusicXML-Noten.</p><p>Alles wird automatisch auf dem Gerät gespeichert. Sicherungen: im Menü <b>☰</b> unter ⋯ „Als Datei speichern“ (ein Stück) oder unten „Alle Stücke sichern“. <b>Datei öffnen</b> lädt diese Dateien wieder und außerdem <b>MusicXML</b> (.musicxml, .xml, .mxl) aus Notenprogrammen oder Scanner-Apps. Enthält die Datei mehrere Instrumente, wählst du: <b>alle übernehmen</b> oder einzelne per Häkchen – jedes wird eine eigene Spur (Instrument antippen = ändern). Was nicht übernommen werden kann, steht danach in einem Hinweisfenster. Fotos der Vorlage sind nicht in der Sicherung.</p><p><b>Exportieren:</b> ☰ → ⋯ beim Stück → <b>Als MusicXML</b> (für Notenprogramme wie MuseScore, Sibelius, Finale, Dorico: alle Spuren, Tonart, Takt- und Tempowechsel, Akkordsymbole, Wiederholungen und Klammern, Abschnitte, Triolen, Haltebögen, Akzent/Staccato, Dead Notes, Saite/Bund für Bass und Gitarre, Klavier in zwei Systemen, Liedtext) oder <b>Als MIDI</b> (für Musikprogramme, Keyboards und Begleit-Apps: eine Spur je Instrument, Wiederholungen und Ablauf ausgespielt wie beim Abspielen, Tempo des Stücks, nicht das Übe-Tempo). Nicht enthalten: Techniken wie Slide, Bend, Slap, Bögen, Textblöcke, Aufnahmen und Fotos. Erklingen gleichzeitig unterschiedlich lange Töne in einer Stimme (z. B. ausklingende Gitarrensaiten), schreibt MusicXML sie mit gleicher Länge.</p><p><b>📄 Noten scannen</b> (nur im Windows-Programm, ⋯ → 📷 Noten von Papier): Foto oder PDF gedruckter Noten wählen – das kostenlose Programm <b>Audiveris</b> (muss installiert sein) erkennt die Noten im Hintergrund, das Ergebnis öffnet sich als neues Stück. Danach unbedingt prüfen und korrigieren. Handschrift, schiefe Fotos und Tabs werden kaum oder gar nicht erkannt.</p><p><b>Frühere Stände:</b> unter ⋯ „💾 Stand sichern“ legt eine Momentaufnahme an. Zusätzlich sichert die App einmal am Tag automatisch, bevor du ein Stück zum ersten Mal änderst. Unter „🕘 Frühere Stände“ holst du einen Stand zurück (der jetzige wird vorher gesichert) oder öffnest ihn als Kopie. Pro Stück bleiben bis zu 30 Stände.</p><p><b>Schutz 🔒:</b> Geschützte Stücke (z. B. das Beispiel) bleiben unverändert. Sobald du etwas änderst, entsteht automatisch eine Kopie. Schutz an/aus unter ⋯.</p><p><b>Papierkorb:</b> Gelöschte Stücke liegen 30 Tage im Papierkorb (☰ → Reiter „Papierkorb“) und lassen sich zurückholen. ↶ nimmt jetzt auch Name, Tempo, Tonart und Takt zurück.</p><p>Ist der Speicher voll, warnt die App. Dann gleich ein Backup machen und Platz schaffen.</p>",k:"backup speichern import musicxml papierkorb stand version wiederherstellen schutz vorlage kopie"},
+{t:"e",h:"Speichern, Sichern, Importieren",b:"<p><b>Stücke (☰):</b> drei Reiter: Lernen, Bibliothek, Meine Stücke. <b>Meine Stücke</b>: alles, was du angelegt hast, und deine Fassungen von Bibliotheksstücken („aus Bibliothek“); zuletzt geöffnete oben, Favoriten (★, unter ⋯) ganz oben. <b>Bibliothek</b>: die mitgelieferten Stücke nach Kategorien – Bass (Lieder, Klassik, Funk, Rock, Jazz &amp; Latin, ungerade Takte, Übungen), <b>Gesang &amp; Klavier</b> (Melodien im Violinschlüssel, Menuett in G, Für Elise) und <b>Gitarre</b> (Melodien, Zupfmuster, Arpeggio, Powerchords). Änderst du ein Bibliotheksstück, entsteht genau <b>eine</b> eigene Fassung unter „Meine Stücke“ – öffnest du das Stück später wieder, landest du in deiner Fassung; „Original“ zeigt die unveränderte Vorlage. Ältere Bearbeitungsstände liegen unter ⋯ „Frühere Stände“, nicht als eigene Dateien. <b>Papierkorb</b> (unter „Meine Stücke“ ganz unten): gelöschte Stücke, 30 Tage wiederherstellbar. Findet die App doppelte Bibliotheksstücke aus älteren Versionen, bietet sie oben „aufräumen“ an (mit Bestätigung, alles landet im Papierkorb). Datei öffnen steht oben unter „Meine Stücke“, Backup und Text einfügen unten unter „Import und Sichern“. Das Backup enthält auch deinen Lernstand. Deine Fassungen sind ganz normale Stücke: Als Datei speichern, Backup und Weitergeben funktionieren wie bisher.</p><p><b>Bibliothek:</b> ☰ → Reiter „Bibliothek“ enthält freie Lieder, Klassik und Übungen zum Öffnen sowie Links zu Seiten mit freien MusicXML-Noten.</p><p>Alles wird automatisch auf dem Gerät gespeichert. Sicherungen: im Menü <b>☰</b> unter ⋯ „Als Datei speichern“ (ein Stück) oder unten „Alle Stücke sichern“. <b>Datei öffnen</b> lädt diese Dateien wieder und außerdem <b>MusicXML</b> (.musicxml, .xml, .mxl) aus Notenprogrammen oder Scanner-Apps. Enthält die Datei mehrere Instrumente, wählst du: <b>alle übernehmen</b> oder einzelne per Häkchen – jedes wird eine eigene Spur (Instrument antippen = ändern). Was nicht übernommen werden kann, steht danach in einem Hinweisfenster. Fotos der Vorlage sind nicht in der Sicherung.</p><p><b>Exportieren:</b> ☰ → ⋯ beim Stück → <b>Als MusicXML</b> (für Notenprogramme wie MuseScore, Sibelius, Finale, Dorico: alle Spuren, Tonart, Takt- und Tempowechsel, Akkordsymbole, Wiederholungen und Klammern, Abschnitte, Triolen, Haltebögen, Akzent/Staccato, Dead Notes, Saite/Bund für Bass und Gitarre, Klavier in zwei Systemen, Liedtext) oder <b>Als MIDI</b> (für Musikprogramme, Keyboards und Begleit-Apps: eine Spur je Instrument, Wiederholungen und Ablauf ausgespielt wie beim Abspielen, Tempo des Stücks, nicht das Übe-Tempo). Nicht enthalten: Techniken wie Slide, Bend, Slap, Bögen, Textblöcke, Aufnahmen und Fotos. Erklingen gleichzeitig unterschiedlich lange Töne in einer Stimme (z. B. ausklingende Gitarrensaiten), schreibt MusicXML sie mit gleicher Länge.</p><p><b>📄 Noten scannen</b> (nur im Windows-Programm, ⋯ → 📷 Noten von Papier): Foto oder PDF gedruckter Noten wählen – das kostenlose Programm <b>Audiveris</b> (muss installiert sein) erkennt die Noten im Hintergrund, das Ergebnis öffnet sich als neues Stück. Danach unbedingt prüfen und korrigieren. Handschrift, schiefe Fotos und Tabs werden kaum oder gar nicht erkannt.</p><p><b>Frühere Stände:</b> unter ⋯ „💾 Stand sichern“ legt eine Momentaufnahme an. Zusätzlich sichert die App einmal am Tag automatisch, bevor du ein Stück zum ersten Mal änderst. Unter „🕘 Frühere Stände“ holst du einen Stand zurück (der jetzige wird vorher gesichert) oder öffnest ihn als Kopie. Pro Stück bleiben bis zu 30 Stände.</p><p><b>Schutz 🔒:</b> Geschützte Stücke (z. B. das Beispiel) bleiben unverändert. Sobald du etwas änderst, entsteht automatisch eine Kopie. Schutz an/aus unter ⋯.</p><p><b>Papierkorb:</b> Gelöschte Stücke liegen 30 Tage im Papierkorb (☰ → Meine Stücke, ganz unten) und lassen sich zurückholen. ↶ nimmt jetzt auch Name, Tempo, Tonart und Takt zurück.</p><p>Ist der Speicher voll, warnt die App. Dann gleich ein Backup machen und Platz schaffen.</p>",k:"backup speichern import musicxml papierkorb stand version wiederherstellen schutz vorlage kopie"},
 /* ===== Musikzeichen ===== */
 {t:"z",h:"Notensystem und Bassschlüssel",b:"<p>Fünf Linien bilden das <b>Notensystem</b>. Der <b>Bassschlüssel</b> (F-Schlüssel) markiert mit seinen zwei Punkten die vierte Linie von unten als Ton <b>F</b>. Von unten gelesen: Linien G-H-D-F-A, Zwischenräume A-C-E-G.</p>"+exStaff([[3,0,3,4],[3,4,7,4],[2,8,5,4],[1,12,3,4]])+"<p>Bass-Noten werden eine <b>Oktave höher notiert als sie klingen</b> – sonst bräuchte man sehr viele Hilfslinien. Die App rechnet das automatisch um.</p>",k:"schlüssel f-schlüssel linien"},
 {t:"z",h:"Notenwerte",b:"<p>Ganze (16), Halbe (8), Viertel (4), Achtel (2), Sechzehntel (1) – in Klammern die Anzahl Sechzehntel. Achtel und Sechzehntel haben Fähnchen oder werden pro Schlag mit <b>Balken</b> verbunden. Beispiel: Halbe, Viertel, Achtel, zwei Sechzehntel.</p>"+exStaff([[3,0,5,8],[3,8,5,4],[3,12,5,2],[3,14,5,1],[3,15,5,1]])+ply("33:8 33:4 33:2 33:1 33:1"),k:"ganze halbe viertel achtel sechzehntel balken"},
@@ -4922,7 +5094,7 @@ var HGROUPS={
     ["Noten eingeben",["Notenlängen","Akkorde eingeben","Klavier","Pausen setzen","Tab-Eingabe","Zeilen-Eingabe","Noten-Eingabe","Griffbrett-Eingabe","Erst Rhythmus","Navigation","Tastatur am Rechner"]],
     ["Ändern und bearbeiten",["Werkzeug-Leiste","Diese Note","Takt-Leiste","Takte…","Techniken","Farben und Markierungen"]],
     ["Mehrere Instrumente",["Spuren","Komponieren","Ablauf","Passende Töne","Schlagzeug","Gitarren-Akkorde","Gesang und Liedtext","Textblöcke"]],
-    ["Üben und Abspielen",["Übe-Ansicht","Metronom, Schleife","Abschnitte","Taktart-, Tonart- und Tempowechsel","Übe-Tempo","Lesehilfe","Zählzeiten","Rhythmus unter","Einspielen","Notenlese-Training"]],
+    ["Üben und Abspielen",["Abspielen und Bearbeiten","Suchen und Lernen","Metronom, Schleife","Abschnitte","Taktart-, Tonart- und Tempowechsel","Übe-Tempo","Lesehilfe","Zählzeiten","Rhythmus unter","Einspielen","Notenlese-Training"]],
     ["Speichern und Importieren",["Speichern","Als PDF"]]],
  z:[["Grundlagen",["Notensystem","Tabulatur lesen","Taktart","Hilfslinien"]],
     ["Rhythmus",["Notenwerte","Punktierung","Pausen","Haltebogen"]],
@@ -5173,16 +5345,37 @@ function pbUI(){
   $("pbCin").classList.toggle("on",!!S.countIn);
   document.documentElement.style.setProperty("--pz",S.pz||1);
 }
-function setPlayMode(on){S.playMode=!!on;document.body.classList.toggle("playmode",S.playMode);wake(S.playMode);if(on)pbUI();save();render();
-  if(on)status("Übe-Ansicht: Takt antippen = dort starten · Bearbeiten = zurück zur Eingabe");}
-$("pbEdit").onclick=function(){setPlayMode(false)};
+/* Abspielen ist der Grundzustand; geändert wird nur nach „Bearbeiten“. Beim Beenden lässt sich alles seit „Bearbeiten“ verwerfen. */
+var EDS=null;
+function modeSet(on){S.playMode=!!on;document.body.classList.toggle("playmode",S.playMode);if(on&&S.setTab==="song"&&window.setTabShow)window.setTabShow("play");}
+/* Vergleichsform: unabhängig davon, welche Spur gerade aktiv ist, und von der Reihenfolge der Einträge */
+function edJson(s){
+  s=JSON.parse(JSON.stringify(s));["mod","opened"].forEach(function(k){delete s[k]});
+  if(s.parts&&s.parts.length){var a=s.parts[s.pa||0]||{};a.inst=s.inst||"bass";a.strings=s.strings;
+    s.bars.forEach(function(b){b.p=b.p||{};b.p[a.id]={n:b.n,r:b.r,ly:b.ly};delete b.n;delete b.r;delete b.ly;});delete s.pa;delete s.inst;delete s.strings;}
+  function C(v){if(Array.isArray(v))return v.map(C);if(v&&typeof v==="object"){var o={};Object.keys(v).sort().forEach(function(k){var x=C(v[k]);if(x===undefined||x===null||(typeof x==="object"&&!Array.isArray(x)&&!Object.keys(x).length))return;o[k]=x;});return o;}return v;}
+  return JSON.stringify(C(s));}
+function edClose(){
+  var E=EDS;EDS=null;if(!E||S.songs.indexOf(E.ref)<0||edJson(E.ref)===edJson(JSON.parse(E.json)))return;
+  toast("Änderungen an „"+E.ref.name+"“ gespeichert.",9000,"Verwerfen",function(){
+    var i=S.songs.indexOf(E.ref);if(i<0)return;var was=song(),old=JSON.parse(E.json);
+    S.songs[i]=old;if(was===E.ref)was=old;S.songs=S.songs.filter(function(x){return x===old||x.id!==old.id});S.cur=Math.max(0,S.songs.indexOf(was));
+    if(was===old)loadSong();saveQ();if($("drawer").classList.contains("open"))drawList();toast("Verworfen – „"+old.name+"“ ist wieder wie vor dem Bearbeiten.",4000);});
+}
+function setPlayMode(on){
+  if(on)edClose();else if(!EDS){if(P)stop();EDS={ref:song(),json:JSON.stringify(song())};var d=$("toast");if(d)d.classList.remove("show");}
+  modeSet(on);wake(S.playMode);if(on)pbUI();saveQ();render();
+  status(on?"Takt antippen = dort starten":"");}
+function lockHint(){toast("Gesperrt, damit nichts aus Versehen geändert wird.",5000,"Bearbeiten",function(){setPlayMode(false)});}
+$("pbEdit").onclick=function(){setPlayMode(false)};$("edDone").onclick=function(){setPlayMode(true)};
+$("pbLoop").onclick=function(){$("loopQ").click()};
 $("pbPlay").onclick=function(){togglePlay()};
 var SPDS=[50,60,70,80,90,100];
 function pbSpeed(d){var sp=S.speed||100,i=SPDS.indexOf(sp);if(i<0)i=SPDS.length-1;i=Math.max(0,Math.min(SPDS.length-1,i+d));setSel("spdSel",SPDS[i]);pbUI();}
 $("pbSlow").onclick=function(){pbSpeed(-1)};$("pbFast").onclick=function(){pbSpeed(1)};$("pbSpd").onclick=function(){setSel("spdSel",100);pbUI();};
 $("pbMet").addEventListener("click",function(e){var x=e.target.closest("[data-met]");if(!x)return;setSel("metMode",x.dataset.met);pbUI();});
 $("pbCin").onclick=function(){var c=$("countIn");c.checked=!c.checked;c.dispatchEvent(new Event("change"));pbUI();};
-$("pbZo").onclick=function(){S.pz=Math.max(0.8,Math.round(((S.pz||1)-0.15)*100)/100);pbUI();save();if(pzNarrow())render();};
+$("pbZo").onclick=function(){S.pz=Math.max(0.8,Math.round(((S.pz||1)-0.15)*100)/100);pbUI();saveQ();if(pzNarrow())render();};
 $("pbZi").onclick=function(){S.pz=Math.min(2,Math.round(((S.pz||1)+0.15)*100)/100);pbUI();save();if(pzNarrow())render();};
 (function(){var nw=pzNarrow(),tm=null;window.addEventListener("resize",function(){clearTimeout(tm);tm=setTimeout(function(){var n2=pzNarrow();if(n2!==nw){nw=n2;if(S.playMode&&(S.pz||1)!==1)render();}},250);});})();
 (function(){var g=$("padGrip"),pad=$("pad"),dr=null;if(!g)return;
@@ -5770,7 +5963,7 @@ function openMore(){$("moreMenu").classList.add("open");$("moreMenu").setAttribu
 function closeMore(){$("moreMenu").classList.remove("open");$("moreMenu").setAttribute("aria-hidden","true");$("moreBtn").setAttribute("aria-expanded","false");}
 $("moreBtn").onclick=function(){if($("moreMenu").classList.contains("open"))closeMore();else openMore();};
 $("moreMenu").addEventListener("click",function(e){if(e.target===$("moreMenu")||e.target.closest("button"))closeMore();});
-function openSettings(tab){if(typeof tab==="string"&&window.setTabShow)window.setTabShow(tab);renderPartSet();$("setDlg").classList.add("open");}
+function openSettings(tab){if(S.playMode&&S.setTab==="song"&&window.setTabShow)window.setTabShow("play");if(typeof tab==="string"&&window.setTabShow)window.setTabShow(tab);renderPartSet();$("setDlg").classList.add("open");}
 function renderPartSet(){
   var sg=song(),el=$("partSet");if(!el)return;
   if(!sg.parts||sg.parts.length<2){el.innerHTML='<p>Eine Spur ('+INAME[instOf()]+'). Mit ＋ kommt ein weiteres Instrument dazu – alle Spuren spielen zusammen, das PDF wird eine Partitur.</p>';return;}
@@ -5790,7 +5983,7 @@ $("setBtn").onclick=openSettings;
 $("bpmOut").onclick=openSettings;
 function bpmLabel(){var sp=S.speed||100,o=$("bpmOut");o.textContent=song().bpm;o.setAttribute("data-sub",sp===100?"bpm":"bpm · "+sp+" %");o.classList.toggle("slow",sp!==100);;if(S.playMode&&typeof pbUI==="function")pbUI();}
 $("spdSel").value=String(S.speed||100);
-$("spdSel").onchange=function(){S.speed=+this.value;bpmLabel();save();status(S.speed===100?"Übe-Tempo 100 % – Originaltempo":"Übe-Tempo "+S.speed+" % = "+Math.round(effBpm())+" bpm (Stück bleibt auf "+song().bpm+")");};
+$("spdSel").onchange=function(){S.speed=+this.value;lnGet(lnKey(song()),true).sp=S.speed;bpmLabel();save();status(S.speed===100?"Übe-Tempo 100 % – Originaltempo":"Übe-Tempo "+S.speed+" % = "+Math.round(effBpm())+" bpm (Stück bleibt auf "+song().bpm+")");};
 bpmLabel();
 $("setClose").onclick=function(){$("setDlg").classList.remove("open");};
 $("setDlg").addEventListener("click",function(e){if(e.target===$("setDlg"))$("setDlg").classList.remove("open");});
@@ -7893,8 +8086,8 @@ function tcCommit(where){
   bars.forEach(function(b){delete b.split;delete b.tsig;var q=b.srcX;delete b.srcX;if(!pid||!q){delete b.srcA;return;}var st=TC.staves[q[0]],g0=tcG(st,q[1]),g1=tcG(st,q[2]),W=TC.W,H=TC.H;
     b.src={ph:pid,x0:+(q[1]/W).toFixed(5),x1:+(q[2]/W).toFixed(5),t0:+(g0.top/H).toFixed(5),b0:+(g0.bot/H).toFixed(5),t1:+(g1.top/H).toFixed(5),b1:+(g1.bot/H).toFixed(5),a:(b.srcA||[]).map(function(a){return [a[0],+(a[1]/W).toFixed(5)]})};delete b.srcA;});
   if(oldOpen)OPEN[nstr()]=oldOpen;
-  if(where==="new"){var sg=newSongObj("Abgezeichnet "+new Date().toLocaleDateString("de-DE"));sg.bars=bars;sg.strings=nstr();if(tNew&&tNew!=="std")sg.tune=tNew;sg.sig=sig0;if(bars[0])delete bars[0].sig;sg.key=TC.k;sg.acc=TC.k<0?"b":"#";S.songs.push(sg);S.cur=S.songs.length-1;loadSong();}
-  else{pushUndo();var s0=song(),at=where==="cur"?Math.min(s0.bars.length,cursor.bar+1):s0.bars.length;
+  if(where==="new"){var sg=newSongObj("Abgezeichnet "+new Date().toLocaleDateString("de-DE"));sg.bars=bars;sg.strings=nstr();if(tNew&&tNew!=="std")sg.tune=tNew;sg.sig=sig0;if(bars[0])delete bars[0].sig;sg.key=TC.k;sg.acc=TC.k<0?"b":"#";S.songs.push(sg);S.cur=S.songs.length-1;loadSong();setPlayMode(false);}
+  else{setPlayMode(false);pushUndo();var s0=song(),at=where==="cur"?Math.min(s0.bars.length,cursor.bar+1):s0.bars.length;
     if(where==="end"&&s0.bars.length&&s0.bars.every(isEmptyBar)){at=0;s0.bars.length=0;}
     else if(where==="end"&&s0.bars.length&&isEmptyBar(s0.bars[s0.bars.length-1]))at=s0.bars.length-1,s0.bars.pop();
     var oldSig=at>0?sigStrAt(at-1):validSig(s0.sig),oldKey=keyAt(Math.max(0,at-1));
@@ -7942,7 +8135,7 @@ function isEmptyBar(b){return !b||(!Object.keys(b.n||{}).length&&!b.r&&!b.ly&&!b
 })();
 if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 /* App aktualisieren: Datei-Zwischenspeicher leeren und neu laden (Stücke liegen getrennt davon und bleiben) */
-var APPV="basstab-v134";
+var APPV="basstab-v135";
 function appUpdate(){
   try{status("Lade die neueste Version …");}catch(e){}
   var go=function(){setTimeout(function(){location.reload()},150)};
@@ -7966,7 +8159,7 @@ if(["s","m","l"].indexOf(S.refSize)<0)S.refSize="s";
 if(ZOOMS.indexOf(S.refZoom)<0)S.refZoom=1;
 setMode(S.mode==="note"||S.mode==="fb"||S.mode==="line"?S.mode:"tab");
 if(S.hear===undefined)S.hear=true;toolButtons();
-applyIcons();padState();setLen([1,2,3,4,6,8,16].indexOf(S.lastLen)>=0?S.lastLen:2,true);loadSong();syncSegs();instUI();if(S.playMode){document.body.classList.add("playmode");pbUI();wake(true);}
+applyIcons();padState();setLen([1,2,3,4,6,8,16].indexOf(S.lastLen)>=0?S.lastLen:2,true);loadSong();syncSegs();instUI();pbUI();wake(true);
 })();
 </script>
 </body>
