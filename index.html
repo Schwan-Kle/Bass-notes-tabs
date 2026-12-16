@@ -2307,7 +2307,7 @@ function setFret(f){
   if(armLeg)n.h=1;if(armAcc)n.a=1;
   var oe=oldEndAt(cursor.bar,cursor.step);
   bar.n[cursor.str+"_"+cursor.step]=n;
-  fitFollowing(cursor.bar,cursor.step,cursor.step+len,oe);
+  overFollowing(cursor.bar,cursor.step,cursor.step+len);
   last={bar:cursor.bar,str:cursor.str,step:cursor.step};
   armLeg=false;armAcc=false;
   var rvd=autoVoice(cursor.bar,cursor.step);flagButtons();
@@ -2436,6 +2436,19 @@ function del(){
   if(bar.n[key]){pushUndo();delete bar.n[key];render();save();}
   else advance(-1);
 }
+/* Überschreiben (Standard): eine längere Note überdeckt die folgenden – ganz überdeckte fallen weg,
+   angeschnittene beginnen hinter ihr und werden kürzer; eine kürzere Note lässt eine Lücke (Pause). Nichts wird verschoben. */
+function overFollowing(b,t,newEnd){
+  var bar=song().bars[b];if(!bar)return 0;var HM=null,hand=null,k,lost=0,cut=0;
+  if(isPiano()){var ck=cursor.str+"_"+t;if(cursor.bar===b&&bar.n[ck])hand=handOf(bar,ck);if(hand){HM={};for(k in bar.n)HM[k]=handOf(bar,k);}}
+  var keys=Object.keys(bar.n);
+  keys.forEach(function(k){if(HM&&HM[k]!==hand)return;var q=k.split("_"),t2=+q[1],n=bar.n[k];if(!(t2>t&&t2<newEnd))return;
+    var e2=t2+n.len;delete bar.n[k];
+    if(e2>newEnd&&!bar.n[q[0]+"_"+newEnd]&&!(isTrip(b,newEnd)&&newEnd%4===3)){n.len=e2-newEnd;bar.n[q[0]+"_"+newEnd]=n;cut++;}else lost++;});
+  if(bar.r)for(var rk in bar.r){var rt=+rk;if(rt>t&&rt<newEnd){var re=rt+bar.r[rk];delete bar.r[rk];if(re>newEnd)bar.r[newEnd]=re-newEnd;}}
+  if(lost||cut)setTimeout(function(){toast((lost?lost+(lost===1?" Note":" Noten")+" überschrieben":"")+(lost&&cut?", ":"")+(cut?cut+(cut===1?" Note":" Noten")+" dahinter gekürzt":"")+" (↶ holt sie zurück).",4000);},30);
+  return lost;
+}
 function fitFollowing(b,t,newEnd,oldEnd,hand){
   var bar=song().bars[b];if(!bar||(bar.tb&&Object.keys(bar.tb).length))return 0;
   var st=sigAt(b).steps,next=1e9,k,HM=null;
@@ -2478,7 +2491,7 @@ function setLen(l,silent){
   if(silent)return;
   var n=noteAt(cursor.bar,cursor.str,cursor.step);
   if(n){var L2=isTrip(cursor.bar,cursor.step)?tripLen(cursor.bar,cursor.step,tripSlotsOf(l)):l,sn=stepNotes(),grp=sn.length>1?sn.map(function(x){return x.n}):[n];
-    if(grp.some(function(q){return q.len!==L2})){pushUndo();var oe=cursor.step+Math.max.apply(null,grp.map(function(q){return q.len}));grp.forEach(function(q){q.len=L2;delete q.chk;});fitFollowing(cursor.bar,cursor.step,cursor.step+L2,oe);render();save();if(grp.length>1)status("Länge für alle "+grp.length+" Töne des Akkords gesetzt");}}
+    if(grp.some(function(q){return q.len!==L2})){pushUndo();var oe=cursor.step+Math.max.apply(null,grp.map(function(q){return q.len}));grp.forEach(function(q){q.len=L2;delete q.chk;});overFollowing(cursor.bar,cursor.step,cursor.step+L2);render();save();if(grp.length>1)status("Länge für alle "+grp.length+" Töne des Akkords gesetzt");}}
 }
 function toggleFlag(which){
   var n=noteAt(cursor.bar,cursor.str,cursor.step);
@@ -4824,7 +4837,7 @@ var HELP=[
 {t:"e",h:"Einspielen und Stimmgerät",b:"<ul><li><b>⋯ → 🎙 Einspielen</b>: Cursor auf den Starttakt setzen, Tempo wählen, „Aufnahme starten“. Nach 1 Takt Einzähler spielst du zum Metronom; „Stopp &amp; übernehmen“ schreibt Noten und Tab. Liegen die Noten durchgehend zu früh/spät: Regler „Verzögerung ausgleichen“.</li><li><b>⋯ → 🎯 Stimmgerät</b>: zeigt Ton, Abweichung in Cent und die nächste Saite.</li></ul><p>Beides braucht das Mikrofon und geht nur in der installierten App.</p>",k:"einspielen aufnahme mikrofon stimmgerät stimmen tuner"},
 /* ===== Eingabe ===== */
 {t:"e",h:"So funktioniert die Eingabe",b:"<p>Jedes Kästchen in der Tabulatur ist ein <b>Sechzehntel</b> auf einer Saite. Tippe ein Kästchen an – das gelbe Feld ist der <b>Cursor</b> (Takt, Saite, Zeitpunkt). Dann zuerst die <b>Notenlänge</b> wählen und danach den <b>Bund</b> (Tab-Eingabe) oder den <b>Ton</b> (Noten-Eingabe).</p><p>Mit <b>Auto→</b> springt der Cursor nach jeder Note um ihre Länge weiter, so kannst du eine Linie einfach durchtippen. Die Statuszeile unter dem Kopf zeigt immer Takt, Schlag, Saite, Bund und Tonname am Cursor.</p>",k:"cursor auto statuszeile anfang"},
-{t:"e",h:"Notenlängen",b:"<table><tr><th>Knopf</th><th>Name</th><th>Sechzehntel</th></tr><tr><td>1/16</td><td>Sechzehntel</td><td>1</td></tr><tr><td>1/8</td><td>Achtel</td><td>2</td></tr><tr><td>1/8.</td><td>punktierte Achtel</td><td>3</td></tr><tr><td>1/4</td><td>Viertel</td><td>4</td></tr><tr><td>1/4.</td><td>punktierte Viertel</td><td>6</td></tr><tr><td>1/2</td><td>Halbe</td><td>8</td></tr><tr><td>1/1</td><td>Ganze</td><td>16</td></tr></table><p>Steht der Cursor auf einer Note, ändert ein Längen-Knopf deren Länge. Ein grüner Balken hinter einer Zahl zeigt, wie lange die Note klingt. Bei einem Akkord gilt die Länge für alle Töne an dieser Stelle. In einer Triole gilt: 1/8 oder kürzer = eine Triolenachtel, 1/4 = Triolenviertel (zwei), 1/2 = Triolenhalbe (vier), 1/4. = ein Schlag (drei).</p>",k:"länge dauer punktiert"},
+{t:"e",h:"Notenlängen",b:"<table><tr><th>Knopf</th><th>Name</th><th>Sechzehntel</th></tr><tr><td>1/16</td><td>Sechzehntel</td><td>1</td></tr><tr><td>1/8</td><td>Achtel</td><td>2</td></tr><tr><td>1/8.</td><td>punktierte Achtel</td><td>3</td></tr><tr><td>1/4</td><td>Viertel</td><td>4</td></tr><tr><td>1/4.</td><td>punktierte Viertel</td><td>6</td></tr><tr><td>1/2</td><td>Halbe</td><td>8</td></tr><tr><td>1/1</td><td>Ganze</td><td>16</td></tr></table><p>Steht der Cursor auf einer Note, ändert ein Längen-Knopf deren Länge. Ein grüner Balken hinter einer Zahl zeigt, wie lange die Note klingt. Bei einem Akkord gilt die Länge für alle Töne an dieser Stelle. Eine längere Note <b>überschreibt</b> die folgenden (angeschnittene werden kürzer, ganz überdeckte fallen weg); eine kürzere lässt eine Pause. Verschoben wird nichts – ↶ holt Überschriebenes zurück. In einer Triole gilt: 1/8 oder kürzer = eine Triolenachtel, 1/4 = Triolenviertel (zwei), 1/2 = Triolenhalbe (vier), 1/4. = ein Schlag (drei).</p>",k:"länge dauer punktiert"},
 {t:"e",h:"Grundleiste (unten, immer gleich)",b:"<p>Ganz unten im Eingabefeld steht in jeder Eingabeart dieselbe Leiste – auch wenn du nach oben scrollst:</p><ul><li><b>← zurück / → vor</b>: Cursor einen Schritt bewegen.</li><li><b>⇩ / ⇧ Oktave</b>: Note am Cursor eine Oktave tiefer/höher – auch bei Tab und Klaviertasten.</li><li><b>⌫ Löschen</b>: Note am Cursor löschen.</li><li><b>↶ Zurück</b>: letzte Änderung zurücknehmen (Strg+Z).</li><li><b>↷ Vor</b>: Zurückgenommenes wiederherstellen (Strg+Y).</li></ul>",k:"grundleiste löschen rückgängig wiederherstellen redo undo oktave korrigieren fehler"},
 {t:"e",h:"Tab-Eingabe (Bund-Zahlen)",b:"<p><b>0–24</b> setzt den Bund auf der Cursor-Saite (0 = leere Saite). <b>x</b> = Dead Note (gedämpfter, perkussiver Ton ohne Tonhöhe). <b>⌫</b> löscht die Note am Cursor; ist dort keine, geht der Cursor einen Schritt zurück.</p>"+exTab([[3,0,"0"],[3,4,"3"],[2,8,"x"],[2,10,"2"],[1,12,"0"]])+"<p>Oben ist die G-Saite, unten die E-Saite – wie beim Blick von oben auf den Bass.</p>",k:"bund tab dead note löschen"},
 {t:"e",h:"Rhythmus unter der Tabulatur",b:"<p>In der Ansicht <b>nur Tab</b> steht unter jeder Tab-Zeile automatisch der Rhythmus: <b>Hälse</b> unter jeder Zahl, <b>ein Balken</b> = Achtel, <b>zwei Balken</b> = Sechzehntel, Fähnchen bei einzelnen Achteln/Sechzehnteln, kurzer Hals mit Kreis = Halbe, Kreis = Ganze, Punkt = punktiert. Pausen erscheinen als kleine Pausenzeichen. In „Noten + Tab“ entfällt die Zeile, weil die Noten den Rhythmus schon zeigen.</p>",k:"rhythmus tab hälse balken nur tab"},
@@ -5074,7 +5087,7 @@ function placeRhythm(l){
   var oe=oldEndAt(cursor.bar,cursor.step);
   for(var q=0;q<nstr();q++)delete bar.n[q+"_"+cursor.step];
   var n={f:f,len:len,ph:1};bar.n[s+"_"+cursor.step]=n;
-  fitFollowing(cursor.bar,cursor.step,cursor.step+len,oe);
+  overFollowing(cursor.bar,cursor.step,cursor.step+len);
   cursor.str=s;last={bar:cursor.bar,str:s,step:cursor.step};
   render();save();
   if(S.hear&&!P&&audioReady())playNote({f:"x"},s,ctx.currentTime+0.02,0.1);
@@ -7929,7 +7942,7 @@ function isEmptyBar(b){return !b||(!Object.keys(b.n||{}).length&&!b.r&&!b.ly&&!b
 })();
 if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 /* App aktualisieren: Datei-Zwischenspeicher leeren und neu laden (Stücke liegen getrennt davon und bleiben) */
-var APPV="basstab-v133";
+var APPV="basstab-v134";
 function appUpdate(){
   try{status("Lade die neueste Version …");}catch(e){}
   var go=function(){setTimeout(function(){location.reload()},150)};
