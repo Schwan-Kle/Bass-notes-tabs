@@ -1792,7 +1792,7 @@ function tabRhythmSVG(b){
     if(L[i2].base<4){while(j+1<L.length&&L[j+1].base<4&&Math.floor(L[j+1].t/beat)===Math.floor(L[i2].t/beat))j++;}
     if(j>i2){
       var xa=X(L[i2].t),xb=X(L[j].t),bs0=Math.floor(L[i2].t/beat)*beat;
-      if(L[i2].t>bs0&&!(bar.tb&&beat===4&&bar.tb[bs0/4]))xa=X(bs0);
+      if(L[i2].t>bs0&&!occ[bs0]&&!(bar.tb&&beat===4&&bar.tb[bs0/4]))xa=X(bs0);
       o.push('<rect class="bm" x="'+r(xa)+'" y="'+(bot-3)+'" width="'+r(xb-xa)+'" height="3"/>');
       for(var kk=i2;kk<=j;kk++){
         if(L[kk].base!==1)continue;var xk=X(L[kk].t);
@@ -2065,7 +2065,7 @@ function staffSVG0(b,NI){
       var up=slash||dB>dA,sx=up?hx:-hx;
       var x0=X(L[i].t)+sx,x1=X(L[j].t)+sx;
       var ya=up?Y(L[i].hi)-3.3*sp:Y(L[i].lo)+3.3*sp,yb=up?Y(L[j].hi)-3.3*sp:Y(L[j].lo)+3.3*sp;
-      var bsE=Math.floor(L[i].t/beat)*beat,ext=L[i].t>bsE&&!(bar.tb&&beat===4&&bar.tb[bsE/4]);
+      var bsE=Math.floor(L[i].t/beat)*beat,obE=NI.off?NI.off[b]:b*st,ext=L[i].t>bsE&&!NI.occ[obE+bsE]&&!(bar.tb&&beat===4&&bar.tb[bsE/4]);
       if(ext){if(up)ya=yb=Math.min(ya,yb,Y(8)-4);else ya=yb=Math.max(ya,yb,Y(0)+4);}
       var dd=Math.max(-sp*0.9,Math.min(sp*0.9,(yb-ya)*0.5)),kq=x1>x0?dd/(x1-x0):0;
       var BY=function(xx){return ya+(xx-x0)*kq;},sh=0;
@@ -2083,7 +2083,7 @@ function staffSVG0(b,NI){
       ya+=up?-clr:clr;
       for(k=i;k<=j;k++){L[k].up=up;L[k].end=BY(X(L[k].t)+sx);L[k].beamed=1;}
       var xa=x0,xb=x1,bs0=Math.floor(L[i].t/beat)*beat,TH=3.1;
-      if(L[i].t>bs0&&!(bar.tb&&beat===4&&bar.tb[bs0/4]))xa=X(bs0)+sx;
+      if(ext)xa=X(bs0)+sx;
       var beamP=function(u,v,off){u-=0.37;v+=0.37;var a1=BY(u)+(up?off:-off),b1=BY(v)+(up?off:-off),t2=up?TH:-TH;
         return '<path class="bm" d="M'+r(u)+' '+r(a1)+'L'+r(v)+' '+r(b1)+'L'+r(v)+' '+r(b1+t2)+'L'+r(u)+' '+r(a1+t2)+'Z"/>';};
       o.push(beamP(xa,xb,0));
@@ -8153,7 +8153,7 @@ function isEmptyBar(b){return !b||(!Object.keys(b.n||{}).length&&!b.r&&!b.ly&&!b
 })();
 if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 /* App aktualisieren: Datei-Zwischenspeicher leeren und neu laden (Stücke liegen getrennt davon und bleiben) */
-var APPV="basstab-v138";
+var APPV="basstab-v139";
 function appUpdate(){
   try{status("Lade die neueste Version …");}catch(e){}
   var go=function(){setTimeout(function(){location.reload()},150)};
