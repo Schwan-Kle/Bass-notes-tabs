@@ -1560,10 +1560,15 @@ var TUNINGS={4:[{id:"std",n:"Standard",s:"E A D G",d:[0,0,0,0]},{id:"dropd",n:"D
   5:[{id:"std",n:"Standard",s:"H E A D G",d:[0,0,0,0,0]},{id:"half",n:"Halbton tiefer",s:"B Es As Des Ges",d:[-1,-1,-1,-1,-1]},{id:"dropa",n:"Drop A",s:"A E A D G",d:[0,0,0,0,-2]}]};
 var TPCN=["C","Cis","D","Es","E","F","Fis","G","As","A","B","H"];
 function tuneOf(ns,id){var L=TUNINGS[ns]||[];if(id===undefined){try{id=song().tune||"std";}catch(_){id="std";}}return L.filter(function(t){return t.id===id})[0]||L[0];}
-function applyTune(){[4,5].forEach(function(ns){var t=tuneOf(ns);OPEN[ns]=BASE_OPEN[ns].map(function(v,i){return v+t.d[i]});SNAME[ns]=OPEN[ns].map(function(m){return TPCN[m%12]});});}
+/* tkeep: „wie Noten-Vorlage“ – Noten und Griffe stehen wie in Standardstimmung, die Wiedergabe klingt um die Stimmung tiefer (TOFF) */
+var TOFF={4:[0,0,0,0],5:[0,0,0,0,0]};
+function tuneKeep(){try{return !!song().tkeep;}catch(_){return false;}}
+function applyTune(){var kp=tuneKeep();[4,5].forEach(function(ns){var t=tuneOf(ns);TOFF[ns]=kp?t.d.slice():t.d.map(function(){return 0});OPEN[ns]=BASE_OPEN[ns].map(function(v,i){return v+(kp?0:t.d[i])});SNAME[ns]=kp?["G","D","A","E","H"].slice(0,ns):OPEN[ns].map(function(m){return TPCN[m%12]});});}
 /* Stimmung wechseln: Töne bleiben, Griffe werden umgerechnet (passt ein Ton nicht mehr auf die Saite, wandert er auf eine andere) */
-function setTune(id){var sg=song(),ns=sg.strings===5?5:4,oldO=OPEN[ns].slice(),t=tuneOf(ns,id),newO=BASE_OPEN[ns].map(function(v,i){return v+t.d[i]}),lost=0;
-  if((sg.tune||"std")===t.id)return 0;pushUndo();
+function setTune(id,keep){var sg=song(),ns=sg.strings===5?5:4,oldO=OPEN[ns].slice(),t=tuneOf(ns,id),newO=BASE_OPEN[ns].map(function(v,i){return v+t.d[i]}),lost=0;
+  if((sg.tune||"std")===t.id&&!!sg.tkeep===!!keep)return 0;pushUndo();
+  if(keep||sg.tkeep){/* Griffe bleiben stehen: nur Stimmung bzw. Modus umschalten */
+    if(t.id==="std"){delete sg.tune;delete sg.tkeep;}else{sg.tune=t.id;if(keep)sg.tkeep=1;else delete sg.tkeep;}applyTune();return 0;}
   var remap=function(nm,nsx){if(!nm)return nm;var out={},keys=Object.keys(nm);
     keys.forEach(function(key){var q=key.split("_"),k=+q[0],pos=q[1],n=nm[key];if(k>=nsx||typeof n.f!=="number"){out[key]=n;return;}var M=oldO[k]+n.f,nf=M-newO[k];
       if(nf>=0&&nf<=24&&!out[k+"_"+pos]){n.f=nf;out[k+"_"+pos]=n;return;}
@@ -1637,14 +1642,14 @@ function saveNow(){
 window.addEventListener("pagehide",function(){if(saveT){clearTimeout(saveT);saveNow();}});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&saveT){clearTimeout(saveT);saveNow();}});
 var REDO=[];
-function snapU(){var sg=song();return JSON.stringify({b:sg.bars,i:sg.inst||null,s:sg.strings,pa:sg.pa||0,ps:sg.parts||null,fm:sg.form||null,nm:sg.name,bpm:sg.bpm,k:sg.key||0,ac:sg.acc||"b",sg:sg.sig,tn:sg.tune||null,cu:[cursor.bar,cursor.step,cursor.str]});}
+function snapU(){var sg=song();return JSON.stringify({b:sg.bars,i:sg.inst||null,s:sg.strings,pa:sg.pa||0,ps:sg.parts||null,fm:sg.form||null,nm:sg.name,bpm:sg.bpm,k:sg.key||0,ac:sg.acc||"b",sg:sg.sig,tn:sg.tune||null,tk:sg.tkeep?1:0,cu:[cursor.bar,cursor.step,cursor.str]});}
 var UTAG={t:"",at:0};
 /* Für Regler/wiederholte Eingaben: nur ein Undo-Schritt pro Serie (1,5 s) */
 function pushUndoTag(tag){var n=Date.now();if(UTAG.t===tag&&n-UTAG.at<1500){UTAG.at=n;return;}pushUndo();UTAG.t=tag;UTAG.at=n;}
 function pushUndo(){UTAG.t="";if(typeof tplGuard==="function")tplGuard();if(typeof autoStand==="function")autoStand();undo.push(snapU());if(undo.length>200)undo.shift();REDO=[];undoUI();}
 function undoUI(){var u=document.getElementById("undoBtn"),r=document.getElementById("redoBtn");if(u)u.disabled=!undo.length;if(r)r.disabled=!REDO.length;}
 function popUndo(){restoreU(undo.pop());}
-function restoreU(str){var o=JSON.parse(str),sg=song();if(Array.isArray(o)){sg.bars=o;return;}sg.bars=o.b;if(o.i)sg.inst=o.i;else delete sg.inst;sg.strings=o.s;if(o.ps){sg.parts=o.ps;sg.pa=o.pa;}else{delete sg.parts;delete sg.pa;}if(o.fm)sg.form=o.fm;else delete sg.form;if(o.nm!==undefined){sg.name=o.nm;sg.bpm=o.bpm;sg.key=o.k;sg.acc=o.ac;sg.sig=validSig(o.sg);if(typeof metaUI==="function")metaUI();}if(o.tn!==undefined){if(o.tn)sg.tune=o.tn;else delete sg.tune;}applyTune();if(o.cu&&sg.bars.length){cursor.bar=Math.min(o.cu[0],sg.bars.length-1);cursor.step=o.cu[1];cursor.str=o.cu[2];}if(cursor.str>=nstr())cursor.str=nstr()-1;if(typeof instUI==="function")instUI();}
+function restoreU(str){var o=JSON.parse(str),sg=song();if(Array.isArray(o)){sg.bars=o;return;}sg.bars=o.b;if(o.i)sg.inst=o.i;else delete sg.inst;sg.strings=o.s;if(o.ps){sg.parts=o.ps;sg.pa=o.pa;}else{delete sg.parts;delete sg.pa;}if(o.fm)sg.form=o.fm;else delete sg.form;if(o.nm!==undefined){sg.name=o.nm;sg.bpm=o.bpm;sg.key=o.k;sg.acc=o.ac;sg.sig=validSig(o.sg);if(typeof metaUI==="function")metaUI();}if(o.tn!==undefined){if(o.tn)sg.tune=o.tn;else delete sg.tune;if(o.tk)sg.tkeep=1;else delete sg.tkeep;}applyTune();if(o.cu&&sg.bars.length){cursor.bar=Math.min(o.cu[0],sg.bars.length-1);cursor.step=o.cu[1];cursor.str=o.cu[2];}if(cursor.str>=nstr())cursor.str=nstr()-1;if(typeof instUI==="function")instUI();}
 /* ---------- Passende Töne markieren ---------- */
 function harmCtx(){
   var k=keyN(),ton=((k*7)%12+12)%12,scale={};[0,2,4,5,7,9,11].forEach(function(d){scale[(ton+d)%12]=1;});
@@ -3168,7 +3173,7 @@ function playNote(n,s,t,dur){
   if(isDrums())return playDrum(n,s,t);
   var v=S.bassVol/100*DYN;if(v<=0)return;
   var dead=n.f==="x"||n.ph,fr=dead?0:n.f,slp=!!n.sl,pop=!!n.pp,gh=!!n.gh;
-  var base=OPEN[nstr()][s]+(S.octUp?12:0),m=base+fr;
+  var base=OPEN[nstr()][s]+((TOFF[nstr()]||[])[s]||0)+(S.octUp?12:0),m=base+fr;
   /* Geräuschanteil (Daumen-Schlag, Anreißen, abgedämpfte Saite) */
   function nzHit(len,type,fq,q,p){var src=ctx.createBufferSource(),bf=ctx.createBiquadFilter(),gg=ctx.createGain();src.buffer=noiseBuf();bf.type=type;bf.frequency.value=fq;bf.Q.value=q;gg.gain.setValueAtTime(Math.max(0.0009,p),t);gg.gain.exponentialRampToValueAtTime(0.0008,t+len);src.connect(bf);bf.connect(gg);gg.connect(OUT());src.start(t);src.stop(t+len+0.02);fin(src,[src,bf,gg]);}
   if(n.hm&&!dead){var HM={12:12,7:19,19:19,5:24,24:24,4:28,9:28,16:28};if(HM[fr]!==undefined)m=base+HM[fr];}
@@ -5112,7 +5117,7 @@ var HELP=[
 {t:"w",h:"Tempo",b:"<p>Das Tempo wird in <b>bpm</b> (Schläge pro Minute) angegeben. Italienische Bezeichnungen, ungefähre Bereiche: Largo ~40–60, Adagio ~66–76, Andante ~76–108, Moderato ~108–120, Allegro ~120–156, Presto ~168–200. Zum Üben: so langsam beginnen, dass es fehlerfrei klappt, dann mit dem Tempo-Trainer steigern.</p>",k:"tempo bpm allegro andante"},
 {t:"w",h:"Griffbrett-Muster",b:"<ul><li><b>Oktave</b>: zwei Saiten höher, zwei Bünde weiter.</li><li><b>Quinte</b>: eine Saite höher, zwei Bünde weiter.</li><li><b>Quarte</b>: eine Saite höher, gleicher Bund.</li><li><b>Gleicher Ton</b>: eine Saite höher, fünf Bünde tiefer (Bund 5 = nächste leere Saite).</li><li><b>Lage</b>: eine Hand deckt 4 Bünde ab (ein Finger pro Bund).</li></ul>"+exTab([[3,0,"5"],[2,4,"7"],[1,8,"7"],[3,12,"5"]])+ply("33:4 40:4 45:4 33:4","Grundton – Quinte – Oktave"),k:"griffbrett muster oktave quinte lage"},
 {t:"w",h:"Die Rolle des Basses",b:"<ul><li><b>Grundton auf die 1</b>: gibt dem Akkord das Fundament.</li><li><b>Grundton – Quinte</b>: Klassiker in Country, Rock, Polka.</li><li><b>Approach Note</b>: ein Ton einen Halbton über oder unter dem nächsten Zielton führt dorthin.</li><li><b>Walking Bass</b> (Jazz): durchgehende Viertel, Grundton auf der 1, auf Schlag 4 eine Annäherung an den nächsten Akkord.</li><li><b>ii – V – I</b> (z. B. Dm7 – G7 – C): die häufigste Jazz-Akkordfolge.</li></ul>"+ply("38:4 41:4 45:4 44:4 43:4 47:4 50:4 37:4 36:16","Walking Dm7–G7–C"),k:"rolle groove walking approach grundton 2 5 1"},
-{t:"w",h:"Stimmungen",b:"<ul><li><b>Standard</b>: E A D G (5-Saiter: H E A D G).</li><li><b>Drop D</b>: tiefe E-Saite einen Ganzton tiefer auf D.</li><li><b>Halbton tiefer</b>: Es As Des Ges – häufig im Rock.</li></ul><p>In der App einstellbar je Stück: ⚙ Einstellungen → 🎵 Stück → <b>Stimmung</b> (4 Saiten: Standard, Drop D, Halbton tiefer, Ganzton tiefer, Drop C; 5 Saiten: Standard, Halbton tiefer, Drop A). Die Bundzahlen im Tab gelten dann für die gestimmten Saiten, Saitennamen, Abspielen, Stimmgerät und Export richten sich danach. Beim Umstellen bleiben die Töne gleich und die Griffe werden umgerechnet. Abzeichnen erkennt die Stimmung aus dem Tab und stellt ein neues Stück gleich darauf ein.</p>",k:"stimmung tuning drop d 5-saiter"},
+{t:"w",h:"Stimmungen",b:"<ul><li><b>Standard</b>: E A D G (5-Saiter: H E A D G).</li><li><b>Drop D</b>: tiefe E-Saite einen Ganzton tiefer auf D.</li><li><b>Halbton tiefer</b>: Es As Des Ges – häufig im Rock.</li></ul><p>In der App einstellbar je Stück: ⚙ Einstellungen → 🎵 Stück → <b>Stimmung</b> (4 Saiten: Standard, Drop D, Halbton tiefer, Ganzton tiefer, Drop C; 5 Saiten: Standard, Halbton tiefer, Drop A). Die Bundzahlen im Tab gelten dann für die gestimmten Saiten, Saitennamen, Abspielen, Stimmgerät und Export richten sich danach. Hat das Stück schon Noten, fragt die App beim Umstellen: <b>Wie Noten-Vorlage</b> – Noten und Griffe bleiben stehen, die Wiedergabe klingt tiefer (so sind Vorlagen mit „Tune down ½ step“ geschrieben; zum Mitspielen mit der Originalaufnahme), oder <b>Töne bleiben</b> – die Griffe werden auf die neue Stimmung umgerechnet. Abzeichnen erkennt die Stimmung aus dem Tab und stellt ein neues Stück gleich darauf ein.</p>",k:"stimmung tuning drop d 5-saiter"},
 {t:"w",h:"Spieltechniken",b:"<ul><li><b>Fingerstyle</b>: Zeige- und Mittelfinger im Wechsel.</li><li><b>Plektrum</b>: Ab- und Aufschlag.</li><li><b>Slap</b> (Daumen auf die tiefe Saite) und <b>Pop</b> (Saite anreißen).</li><li><b>Hammer-on / Pull-off / Slide</b>: gebunden spielen.</li><li><b>Ghost/Dead Note</b>: gedämpft, perkussiv.</li><li><b>Palm Mute</b>: Handballen dämpft die Saiten am Steg.</li><li><b>Vibrato</b>: Ton leicht schwingen lassen.</li></ul>",k:"technik slap pop plektrum fingerstyle vibrato"},
 {t:"w",h:"Glossar",b:"<table><tr><td>Riff</td><td>kurze, wiederholte Figur</td></tr><tr><td>Lick</td><td>kurze melodische Floskel</td></tr><tr><td>Fill</td><td>Überleitung am Ende eines Abschnitts</td></tr><tr><td>Groove</td><td>rhythmisches Gefühl einer Linie</td></tr><tr><td>Turnaround</td><td>Akkordfolge, die zum Anfang zurückführt</td></tr><tr><td>Chorus</td><td>ein Durchgang der Form (Jazz) bzw. Refrain</td></tr><tr><td>Voicing</td><td>Lage und Verteilung der Akkordtöne</td></tr><tr><td>Leitton</td><td>Ton einen Halbton unter dem Grundton</td></tr><tr><td>Chromatik</td><td>Fortschreitung in Halbtönen</td></tr><tr><td>Diatonik</td><td>nur Töne der Tonart</td></tr></table>",k:"glossar begriff riff lick fill groove"}
 ];
@@ -7052,7 +7057,7 @@ $("keyDlg").addEventListener("click",function(e){
   else if(d.ktr){transposeSong(+d.ktr);openKeyDlg($("kdT").textContent.indexOf("Neues")===0);return;}
   else if(d.sg){if(P)stop();pushUndo();song().sig=d.sg;ensureSigOption(d.sg);$("sig").value=d.sg;cursor.step=0;}
   else if(d.st){if(P)stop();pushUndo();song().strings=+d.st;$("strings").value=d.st;cursor.str=nstr()-1;tuneUI();}
-  else if(d.tn){tuneChange(d.tn);openKeyDlg($("kdT").textContent.indexOf("Neues")===0);return;}
+  else if(d.tn){var nw=$("kdT").textContent.indexOf("Neues")===0;tuneChange(d.tn,function(){openKeyDlg(nw);});return;}
   else if(b.id==="kdOk"){$("keyDlg").classList.remove("open");return;}
   else return;
   render();save();openKeyDlg($("kdT").textContent.indexOf("Neues")===0);
@@ -7065,7 +7070,20 @@ function optLabel(o){return o.textContent.trim()}
 function tuneUI(){var sel=$("tuneSel");if(!sel)return;var ns=song().strings===5?5:4,cur=tuneOf(ns).id;
   sel.innerHTML=TUNINGS[ns].map(function(t){return '<option value="'+t.id+'"'+(t.id===cur?' selected':'')+'>'+t.n+' ('+t.s+')</option>'}).join("");sel.value=cur;
   if(sel.dataset.seg&&typeof buildSeg==="function")buildSeg(sel);}
-function tuneChange(id){if(P)stop();var lost=setTune(id);OTHC.k=null;tuneUI();render();save();var t=tuneOf(song().strings===5?5:4);
+function tuneChange(id,after){if(P)stop();var sg=song(),t0=tuneOf(sg.strings===5?5:4,id),has=!sg.bars.every(isEmptyBar);
+  var fin2=function(){if(after)after();};
+  if(t0.id==="std"||!has){tuneDo(id,!!sg.tkeep&&t0.id!=="std");fin2();return;}
+  $("keyDlg").classList.remove("open");
+  $("pickT").textContent="Stimmung: "+t0.n+" ("+t0.s+")";
+  $("pickP").textContent="Das Stück hat schon Noten. Wie soll umgestimmt werden?";
+  $("pickL").innerHTML='<button data-tk="1" class="mxgo"><b>Wie Noten-Vorlage</b><br><small>Noten und Griffe bleiben, Wiedergabe klingt '+(t0.d[0]===t0.d[t0.d.length-1]?(t0.d[0]===-1?"½ Ton":"1 Ton")+' tiefer':'wie die gestimmten Saiten')+' – für Vorlagen mit „Tune down …“, zum Mitspielen mit der Aufnahme</small></button>'+
+    '<button data-tk="0" class="mxgo"><b>Töne bleiben</b><br><small>Griffe werden auf die neue Stimmung umgerechnet – das Stück klingt gleich</small></button>';
+  $("pickClose").style.display="";$("pick").classList.add("open");
+  $("pickL").onclick=function(e){var b=e.target.closest("button[data-tk]");if(!b)return;$("pick").classList.remove("open");$("pickClose").onclick=function(){$("pick").classList.remove("open")};tuneDo(id,b.dataset.tk==="1");fin2();};
+  $("pickClose").onclick=function(){$("pick").classList.remove("open");tuneUI();fin2();$("pickClose").onclick=function(){$("pick").classList.remove("open")};};
+}
+function tuneDo(id,keep){var lost=setTune(id,keep);OTHC.k=null;tuneUI();render();save();var t=tuneOf(song().strings===5?5:4);
+  if(song().tkeep){status("Stimmung: "+t.n+" ("+t.s+") wie Noten-Vorlage – Noten und Griffe unverändert, Wiedergabe klingt tiefer.");return;}
   status("Stimmung: "+t.n+" ("+t.s+"). Töne bleiben gleich, die Griffe wurden umgerechnet."+(lost?" "+lost+" Ton"+(lost>1?"e":"")+" passt in der neuen Stimmung auf keine Saite – bitte prüfen.":""));}
 $("tuneSel").onchange=function(){tuneChange(this.value);};
 function enhanceSelect(sel){
@@ -8184,7 +8202,7 @@ function isEmptyBar(b){return !b||(!Object.keys(b.n||{}).length&&!b.r&&!b.ly&&!b
 })();
 if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 /* App aktualisieren: Datei-Zwischenspeicher leeren und neu laden (Stücke liegen getrennt davon und bleiben) */
-var APPV="basstab-v140";
+var APPV="basstab-v141";
 function appUpdate(){
   try{status("Lade die neueste Version …");}catch(e){}
   var go=function(){setTimeout(function(){location.reload()},150)};
