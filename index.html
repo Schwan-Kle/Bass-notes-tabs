@@ -2046,7 +2046,7 @@ function staffSVG0(b,NI){
     var spd=withSP(n,function(){return spellM2(OPEN[ns][s]+(n.f==="x"?0:n.f))});
     if(!evs[t]){evs[t]={t:t,notes:[],len:0};times.push(t);}
     if(slash){if(!evs[t].notes.length)evs[t].notes.push({pos:4,acc:0,slash:true,sn:""});}
-    else evs[t].notes.push({pos:spd.pos,acc:spd.acc,dead:n.f==="x",gh:!!n.gh,hm:!!n.hm,ph:!!n.ph,ck:!!n.chk,si:!!n.si,so:!!n.so,sn:isKeys()?"":SNAME[ns][s]});
+    else evs[t].notes.push({pos:spd.pos,acc:spd.acc,dead:n.f==="x",gh:!!n.gh,bh:!!n.h,hm:!!n.hm,ph:!!n.ph,ck:!!n.chk,si:!!n.si,so:!!n.so,sn:isKeys()?"":SNAME[ns][s]});
     if(n.len>evs[t].len)evs[t].len=n.len;
     if(n.h)evs[t].h=1;if(n.a)evs[t].a=1;
     ["st","si","so","bd","vb","sl","pp","hm","pm"].forEach(function(k){if(n[k])evs[t][k]=1;});
@@ -2163,7 +2163,18 @@ function staffSVG0(b,NI){
       if(nn.gh)o.push('<path class="st" fill="none" stroke-width="1.2" stroke-linecap="round" d="M'+r(x-8)+' '+r(y-5.5)+' Q'+r(x-11)+' '+y+' '+r(x-8)+' '+r(y+5.5)+' M'+r(x+8)+' '+r(y-5.5)+' Q'+r(x+11)+' '+y+' '+r(x+8)+' '+r(y+5.5)+'"/>');
       if(e.dot)o.push('<circle class="fl" cx="'+r(xC+8.5+(anyShf&&e.up?2*hx:0))+'" cy="'+(nn.pos%2===0?y-sp/4:y)+'" r="1.4"/>');
     });
-    if(e.h){
+    var hN=e.notes.filter(function(nt){return nt.bh&&!nt.slash});
+    if(e.h&&hN.length>1){
+      /* Bogen an mehreren Akkordtönen: je Ton ein eigener Bogen, obere Hälfte nach oben, untere nach unten gewölbt */
+      hN.sort(function(a,c){return c.pos-a.pos});
+      var pe2=i>0?L[i-1]:null;
+      hN.forEach(function(nt,k){
+        var dn=k>=Math.ceil(hN.length/2),yb3=Y(nt.pos)+(dn?3.5:-3.5),xa3,ya3=yb3;
+        if(pe2){xa3=X(pe2.t)+7;var best=null,bd=1e9;pe2.notes.forEach(function(q){var dd=Math.abs(q.pos-nt.pos);if(dd<bd){bd=dd;best=q;}});if(best)ya3=Y(best.pos)+(dn?3.5:-3.5);}
+        else xa3=Math.max(2,x-30);
+        o.push(tieArc(xa3,ya3,x-7,yb3,dn));
+      });
+    }else if(e.h){
       var below=e.up,yb2=below?Y(e.lo)+6:Y(e.hi)-6,xa2,ya2;
       if(i>0){var pe=L[i-1];xa2=X(pe.t)+5;ya2=below?Y(pe.lo)+6:Y(pe.hi)-6;}
       else{xa2=Math.max(2,x-30);ya2=yb2;}
@@ -8202,7 +8213,7 @@ function isEmptyBar(b){return !b||(!Object.keys(b.n||{}).length&&!b.r&&!b.ly&&!b
 })();
 if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 /* App aktualisieren: Datei-Zwischenspeicher leeren und neu laden (Stücke liegen getrennt davon und bleiben) */
-var APPV="basstab-v141";
+var APPV="basstab-v142";
 function appUpdate(){
   try{status("Lade die neueste Version …");}catch(e){}
   var go=function(){setTimeout(function(){location.reload()},150)};
