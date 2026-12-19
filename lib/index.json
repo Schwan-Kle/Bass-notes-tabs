@@ -695,6 +695,17 @@
    "inst": "bass"
   },
   {
+   "id": "quintolen-1",
+   "title": "Quintolen 1 – Vierer und Fünfer im Wechsel",
+   "composer": "Übung",
+   "cat": "Übungen",
+   "level": 2,
+   "source": "eigene Übung: Schlag für Schlag 4 Sechzehntel, dann 5 (Quintole); zählen „1 e + e 2 ka di mi ti“",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "quintolen-1.musicxml",
+   "inst": "bass"
+  },
+  {
    "id": "blues-walking",
    "title": "12-Takt-Blues in E – Walking Bass",
    "composer": "Übung",
@@ -703,6 +714,28 @@
    "source": "eigene Übung: Grundton, Terz, Quinte, Annäherung an den nächsten Grundton",
    "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
    "file": "blues-walking.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "quintolen-2",
+   "title": "Quintolen 2 – Wechsel 3, 4, 5, 6",
+   "composer": "Übung",
+   "cat": "Übungen",
+   "level": 3,
+   "source": "eigene Übung: jeder Schlag eine andere Unterteilung (Triole, Sechzehntel, Quintole, Sextole)",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "quintolen-2.musicxml",
+   "inst": "bass"
+  },
+  {
+   "id": "quintolen-3",
+   "title": "Quintolen 3 – Groove mit Pausen und längeren Werten",
+   "composer": "Übung",
+   "cat": "Übungen",
+   "level": 3,
+   "source": "eigene Übung: Quintolen mit Pause und Achtel-Quintolen (2+1+1+1, 1+1+2+1), dazu Sextole und Triole",
+   "license": "Eigene Übung für diese App: CC0 (frei nutzbar)",
+   "file": "quintolen-3.musicxml",
    "inst": "bass"
   },
   {

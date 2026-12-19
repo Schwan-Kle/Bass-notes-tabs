@@ -12,6 +12,8 @@ z. B. C2, F#1, Bb1; r = Pause; mehrere Töne gleichzeitig mit + (z. B. E2+B2+E3:
 Instrument je Stück: inst = bass (Standard), guitar, voice oder piano.
 lage (nur Bass, Zahl oder Liste je Takt) = feste Lage; Lieder, Klassik und Stücke mit griffe=True: bass_griffe() berechnet bequeme Griffe; keys/secs = {Takt: Vorzeichen/Abschnittsname} ab 0.
 Akkordsymbole je Takt: "Sym" oder "Sym@Position" (Position in Sechzehnteln), mehrere mit Komma.
+Tuolen (ein Schlag): N{Ton,Ton:k,…} mit N = 3 (Achteltriole), 5 (Quintole) oder 6 (Sextole); k = Länge in Tuolen-Einheiten
+(Standard 1, Summe = N), Ton auch r; z. B. 5{C2,D2,E2,F2,G2} oder 5{A1:2,r,C2:2}. Zählt als 4 Sechzehntel.
 Aufruf:  python3 tools/bibliothek.py   (im Repo-Hauptordner)
 """
 import json, os
@@ -31,6 +33,26 @@ def split_len(d):
             out.append(v)
             d -= v
     return out
+
+
+DIV = {"q": 4}  # divisions je Viertel: 4, bei Stücken mit Tuolen 60
+TUP = {3: ({1: ("eighth", 0), 2: ("quarter", 0)}, 2), 5: ({1: ("16th", 0), 2: ("eighth", 0), 3: ("eighth", 1), 4: ("quarter", 0)}, 4),
+       6: ({1: ("16th", 0), 2: ("eighth", 0), 3: ("eighth", 1), 4: ("quarter", 0)}, 4)}
+
+
+def tup_items(tok):
+    """N{…} -> (N, [(Ton, k, Zeichen)]) oder None."""
+    if "{" not in tok:
+        return None
+    n, body = tok.split("{", 1)
+    out = []
+    for it in body.rstrip("}").split(","):
+        p, _, rest = it.partition(":")
+        num = "".join(c for c in rest if c.isdigit())
+        out.append((p, int(num or 1), rest[len(num):]))
+    if sum(k for _, k, _ in out) != int(n):
+        raise SystemExit("Tuole %s: Summe der Längen ist nicht %s" % (tok, n))
+    return int(n), out
 
 
 OCT = {"bass": 1, "guitar": 1, "voice": 0, "piano": 0}  # Bass und Gitarre werden eine Oktave höher notiert, als sie klingen
@@ -99,6 +121,14 @@ def stimme(bars):
     """Alle Töne eines Stücks für bass_griffe()."""
     out, dt = [], 0
     for tok in " ".join(bars).split():
+        tu = tup_items(tok)
+        if tu:
+            for p, k, mk in tu[1]:
+                if p != "r":
+                    out.append((p, dt, "h" in mk))
+                    dt = 0
+                dt += k * 4 / tu[0]
+            continue
         p, rest = tok.split(":")
         d = int("".join(c for c in rest if c.isdigit()))
         if p != "r":
@@ -130,20 +160,26 @@ def guitar_pos(ms):
     return [None] * len(ms)
 
 
-def note_xml(p, d, tie_in, tie_out, mark, slur_start, tab=None):
+def note_xml(p, d, tie_in, tie_out, mark, slur_start, tab=None, tup=None):
     if "+" in p or (CUR["inst"] == "guitar" and p != "r" and tab is None):
         ps = p.split("+")
         pos = guitar_pos([midi_of(q) for q in ps]) if CUR["inst"] == "guitar" else [None] * len(ps)
         order = sorted(range(len(ps)), key=lambda k: midi_of(ps[k]))
         tabs = {order[i]: pos[i] for i in range(len(ps))}
-        return "".join(note_xml(q, d, tie_in, tie_out, mark if k == 0 else mark.replace("h", ""), slur_start and k == 0, tabs[k] or False)
+        return "".join(note_xml(q, d, tie_in, tie_out, mark if k == 0 else mark.replace("h", ""), slur_start and k == 0, tabs[k] or False, tup)
                        .replace("<note>", "<note><chord/>" if k else "<note>", 1) for k, q in enumerate(ps))
     """p = Ton oder r; mark: x = Dead Note, a = Akzent, s = staccato, h = gebunden (Hammer-on/Legato) vom Vorton."""
     if CUR["inst"] == "bass" and CUR["lage"] is not None and p != "r":
         tab = bass_pos(p, CUR["lage"])
     elif tab is None and CUR["griffe"] and p != "r":
         tab = CUR["griffe"][0]
-    typ, dot = TYPES[d]
+    if tup:  # (N, k, start, stop)
+        n, k, t0, t1 = tup
+        typ, dot = TUP[n][0][k]
+        dur = DIV["q"] * k // n
+    else:
+        typ, dot = TYPES[d]
+        dur = d * DIV["q"] // 4
     x = "<note>"
     if p == "r":
         x += "<rest/>"
@@ -156,17 +192,23 @@ def note_xml(p, d, tie_in, tie_out, mark, slur_start, tab=None):
         octave = int(rest) + OCT[CUR["inst"]]
         x += "<pitch><step>%s</step>%s<octave>%d</octave></pitch>" % (
             step, "<alter>%d</alter>" % alter if alter else "", octave)
-    x += "<duration>%d</duration>" % d
+    x += "<duration>%d</duration>" % dur
     if tie_in:
         x += '<tie type="stop"/>'
     if tie_out:
         x += '<tie type="start"/>'
     x += "<voice>1</voice><type>%s</type>%s" % (typ, "<dot/>" if dot else "")
+    if tup:
+        x += "<time-modification><actual-notes>%d</actual-notes><normal-notes>%d</normal-notes></time-modification>" % (tup[0], TUP[tup[0]][1])
     if "x" in mark:
         x += "<notehead>x</notehead>"
     nots = ""
     if tab:
         nots += "<technical><string>%d</string><fret>%d</fret></technical>" % tab
+    if tup and tup[2]:
+        nots += '<tuplet type="start" bracket="yes"/>'
+    if tup and tup[3]:
+        nots += '<tuplet type="stop"/>'
     if tie_in:
         nots += '<tied type="stop"/>'
     if tie_out:
@@ -189,12 +231,24 @@ def bar_xml(bar, tie_in=False):
     a = Akzent, s = staccato, h = gebunden vom vorigen Ton (Hammer-on/Legato)."""
     evs = []
     for tok in bar.split():
+        if "{" in tok:
+            evs.append([tok, 4, "{"])
+            continue
         p, rest = tok.split(":")
         num = "".join(c for c in rest if c.isdigit())
         mark = rest[len(num):]
         evs.append([p, int(num), mark])
     out, tot = [], 0
     for i, (p, d, mark) in enumerate(evs):
+        if mark == "{":
+            n, items = tup_items(p)
+            for j, (q, k, mk) in enumerate(items):
+                out.append(note_xml(q, k, False, False, mk, False, None, (n, k, j == 0, j == len(items) - 1)))
+                if CUR["griffe"] and q != "r":
+                    CUR["griffe"].pop(0)
+            tie_in = False
+            tot += 4
+            continue
         nxt = evs[i + 1] if i + 1 < len(evs) else None
         slur_start = bool(nxt and "h" in nxt[2])
         parts = split_len(d)
@@ -223,7 +277,7 @@ def harmony_xml(sym, pos):
         if rest == suf:
             kind = k
             break
-    off = "<offset>%d</offset>" % pos if pos else ""
+    off = "<offset>%d</offset>" % (pos * DIV["q"] // 4) if pos else ""
     return "<harmony><root><root-step>%s</root-step>%s</root><kind>%s</kind>%s</harmony>" % (
         root, "<root-alter>%d</root-alter>" % alter if alter else "", kind, off)
 
@@ -250,12 +304,13 @@ def score(p):
     chords = p.get("chords", [])
     tie = False
     CUR["griffe"] = bass_griffe(stimme(p["bars"])) if inst == "bass" and p.get("lage") is None and (p["cat"] in ("Lieder", "Klassik") or p.get("griffe")) else None
+    DIV["q"] = 60 if any("{" in b for b in p["bars"]) else 4
     for i, bar in enumerate(p["bars"]):
         m = '<measure number="%d">' % (i + 1)
         if i == 0:
-            m += ("<attributes><divisions>4</divisions><key><fifths>%d</fifths></key>"
+            m += ("<attributes><divisions>%d</divisions><key><fifths>%d</fifths></key>"
                   "<time><beats>%d</beats><beat-type>%d</beat-type></time>"
-                  "%s</attributes>") % (p["key"], beats, btype, INSTX[inst][2])
+                  "%s</attributes>") % (DIV["q"], p["key"], beats, btype, INSTX[inst][2])
             m += '<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit>' \
                  '<per-minute>%d</per-minute></metronome></direction-type><sound tempo="%d"/></direction>' % (p["bpm"], p["bpm"])
         ks = p.get("keys", {})
@@ -479,6 +534,35 @@ PIECES = [
                "Bb1:4 C2:4 D2:4 F2:4", "Ab2:4 F2:4 D2:4 E2:4", "F2:4 C2:4 A1:4 C2:4", "D2:4 F#2:4 A2:4 Ab2:4",
                "G2:4 F2:4 D2:4 Bb1:4", "C2:4 Bb1:4 G1:4 E1:4", "F1:4 A1:4 C2:4 D2:4", "C2:4 E2:4 G2:4 Gb2:4"],
          chords=['F7', 'Bb7', 'F7', 'F7', 'Bb7', 'Bb7', 'F7', 'D7', 'Gm7', 'C7', 'F7', 'C7']),
+    # ---------- Tuolen (eigene Übungen): Quintolen im Wechsel mit Triolen, Sechzehnteln, Sextolen ----------
+    dict(id="quintolen-1", griffe=True, title="Quintolen 1 – Vierer und Fünfer im Wechsel", composer="Übung", cat="Übungen", level=2,
+         source="eigene Übung: Schlag für Schlag 4 Sechzehntel, dann 5 (Quintole); zählen „1 e + e 2 ka di mi ti“", license=OWN,
+         sig="4/4", key=0, bpm=60,
+         bars=["C2:1 D2:1 E2:1 F2:1 5{G2,F2,E2,D2,C2} C2:1 D2:1 E2:1 F2:1 5{G2,F2,E2,D2,C2}",
+               "F1:1 A1:1 C2:1 A1:1 5{F1,G1,A1,B1,C2} C2:1 A1:1 G1:1 F1:1 5{F1,G1,A1,G1,F1}",
+               "G1:1 B1:1 D2:1 B1:1 5{G1,A1,B1,C2,D2} D2:1 C2:1 B1:1 A1:1 5{G1,A1,B1,A1,G1}",
+               "C2:1 E2:1 G2:1 E2:1 5{C2,D2,E2,F2,G2} 5{G2,F2,E2,D2,C2} C2:4"] * 2,
+         chords=["C", "F", "G", "C"] * 2),
+    dict(id="quintolen-2", griffe=True, title="Quintolen 2 – Wechsel 3, 4, 5, 6", composer="Übung", cat="Übungen", level=3,
+         source="eigene Übung: jeder Schlag eine andere Unterteilung (Triole, Sechzehntel, Quintole, Sextole)", license=OWN,
+         sig="4/4", key=0, bpm=56,
+         bars=["3{A1,C2,E2} A1:1 C2:1 E2:1 G2:1 5{A2,G2,E2,D2,C2} 6{A1,C2,E2,A2,E2,C2}",
+               "3{F1,A1,C2} F1:1 A1:1 C2:1 E2:1 5{F2,E2,C2,A1,G1} 6{F1,A1,C2,F2,C2,A1}",
+               "3{C2,E2,G2} C2:1 E2:1 G2:1 B2:1 5{C3,B2,G2,E2,D2} 6{C2,E2,G2,C3,G2,E2}",
+               "3{G1,B1,D2} G1:1 B1:1 D2:1 F2:1 5{G2,F2,D2,B1,A1} 6{G1,B1,D2,G2,D2,B1}",
+               "5{A1,B1,C2,D2,E2} 3{A2,E2,C2} 6{A1,C2,E2,A2,E2,C2} A1:1 C2:1 E2:1 C2:1",
+               "5{F1,G1,A1,B1,C2} 3{F2,C2,A1} 6{F1,A1,C2,F2,C2,A1} F1:1 A1:1 C2:1 A1:1",
+               "5{C2,D2,E2,F2,G2} 3{C3,G2,E2} 6{C2,E2,G2,C3,G2,E2} C2:1 E2:1 G2:1 E2:1",
+               "5{G1,A1,B1,C2,D2} 3{G2,D2,B1} 6{G1,B1,D2,G2,D2,B1} G1:1 B1:1 D2:1 E2:1"],
+         chords=["Am", "F", "C", "G"] * 2),
+    dict(id="quintolen-3", griffe=True, title="Quintolen 3 – Groove mit Pausen und längeren Werten", composer="Übung", cat="Übungen", level=3,
+         source="eigene Übung: Quintolen mit Pause und Achtel-Quintolen (2+1+1+1, 1+1+2+1), dazu Sextole und Triole", license=OWN,
+         sig="4/4", key=-1, bpm=66,
+         bars=["D2:4 5{D3:2,r,C3,A2} D2:2 r:2 5{F2,G2,A2:2,C3}",
+               "Bb1:4 5{Bb2:2,r,A2,F2} Bb1:2 r:2 5{D2,F2,G2:2,A2}",
+               "C2:4 5{C3:2,r,Bb2,G2} C2:2 r:2 6{E2,G2,C3,G2,E2,C2}",
+               "A1:4 3{A1,C#2,E2} 6{G2,E2,C#2,A1,C#2,E2} 5{A2:2,G2,E2:2}"] * 2,
+         chords=["Dm", "Bb", "C", "A7"] * 2),
     # ---------- Ungerade Takte (eigene Übungen) ----------
     dict(id="walzer-3-4", title="Walzer – Grundton auf 1", composer="Übung", cat="Ungerade Takte", level=1,
          source="eigene Übung: 3/4, Grundton auf 1, Quinte auf 3", license=OWN, sig="3/4", key=0, bpm=100,
